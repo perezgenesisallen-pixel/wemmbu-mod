@@ -1,0 +1,27 @@
+package com.wemmbudweller.client;
+
+import com.wemmbudweller.WemmbuDwellerMod;
+import com.wemmbudweller.client.model.WemmbuDwellerModel;
+import com.wemmbudweller.client.render.FalseWemmbuRenderer;
+import com.wemmbudweller.client.render.WemmbuDwellerRenderer;
+import com.wemmbudweller.registry.ModEntities;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = WemmbuDwellerMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class ClientSetup {
+    private ClientSetup() {}
+
+    @SubscribeEvent
+    public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
+        e.registerLayerDefinition(ModModelLayers.DWELLER, WemmbuDwellerModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerEntityRenderer(ModEntities.WEMMBU_DWELLER.get(), WemmbuDwellerRenderer::new);
+        e.registerEntityRenderer(ModEntities.FALSE_WEMMBU.get(), FalseWemmbuRenderer::new);
+    }
+}

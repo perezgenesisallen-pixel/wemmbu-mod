@@ -1,0 +1,18 @@
+{
+  "entity/dweller/death": 3.0,
+  "entity/dweller/echo_1": 1.8,
+  "entity/dweller/echo_2": 2.2,
+  "entity/dweller/echo_3": 1.6,
+  "entity/dweller/hunt_start": 3.2,
+  "entity/dweller/hurt": 0.9,
+  "entity/dweller/rattle_1": 1.4,
+  "entity/dweller/rattle_2": 1.0,
+  "entity/dweller/slam": 1.6,
+  "entity/dweller/step_1": 0.55,
+  "entity/dweller/step_2": 0.55,
+  "entity/dweller/swing": 0.7,
+  "entity/dweller/teleport": 1.3,
+  "entity/dweller/vanish": 1.2,
+  "entity/dweller/whisper_1": 2.6,
+  "entity/dweller/whisper_2": 3.1
+}

@@ -1,0 +1,33 @@
+package com.wemmbudweller.registry;
+
+import com.wemmbudweller.WemmbuDwellerMod;
+import com.wemmbudweller.entity.FalseWemmbuEntity;
+import com.wemmbudweller.entity.WemmbuDwellerEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModEntities {
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(Registries.ENTITY_TYPE, WemmbuDwellerMod.MODID);
+
+    public static final RegistryObject<EntityType<WemmbuDwellerEntity>> WEMMBU_DWELLER = ENTITIES.register("wemmbu_dweller",
+            () -> EntityType.Builder.of(WemmbuDwellerEntity::new, MobCategory.MONSTER)
+                    .sized(0.6F, 2.9F)
+                    .clientTrackingRange(12)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("wemmbu_dweller"));
+
+    public static final RegistryObject<EntityType<FalseWemmbuEntity>> FALSE_WEMMBU = ENTITIES.register("false_wemmbu",
+            () -> EntityType.Builder.of(FalseWemmbuEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 2.9F)
+                    .clientTrackingRange(12)
+                    .noSave()
+                    .fireImmune()
+                    .build("false_wemmbu"));
+
+    private ModEntities() {}
+}

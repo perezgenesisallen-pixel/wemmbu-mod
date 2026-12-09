@@ -1,0 +1,290 @@
+package com.wemmbudweller.entity;
+
+import com.wemmbudweller.config.WemmbuConfig;
+import com.wemmbudweller.entity.ai.DwellerBrain;
+import com.wemmbudweller.entity.ability.AttackType;
+import com.wemmbudweller.registry.ModSounds;
+import com.wemmbudweller.sound.DwellerAudio;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import javax.annotation.Nullable;
+
+import java.util.UUID;
+
+/**
+ * The Wemmbu Dweller. This class owns the synced data, attributes and vanilla hooks;
+ * all behaviour lives in {@link DwellerBrain} and the ability classes.
+ */
+public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
+    private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_ATTACK_TYPE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_ATTACK_MISSED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_GLITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_TWITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_HUNTING = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_VANISHED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final UUID HUNT_SPEED_ID = UUID.fromString("5c1a7b0e-3d52-4d0b-9a6f-0d1e3f7a9b21");
+
+    private final DwellerBrain dwellerBrain;
+    private final DwellerAudio audio = new DwellerAudio(this);
+
+    public WemmbuDwellerEntity(EntityType<? extends WemmbuDwellerEntity> type, Level level) {
+        super(type, level);
+        this.dwellerBrain = new DwellerBrain(this);
+        this.xpReward = 40;
+        this.setMaxUpStep(1.0F);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, 150.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.27D)
+                .add(Attributes.ATTACK_DAMAGE, 9.0D)
+                .add(Attributes.FOLLOW_RANGE, 64.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.85D);
+    }
+
+    public static boolean checkSpawnRules(EntityType<WemmbuDwellerEntity> type, ServerLevelAccessor level, MobSpawnType reason,
+                                          BlockPos pos, RandomSource random) {
+        if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
+            if (reason == MobSpawnType.CHUNK_GENERATION || !WemmbuConfig.NATURAL_SPAWNING.get()) return false;
+            if (random.nextDouble() > WemmbuConfig.SPAWN_CHANCE.get()) return false;
+            AABB area = new AABB(pos).inflate(128);
+            if (!level.getEntitiesOfClass(WemmbuDwellerEntity.class, area).isEmpty()) return false;
+        }
+        return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
+    }
+
+    // ------------------------------------------------------------------ data
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(DATA_STATE, DwellerState.STALKING.id());
+        this.entityData.define(DATA_ATTACK_TICK, -1);
+        this.entityData.define(DATA_ATTACK_TYPE, 0);
+        this.entityData.define(DATA_ATTACK_MISSED, false);
+        this.entityData.define(DATA_GLITCH, 0);
+        this.entityData.define(DATA_TWITCH, 0);
+        this.entityData.define(DATA_HUNTING, false);
+        this.entityData.define(DATA_VANISHED, false);
+    }
+
+    @Override public DwellerState getDwellerState() { return DwellerState.byId(this.entityData.get(DATA_STATE)); }
+    public void setDwellerState(DwellerState s) { this.entityData.set(DATA_STATE, s.id()); }
+
+    @Override public int getAttackTick() { return this.entityData.get(DATA_ATTACK_TICK); }
+    public void setAttackTick(int t) { this.entityData.set(DATA_ATTACK_TICK, t); }
+
+    @Override public AttackType getAttackType() { return AttackType.byId(this.entityData.get(DATA_ATTACK_TYPE)); }
+    public void setAttackType(int id) { this.entityData.set(DATA_ATTACK_TYPE, id); }
+
+    @Override public boolean isAttackMissed() { return this.entityData.get(DATA_ATTACK_MISSED); }
+    public void setAttackMissed(boolean m) { this.entityData.set(DATA_ATTACK_MISSED, m); }
+
+    public DwellerAudio audio() { return audio; }
+
+    @Override public int getGlitchTicks() { return this.entityData.get(DATA_GLITCH); }
+    public void setGlitchTicks(int t) { this.entityData.set(DATA_GLITCH, t); }
+
+    @Override public int getTwitchTicks() { return this.entityData.get(DATA_TWITCH); }
+    public void setTwitchTicks(int t) { this.entityData.set(DATA_TWITCH, t); }
+
+    @Override public boolean isHuntingMode() { return this.entityData.get(DATA_HUNTING); }
+
+    public void setHunting(boolean hunting) {
+        this.entityData.set(DATA_HUNTING, hunting);
+        AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        speed.removeModifier(HUNT_SPEED_ID);
+        if (hunting) {
+            speed.addTransientModifier(new AttributeModifier(HUNT_SPEED_ID, "wemmbu_hunt_speed",
+                    WemmbuConfig.HUNT_SPEED_MULTIPLIER.get() - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
+    }
+
+    public boolean isVanished() { return this.entityData.get(DATA_VANISHED); }
+
+    public void setVanished(boolean vanished) {
+        this.entityData.set(DATA_VANISHED, vanished);
+        this.setInvisible(vanished);
+        this.setSilent(vanished);
+    }
+
+    public DwellerBrain getDwellerBrain() { return dwellerBrain; }
+
+    // ------------------------------------------------------------- behaviour
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance diff, MobSpawnType reason,
+                                        @Nullable SpawnGroupData data, @Nullable CompoundTag tag) {
+        SpawnGroupData result = super.finalizeSpawn(level, diff, reason, data, tag);
+        applyConfigStats();
+        return result;
+    }
+
+    private void applyConfigStats() {
+        AttributeInstance hp = getAttribute(Attributes.MAX_HEALTH);
+        if (hp != null) hp.setBaseValue(WemmbuConfig.MAX_HEALTH.get());
+        setHealth(getMaxHealth());
+        AttributeInstance sp = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (sp != null) sp.setBaseValue(WemmbuConfig.MOVE_SPEED.get());
+        AttributeInstance dmg = getAttribute(Attributes.ATTACK_DAMAGE);
+        if (dmg != null) dmg.setBaseValue(WemmbuConfig.FLAIL_DAMAGE.get());
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide) return;
+        dwellerBrain.tick((ServerLevel) level());
+        audio.tick(dwellerBrain.state(), isHuntingMode(), getAttackTick() >= 0);
+        if (getGlitchTicks() > 0) setGlitchTicks(getGlitchTicks() - 1);
+        if (getTwitchTicks() > 0) setTwitchTicks(getTwitchTicks() - 1);
+        else if (random.nextInt(isHuntingMode() ? 50 : 200) == 0) setTwitchTicks(4 + random.nextInt(6));
+    }
+
+    public void faceTowards(Entity target) {
+        double dx = target.getX() - getX(), dz = target.getZ() - getZ();
+        float yaw = (float) (Math.atan2(dz, dx) * 180.0D / Math.PI) - 90.0F;
+        setYRot(yaw);
+        setYBodyRot(yaw);
+        setYHeadRot(yaw);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        GroundPathNavigation nav = new GroundPathNavigation(this, level);
+        nav.setCanFloat(false);
+        return nav;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (isVanished()) return false;
+        boolean result = super.hurt(source, amount);
+        if (result && !level().isClientSide && isAlive()) {
+            setGlitchTicks(6);
+            dwellerBrain.onHurt((ServerLevel) level(), source.getEntity());
+        }
+        return result;
+    }
+
+    @Override
+    public boolean causeFallDamage(float dist, float mult, DamageSource src) { return false; }
+
+    @Override
+    protected void registerGoals() { /* behaviour is handled by DwellerBrain */ }
+
+    @Override public boolean isPickable() { return !isVanished() && super.isPickable(); }
+    @Override public boolean isPushable() { return !isVanished() && super.isPushable(); }
+    @Override public boolean removeWhenFarAway(double d) { return false; }
+    @Override public boolean isPreventingPlayerRest(Player p) { return isHuntingMode(); }
+    @Override public int getMaxSpawnClusterSize() { return 1; }
+    @Override public boolean canPickUpLoot() { return false; }
+    @Override public boolean shouldDespawnInPeaceful() { return true; }
+
+    @Override
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return 2.65F; }
+
+    // ---------------------------------------------------------------- sounds
+    /** Ambient sound is handled by looping lanes in {@link DwellerAudio} (fade-managed), not the vanilla timer. */
+    @Override
+    protected SoundEvent getAmbientSound() { return null; }
+
+    @Override public int getAmbientSoundInterval() { return 220; }
+
+    @Override
+    public float getVoicePitch() {
+        return isHuntingMode() ? 0.55F + random.nextFloat() * 0.3F : 0.8F + (random.nextFloat() - 0.5F) * 0.4F;
+    }
+
+    @Override protected SoundEvent getHurtSound(DamageSource src) { return ModSounds.HURT.get(); }
+    /** Death sound is sent through the fade-managed channel in {@link #die}. */
+    @Override protected SoundEvent getDeathSound() { return null; }
+    @Override protected float getSoundVolume() { return 1.2F; }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        if (isVanished()) return;
+        boolean heavy = isHuntingMode() || getAttackTick() >= 0;
+        playSound(heavy ? ModSounds.HEAVY_STEP.get() : ModSounds.STEP.get(), heavy ? 0.9F : 0.55F, 0.8F + random.nextFloat() * 0.3F);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!level().isClientSide && !isRemoved()) {
+            dwellerBrain.flail.cancel(this);
+            audio.stopAll();
+            audio.oneShot(com.wemmbudweller.sound.SoundChannel.VOICE, ModSounds.DEATH.get(), 1.4F, 1.0F);
+        }
+        super.die(source);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (!level().isClientSide && getRemovalReason() == null && reason == RemovalReason.DISCARDED && isAlive()) {
+            audio.stopAll();
+            audio.oneShot(com.wemmbudweller.sound.SoundChannel.EFFECT, ModSounds.DESPAWN.get(), 1.0F, 1.0F);
+        } else if (!level().isClientSide && getRemovalReason() == null && reason != RemovalReason.KILLED) {
+            audio.stopAll();
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        audio.resendTo(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        audio.stopFor(player);
+    }
+
+    // ------------------------------------------------------------------ save
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        dwellerBrain.save(tag);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        dwellerBrain.load(tag);
+        setVanished(false);
+        setHunting(false);
+        setDwellerState(DwellerState.STALKING);
+    }
+}

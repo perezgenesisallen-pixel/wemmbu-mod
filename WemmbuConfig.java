@@ -1,0 +1,150 @@
+package com.wemmbudweller.config;
+
+import net.minecraftforge.common.ForgeConfigSpec;
+
+/** Server/common configuration (config/wemmbu_dweller-common.toml). */
+public final class WemmbuConfig {
+    public static final ForgeConfigSpec SPEC;
+
+    // Spawning
+    public static final ForgeConfigSpec.BooleanValue NATURAL_SPAWNING;
+    public static final ForgeConfigSpec.DoubleValue SPAWN_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue TARGET_CREATIVE_PLAYERS;
+
+    // Stats
+    public static final ForgeConfigSpec.DoubleValue MAX_HEALTH;
+    public static final ForgeConfigSpec.DoubleValue MOVE_SPEED;
+    public static final ForgeConfigSpec.DoubleValue FLAIL_DAMAGE;
+    public static final ForgeConfigSpec.DoubleValue FLAIL_REACH;
+    public static final ForgeConfigSpec.DoubleValue FLAIL_KNOCKBACK;
+    public static final ForgeConfigSpec.IntValue FLAIL_COOLDOWN;
+
+    // Attacks
+    public static final ForgeConfigSpec.IntValue WEIGHT_FORWARD, WEIGHT_OVERHEAD, WEIGHT_HORIZONTAL, WEIGHT_COMBO;
+    public static final ForgeConfigSpec.BooleanValue RUNNING_ATTACK_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue RUNNING_MIN_DISTANCE;
+    public static final ForgeConfigSpec.DoubleValue RUNNING_MAX_DISTANCE;
+    public static final ForgeConfigSpec.BooleanValue AMBUSH_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue AMBUSH_CHANCE;
+
+    // Stalking
+    public static final ForgeConfigSpec.IntValue TRACK_RANGE;
+    public static final ForgeConfigSpec.IntValue STALK_MIN_DISTANCE;
+    public static final ForgeConfigSpec.IntValue STALK_MAX_DISTANCE;
+    public static final ForgeConfigSpec.DoubleValue PROVOKE_DISTANCE;
+    public static final ForgeConfigSpec.IntValue LOOK_VANISH_TICKS;
+    public static final ForgeConfigSpec.DoubleValue LOOK_VANISH_CHANCE;
+    public static final ForgeConfigSpec.IntValue PERIPHERAL_MIN_INTERVAL;
+    public static final ForgeConfigSpec.IntValue PERIPHERAL_MAX_INTERVAL;
+    public static final ForgeConfigSpec.IntValue NO_TARGET_DESPAWN_TICKS;
+
+    // Hunt
+    public static final ForgeConfigSpec.BooleanValue HUNT_ON_HURT;
+    public static final ForgeConfigSpec.IntValue AUTO_HUNT_AFTER_TICKS;
+    public static final ForgeConfigSpec.IntValue HUNT_DURATION_TICKS;
+    public static final ForgeConfigSpec.IntValue HUNT_COOLDOWN_TICKS;
+    public static final ForgeConfigSpec.DoubleValue HUNT_SPEED_MULTIPLIER;
+    public static final ForgeConfigSpec.DoubleValue HUNT_BLINK_CHANCE;
+
+    // Teleport
+    public static final ForgeConfigSpec.BooleanValue TELEPORT_ENABLED;
+    public static final ForgeConfigSpec.IntValue TELEPORT_COOLDOWN;
+
+    // False Wemmbu
+    public static final ForgeConfigSpec.BooleanValue FALSE_WEMMBU_ENABLED;
+    public static final ForgeConfigSpec.IntValue FALSE_WEMMBU_MIN_INTERVAL;
+    public static final ForgeConfigSpec.IntValue FALSE_WEMMBU_MAX_INTERVAL;
+    public static final ForgeConfigSpec.DoubleValue FALSE_WEMMBU_VANISH_DISTANCE;
+
+    // Reality distortion
+    public static final ForgeConfigSpec.IntValue DISTORTION_RADIUS;
+    public static final ForgeConfigSpec.BooleanValue HALLUCINATION_SOUNDS;
+    public static final ForgeConfigSpec.BooleanValue DARKNESS_AURA;
+    public static final ForgeConfigSpec.BooleanValue AURA_PARTICLES;
+
+    static {
+        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+
+        b.comment("Spawning").push("spawning");
+        NATURAL_SPAWNING = b.comment("Allow natural spawning (also needs the biome modifier JSON, which is included).")
+                .define("naturalSpawning", true);
+        SPAWN_CHANCE = b.comment("Extra roll on every natural spawn attempt (0-1). Lower = rarer.")
+                .defineInRange("spawnChance", 0.03D, 0.0D, 1.0D);
+        TARGET_CREATIVE_PLAYERS = b.comment("If true, creative-mode players are also stalked (handy for testing).")
+                .define("targetCreativePlayers", false);
+        b.pop();
+
+        b.comment("Stats (applied when the entity spawns)").push("stats");
+        MAX_HEALTH = b.defineInRange("maxHealth", 150.0D, 10.0D, 2000.0D);
+        MOVE_SPEED = b.defineInRange("moveSpeed", 0.27D, 0.1D, 0.8D);
+        FLAIL_DAMAGE = b.comment("Damage of one flail hit, in half hearts.").defineInRange("flailDamage", 9.0D, 0.0D, 200.0D);
+        FLAIL_REACH = b.comment("Distance in blocks at which he starts a flail swing.").defineInRange("flailReach", 4.2D, 2.0D, 8.0D);
+        FLAIL_KNOCKBACK = b.defineInRange("flailKnockback", 1.6D, 0.0D, 6.0D);
+        FLAIL_COOLDOWN = b.comment("Ticks between flail swings.").defineInRange("flailCooldown", 30, 0, 400);
+        b.pop();
+
+        b.comment("Attack selection").push("attacks");
+        WEIGHT_FORWARD = b.comment("Relative chance of the forward-moving swing at close range.").defineInRange("weightForward", 30, 0, 100);
+        WEIGHT_OVERHEAD = b.comment("Relative chance of the heavy overhead slam.").defineInRange("weightOverhead", 20, 0, 100);
+        WEIGHT_HORIZONTAL = b.comment("Relative chance of the horizontal sweep.").defineInRange("weightHorizontal", 25, 0, 100);
+        WEIGHT_COMBO = b.comment("Relative chance of the 3-hit combo.").defineInRange("weightCombo", 15, 0, 100);
+        RUNNING_ATTACK_ENABLED = b.comment("Allow the running attack from a distance.").define("runningAttack", true);
+        RUNNING_MIN_DISTANCE = b.defineInRange("runningMinDistance", 6.0D, 3.0D, 20.0D);
+        RUNNING_MAX_DISTANCE = b.defineInRange("runningMaxDistance", 14.0D, 6.0D, 40.0D);
+        AMBUSH_ENABLED = b.comment("While hiding or watching, he may rush a player who has their back turned.").define("ambushEnabled", true);
+        AMBUSH_CHANCE = b.comment("Per-tick chance of an ambush while a hidden/watching Dweller has a turned-away player within 14 blocks.")
+                .defineInRange("ambushChance", 0.0025D, 0.0D, 1.0D);
+        b.pop();
+
+        b.comment("Stalking behaviour").push("stalking");
+        TRACK_RANGE = b.defineInRange("trackRange", 64, 16, 160);
+        STALK_MIN_DISTANCE = b.defineInRange("stalkMinDistance", 16, 6, 64);
+        STALK_MAX_DISTANCE = b.defineInRange("stalkMaxDistance", 34, 10, 96);
+        PROVOKE_DISTANCE = b.comment("If the player gets this close while he is visible, the hunt starts.")
+                .defineInRange("provokeDistance", 6.0D, 2.0D, 30.0D);
+        LOOK_VANISH_TICKS = b.comment("Ticks of direct eye contact before he reacts (vanishes).")
+                .defineInRange("lookVanishTicks", 25, 2, 400);
+        LOOK_VANISH_CHANCE = b.comment("Chance he vanishes on eye contact. Otherwise he holds his ground and may become hostile.")
+                .defineInRange("lookVanishChance", 0.75D, 0.0D, 1.0D);
+        PERIPHERAL_MIN_INTERVAL = b.defineInRange("peripheralMinInterval", 600, 100, 72000);
+        PERIPHERAL_MAX_INTERVAL = b.defineInRange("peripheralMaxInterval", 1800, 100, 72000);
+        NO_TARGET_DESPAWN_TICKS = b.comment("He quietly disappears from the world after this long without any valid player nearby.")
+                .defineInRange("noTargetDespawnTicks", 2400, 200, 72000);
+        b.pop();
+
+        b.comment("Hunt mode").push("hunt");
+        HUNT_ON_HURT = b.comment("Hurting him starts the hunt.").define("huntOnHurt", true);
+        AUTO_HUNT_AFTER_TICKS = b.comment("Ticks of stalking after which he hunts anyway. 0 disables. 36000 = 30 minutes.")
+                .defineInRange("autoHuntAfterTicks", 36000, 0, 1_000_000);
+        HUNT_DURATION_TICKS = b.defineInRange("huntDurationTicks", 2400, 100, 100_000);
+        HUNT_COOLDOWN_TICKS = b.comment("Calm period after a hunt before auto-hunt can trigger again.")
+                .defineInRange("huntCooldownTicks", 6000, 0, 1_000_000);
+        HUNT_SPEED_MULTIPLIER = b.defineInRange("huntSpeedMultiplier", 1.35D, 1.0D, 3.0D);
+        HUNT_BLINK_CHANCE = b.comment("Per-tick chance to blink closer while hunting and far away.")
+                .defineInRange("huntBlinkChance", 0.012D, 0.0D, 1.0D);
+        b.pop();
+
+        b.comment("Unstable teleportation").push("teleport");
+        TELEPORT_ENABLED = b.define("enabled", true);
+        TELEPORT_COOLDOWN = b.defineInRange("cooldownTicks", 160, 0, 6000);
+        b.pop();
+
+        b.comment("False Wemmbu decoy").push("falseWemmbu");
+        FALSE_WEMMBU_ENABLED = b.define("enabled", true);
+        FALSE_WEMMBU_MIN_INTERVAL = b.defineInRange("minIntervalTicks", 900, 100, 100_000);
+        FALSE_WEMMBU_MAX_INTERVAL = b.defineInRange("maxIntervalTicks", 2400, 100, 100_000);
+        FALSE_WEMMBU_VANISH_DISTANCE = b.defineInRange("vanishDistance", 10.0D, 2.0D, 40.0D);
+        b.pop();
+
+        b.comment("Reality distortion").push("distortion");
+        DISTORTION_RADIUS = b.comment("Radius in blocks in which players feel the distortion.").defineInRange("radius", 48, 8, 128);
+        HALLUCINATION_SOUNDS = b.comment("Send fake footsteps/doors/chain sounds to the targeted player.").define("hallucinationSounds", true);
+        DARKNESS_AURA = b.comment("Apply the vanilla Darkness effect to nearby players.").define("darknessAura", true);
+        AURA_PARTICLES = b.define("auraParticles", true);
+        b.pop();
+
+        SPEC = b.build();
+    }
+
+    private WemmbuConfig() {}
+}
