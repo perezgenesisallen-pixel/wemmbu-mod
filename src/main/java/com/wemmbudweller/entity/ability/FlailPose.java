@@ -153,19 +153,17 @@ public final class FlailPose {
         return keyframed(type, t);
     }
 
-    /** Approximate world position of the flail ball for particle trails. */
+    /**
+     * World position of the flail head for particle trails. It is computed with the same forward kinematics the
+     * client model uses (see {@link DwellerMotion}), so the effect sits exactly on the visible flail head.
+     */
     public static Vec3 ballPosition(LivingEntity e, AttackType type, float t, boolean missed) {
-        Pose pose = sample(type, t, missed);
+        double[] m = DwellerMotion.flailHeadModel(e.tickCount, e.getId(), type, t, missed, 0.0F);
+        double[] f = DwellerRig.toEntityFrame(m);           // left, up, forward in blocks
         float yaw = e.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        float phi = pose.sy + pose.twist;                       // positive = toward the entity's right
-        float a = pose.sp;
-        float len = Mth.lerp(pose.ext, 2.0F, 3.6F);
-        Vec3 horizontal = fwd.scale(Mth.cos(phi)).add(right.scale(Mth.sin(phi))).scale(-Mth.sin(a));
-        Vec3 dir = horizontal.add(0, -Mth.cos(a), 0);
-        Vec3 shoulder = e.position().add(right.scale(0.32)).add(fwd.scale(pose.lean * 0.9F)).add(0, 2.1 - pose.lean * 0.5F, 0);
-        Vec3 ball = shoulder.add(dir.scale(len));
+        Vec3 left = new Vec3(Mth.cos(yaw), 0, Mth.sin(yaw));
+        Vec3 ball = e.position().add(left.scale(f[0])).add(fwd.scale(f[2])).add(0, f[1], 0);
         return ball.y < e.position().y + 0.15 ? new Vec3(ball.x, e.position().y + 0.15, ball.z) : ball; // never below the floor
     }
 }

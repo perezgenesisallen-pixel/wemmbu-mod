@@ -2,215 +2,267 @@ package com.wemmbudweller.client.model;
 
 import com.wemmbudweller.entity.DwellerAnimatable;
 import com.wemmbudweller.entity.DwellerState;
-import com.wemmbudweller.entity.ability.FlailPose;
+import com.wemmbudweller.entity.ability.DwellerMotion;
+import com.wemmbudweller.entity.ability.DwellerRig;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
-import com.wemmbudweller.entity.ability.AttackType;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Tall, thin, wrong-looking humanoid with a crooked flail. Fully procedural animation:
- * stop-motion legs, snapping head tilts, twitches, and a chain that hangs/whips using {@link FlailPose}.
- * UV layout matches tools/generate_assets.py (128x128 texture).
+ * The towering Wemmbu Dweller (about 3.75 blocks): a hunched, forward-curving spine, a long segmented neck,
+ * very long bent legs with angular knees and oversized feet, unevenly set shoulders, long arms ending in
+ * articulated fingers, and a crooked flail that hangs from a dedicated {@code weapon_hand} bone that is a child
+ * of the right hand. The fingers are curled around the handle and every part is animated by
+ * {@link DwellerMotion} (shared with the server). UV layout: 128x128, see tools/generate_skin.py.
  */
 public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends HierarchicalModel<T> {
-    private static final float DEG = Mth.DEG_TO_RAD;
+    private static final float DEG = (float) (Math.PI / 180.0);
+    private static final int LINKS = DwellerRig.LINKS;
 
-    private final ModelPart root, body, head, jaw, rightArm, rightForearm, rightHand, leftArm, leftForearm, leftHand;
-    private final ModelPart rightLeg, leftLeg, ragA, ragB, handle1, handle2, ball;
-    private final ModelPart[] links = new ModelPart[4];
+    private final ModelPart root, pelvis, waist, chest, neckA, neckB, head, jaw, ragA, ragB, cape;
+    private final ModelPart rArm, rFore, rWrist, rHand, lArm, lFore, lWrist, lHand, weaponHand, handle2, ball;
+    private final ModelPart rHip, rKnee, rAnkle, lHip, lKnee, lAnkle;
+    private final ModelPart[] rFingA = new ModelPart[4], rFingB = new ModelPart[4], lFingA = new ModelPart[4], lFingB = new ModelPart[4];
+    private final ModelPart rThumbA, rThumbB, lThumbA, lThumbB;
+    private final ModelPart[] links = new ModelPart[LINKS];
+    private final DwellerMotion.In in = new DwellerMotion.In();
+    private final DwellerMotion.Out out = new DwellerMotion.Out();
 
     public WemmbuDwellerModel(ModelPart root) {
         this.root = root;
-        this.body = root.getChild("body");
-        this.rightLeg = root.getChild("right_leg");
-        this.leftLeg = root.getChild("left_leg");
-        this.head = body.getChild("head");
+        this.pelvis = root.getChild("pelvis");
+        this.waist = pelvis.getChild("waist");
+        this.chest = waist.getChild("chest");
+        this.ragA = pelvis.getChild("rag_a");
+        this.ragB = pelvis.getChild("rag_b");
+        this.cape = waist.getChild("cape");
+        this.neckA = chest.getChild("neck_a");
+        this.neckB = neckA.getChild("neck_b");
+        this.head = neckB.getChild("head");
         this.jaw = head.getChild("jaw");
-        this.ragA = body.getChild("rag_a");
-        this.ragB = body.getChild("rag_b");
-        this.rightArm = body.getChild("right_arm");
-        this.leftArm = body.getChild("left_arm");
-        this.rightForearm = rightArm.getChild("right_forearm");
-        this.leftForearm = leftArm.getChild("left_forearm");
-        this.rightHand = rightForearm.getChild("right_hand");
-        this.leftHand = leftForearm.getChild("left_hand");
-        this.handle1 = rightHand.getChild("handle1");
-        this.handle2 = handle1.getChild("handle2");
-        ModelPart prev = handle2;
+
+        this.rArm = chest.getChild("right_arm");
+        this.rFore = rArm.getChild("right_forearm");
+        this.rWrist = rFore.getChild("right_wrist");
+        this.rHand = rWrist.getChild("right_hand");
+        this.lArm = chest.getChild("left_arm");
+        this.lFore = lArm.getChild("left_forearm");
+        this.lWrist = lFore.getChild("left_wrist");
+        this.lHand = lWrist.getChild("left_hand");
         for (int i = 0; i < 4; i++) {
+            rFingA[i] = rHand.getChild("r_finger_a" + i);
+            rFingB[i] = rFingA[i].getChild("r_finger_b" + i);
+            lFingA[i] = lHand.getChild("l_finger_a" + i);
+            lFingB[i] = lFingA[i].getChild("l_finger_b" + i);
+        }
+        rThumbA = rHand.getChild("r_thumb_a");
+        rThumbB = rThumbA.getChild("r_thumb_b");
+        lThumbA = lHand.getChild("l_thumb_a");
+        lThumbB = lThumbA.getChild("l_thumb_b");
+
+        this.weaponHand = rHand.getChild("weapon_hand");
+        ModelPart h1 = weaponHand.getChild("handle1");
+        this.handle2 = h1.getChild("handle2");
+        ModelPart prev = handle2;
+        for (int i = 0; i < LINKS; i++) {
             links[i] = prev.getChild("link" + i);
             prev = links[i];
         }
         this.ball = prev.getChild("ball");
+
+        this.rHip = root.getChild("right_leg");
+        this.rKnee = rHip.getChild("right_shin");
+        this.rAnkle = rKnee.getChild("right_foot");
+        this.lHip = root.getChild("left_leg");
+        this.lKnee = lHip.getChild("left_shin");
+        this.lAnkle = lKnee.getChild("left_foot");
     }
+
+    private static PartPose at(double[] o) { return PartPose.offset((float) o[0], (float) o[1], (float) o[2]); }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(40, 20)
-                .addBox(-1.5F, 0.0F, -1.5F, 3, 18, 3), PartPose.offset(-2.0F, 6.0F, 0.0F));
-        root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(56, 20)
-                .addBox(-1.5F, 0.0F, -1.5F, 3, 18, 3), PartPose.offset(2.0F, 6.0F, 0.0F));
+        // ------------------------------------------------------------------ legs (very long, bent, angular)
+        leg(root, "right", DwellerRig.R_HIP, 0, 46, 24, 46, 44, 46);
+        leg(root, "left", DwellerRig.L_HIP, 12, 46, 34, 46, 66, 46);
 
-        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 20)
-                .addBox(-3.0F, -18.0F, -1.5F, 6, 18, 3), PartPose.offset(0.0F, 6.0F, 0.0F));
+        // ------------------------------------------------------------------ spine: pelvis -> waist -> chest
+        PartDefinition pelvis = root.addOrReplaceChild("pelvis", CubeListBuilder.create().texOffs(0, 20)
+                .addBox(-3.0F, -3.0F, -1.5F, 6, 3, 3), at(DwellerRig.PELVIS));
+        pelvis.addOrReplaceChild("rag_a", CubeListBuilder.create().texOffs(0, 32)
+                .addBox(-3.0F, 0.0F, -2.4F, 3, 10, 1), PartPose.offset(0.0F, -2.0F, 0.0F));
+        pelvis.addOrReplaceChild("rag_b", CubeListBuilder.create().texOffs(10, 32)
+                .addBox(0.0F, 0.0F, -2.4F, 3, 8, 1), PartPose.offset(0.0F, -2.0F, 0.0F));
+        PartDefinition waist = pelvis.addOrReplaceChild("waist", CubeListBuilder.create().texOffs(20, 20)
+                .addBox(-2.5F, -6.0F, -1.5F, 5, 6, 3)
+                .texOffs(34, 32).addBox(-0.5F, -3.0F, 1.5F, 1, 2, 1), at(DwellerRig.WAIST));
+        waist.addOrReplaceChild("cape", CubeListBuilder.create().texOffs(20, 32)
+                .addBox(-2.5F, 0.0F, 1.6F, 5, 12, 1), PartPose.offset(0.0F, -5.0F, 0.0F));
+        PartDefinition chest = waist.addOrReplaceChild("chest", CubeListBuilder.create().texOffs(40, 20)
+                .addBox(-3.0F, -9.0F, -1.5F, 6, 9, 3)
+                .texOffs(60, 20).addBox(-2.0F, -8.0F, 1.5F, 4, 4, 2)                 // protruding upper back
+                .texOffs(76, 20).addBox(-6.0F, -9.0F, -2.0F, 4, 2, 4)                // low right shoulder plate
+                .texOffs(94, 20).addBox(1.0F, -10.0F, -2.0F, 5, 2, 4)                // higher, larger left plate
+                .texOffs(34, 32).addBox(-0.5F, -5.5F, 1.5F, 1, 2, 1)                 // spine knots
+                .texOffs(34, 32).addBox(0.0F, -8.5F, 3.5F, 1, 2, 1), at(DwellerRig.CHEST));
 
-        body.addOrReplaceChild("rag_a", CubeListBuilder.create().texOffs(72, 20)
-                .addBox(-3.0F, 0.0F, -2.2F, 3, 10, 1), PartPose.offset(0.0F, -1.0F, 0.0F));
-        body.addOrReplaceChild("rag_b", CubeListBuilder.create().texOffs(72, 32)
-                .addBox(0.0F, 0.0F, -2.2F, 3, 8, 1), PartPose.offset(0.0F, -1.0F, 0.0F));
-
-        PartDefinition head = body.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
-                .addBox(-4.0F, -9.0F, -4.0F, 8, 9, 8), PartPose.offset(0.0F, -18.0F, 0.0F));
-        // crown layer: outset hat box, UV (0,100) in the texture (see tools/generate_skin.py)
+        // ------------------------------------------------------------------ neck and head
+        PartDefinition neckA = chest.addOrReplaceChild("neck_a", CubeListBuilder.create().texOffs(40, 34)
+                .addBox(-1.5F, -3.0F, -1.5F, 3, 3, 3), at(DwellerRig.NECK_A));
+        PartDefinition neckB = neckA.addOrReplaceChild("neck_b", CubeListBuilder.create().texOffs(54, 34)
+                .addBox(-1.0F, -3.0F, -1.0F, 2, 3, 2), at(DwellerRig.NECK_B));
+        PartDefinition head = neckB.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0)
+                .addBox(-4.0F, -9.0F, -4.0F, 8, 9, 8)
+                .texOffs(64, 34).addBox(4.0F, -5.0F, -2.0F, 1, 3, 3)                 // swollen left cheek
+                .texOffs(72, 34).addBox(-3.0F, -8.0F, 4.0F, 3, 3, 1), at(DwellerRig.HEAD)); // lump at the back of the skull
         head.addOrReplaceChild("hat", CubeListBuilder.create().texOffs(0, 100)
                 .addBox(-4.0F, -9.0F, -4.0F, 8, 9, 8, new CubeDeformation(0.5F)), PartPose.ZERO);
         head.addOrReplaceChild("jaw", CubeListBuilder.create().texOffs(36, 0)
                 .addBox(-3.0F, 0.0F, -6.0F, 6, 3, 6), PartPose.offset(0.0F, -1.0F, 3.0F));
 
-        // left arm: long, hanging
-        PartDefinition lArm = body.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(16, 44)
-                .addBox(-1.0F, 0.0F, -1.0F, 2, 13, 2), PartPose.offset(4.5F, -16.0F, 0.0F));
-        PartDefinition lFore = lArm.addOrReplaceChild("left_forearm", CubeListBuilder.create().texOffs(48, 44)
-                .addBox(-1.0F, 0.0F, -1.0F, 2, 13, 2), PartPose.offset(0.0F, 13.0F, 0.0F));
-        lFore.addOrReplaceChild("left_hand", CubeListBuilder.create().texOffs(96, 44)
-                .addBox(-1.5F, 0.0F, -1.5F, 3, 3, 3), PartPose.offset(0.0F, 13.0F, 0.0F));
+        // ------------------------------------------------------------------ arms: long, angular elbows, articulated hands
+        arm(chest, "right", DwellerRig.R_ARM, 0, 62, 20, 62, 44, 62, 2.6F, true);
+        arm(chest, "left", DwellerRig.L_ARM, 10, 62, 30, 62, 58, 62, -2.6F, false);
 
-        // right arm: holds the flail
-        PartDefinition rArm = body.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(0, 44)
-                .addBox(-1.0F, 0.0F, -1.0F, 2, 13, 2), PartPose.offset(-4.5F, -16.0F, 0.0F));
-        PartDefinition rFore = rArm.addOrReplaceChild("right_forearm", CubeListBuilder.create().texOffs(32, 44)
-                .addBox(-1.0F, 0.0F, -1.0F, 2, 13, 2), PartPose.offset(0.0F, 13.0F, 0.0F));
-        PartDefinition rHand = rFore.addOrReplaceChild("right_hand", CubeListBuilder.create().texOffs(80, 44)
-                .addBox(-1.5F, 0.0F, -1.5F, 3, 3, 3), PartPose.offset(0.0F, 13.0F, 0.0F));
-
-        // crooked flail: handle -> bent handle -> 4 chain links -> spiked ball
-        PartDefinition h1 = rHand.addOrReplaceChild("handle1", CubeListBuilder.create().texOffs(0, 64)
-                .addBox(-0.5F, 0.0F, -0.5F, 1, 8, 1), PartPose.offset(0.0F, 1.5F, 0.0F));
-        PartDefinition h2 = h1.addOrReplaceChild("handle2", CubeListBuilder.create().texOffs(8, 64)
-                .addBox(-0.5F, 0.0F, -0.5F, 1, 7, 1), PartPose.offset(0.0F, 8.0F, 0.0F));
+        // ------------------------------------------------------------------ flail: weapon_hand bone inside the right hand
+        PartDefinition rHand = chest.getChild("right_arm").getChild("right_forearm").getChild("right_wrist").getChild("right_hand");
+        PartDefinition weapon = rHand.addOrReplaceChild("weapon_hand", CubeListBuilder.create(),
+                PartPose.offsetAndRotation((float) DwellerRig.WEAPON_HAND[0], (float) DwellerRig.WEAPON_HAND[1],
+                        (float) DwellerRig.WEAPON_HAND[2], 0.0F, 0.0F, (float) (-Math.PI / 2.0)));
+        PartDefinition h1 = weapon.addOrReplaceChild("handle1", CubeListBuilder.create().texOffs(0, 80)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 10, 1)
+                .texOffs(12, 80).addBox(-1.0F, 2.0F, -1.0F, 2, 1, 2)                 // worn metal bands
+                .texOffs(12, 80).addBox(-1.0F, 7.0F, -1.0F, 2, 1, 2), PartPose.ZERO);
+        PartDefinition h2 = h1.addOrReplaceChild("handle2", CubeListBuilder.create().texOffs(6, 80)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 6, 1)
+                .texOffs(12, 80).addBox(-1.0F, 4.5F, -1.0F, 2, 1, 2), at(DwellerRig.HANDLE_2));
         PartDefinition prev = h2;
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < LINKS; i++) {
             CubeListBuilder cube = CubeListBuilder.create();
-            if (i % 2 == 0) cube.texOffs(16, 64).addBox(-1.0F, 0.0F, -0.5F, 2, 4, 1);
-            else cube.texOffs(24, 64).addBox(-0.5F, 0.0F, -1.0F, 1, 4, 2);
-            prev = prev.addOrReplaceChild("link" + i, cube, PartPose.offset(0.0F, i == 0 ? 7.0F : 3.5F, 0.0F));
+            if (i % 2 == 0) cube.texOffs(20, 80).addBox(-1.0F, 0.0F, -0.5F, 2, 4, 1);
+            else cube.texOffs(28, 80).addBox(-0.5F, 0.0F, -1.0F, 1, 4, 2);
+            prev = prev.addOrReplaceChild("link" + i, cube, at(i == 0 ? DwellerRig.LINK_0 : DwellerRig.LINK_N));
         }
-        PartDefinition ball = prev.addOrReplaceChild("ball", CubeListBuilder.create().texOffs(0, 80)
-                .addBox(-3.0F, -1.0F, -3.0F, 6, 6, 6), PartPose.offset(0.0F, 3.5F, 0.0F));
-        PartDefinition spikes = ball.addOrReplaceChild("spikes", CubeListBuilder.create()
-                .texOffs(32, 80).addBox(-0.5F, 3.0F, -0.5F, 1, 3, 1)
-                .texOffs(32, 80).addBox(-0.5F, -6.0F, -0.5F, 1, 3, 1)
-                .texOffs(40, 80).addBox(3.0F, -0.5F, -0.5F, 3, 1, 1)
-                .texOffs(40, 80).addBox(-6.0F, -0.5F, -0.5F, 3, 1, 1)
-                .texOffs(40, 84).addBox(-0.5F, -0.5F, 3.0F, 1, 1, 3)
-                .texOffs(40, 84).addBox(-0.5F, -0.5F, -6.0F, 1, 1, 3), PartPose.offset(0.0F, 2.0F, 0.0F));
+        PartDefinition ball = prev.addOrReplaceChild("ball", CubeListBuilder.create().texOffs(36, 80)
+                .addBox(-3.5F, -1.0F, -3.5F, 7, 7, 7), at(DwellerRig.BALL));
+        ball.addOrReplaceChild("spikes", CubeListBuilder.create()
+                .texOffs(66, 80).addBox(-0.5F, 6.0F, -0.5F, 1, 3, 1)
+                .texOffs(66, 80).addBox(-0.5F, -4.0F, -0.5F, 1, 3, 1)
+                .texOffs(72, 80).addBox(3.5F, 1.5F, -0.5F, 3, 1, 1)
+                .texOffs(72, 80).addBox(-6.5F, 1.5F, -0.5F, 3, 1, 1)
+                .texOffs(82, 80).addBox(-0.5F, 1.5F, -6.5F, 1, 1, 3), PartPose.ZERO);
 
         return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    private static void leg(PartDefinition root, String side, double[] hip, int thU, int thV, int shU, int shV, int ftU, int ftV) {
+        PartDefinition thigh = root.addOrReplaceChild(side + "_leg", CubeListBuilder.create().texOffs(thU, thV)
+                .addBox(-1.5F, 0.0F, -1.0F, 3, 12, 2), at(hip));
+        PartDefinition shin = thigh.addOrReplaceChild(side + "_shin", CubeListBuilder.create().texOffs(shU, shV)
+                .addBox(-1.0F, 0.0F, -1.0F, 2, 13, 2)
+                .texOffs(88, 46).addBox(-1.5F, -1.5F, -2.5F, 3, 3, 2), at(DwellerRig.KNEE));      // angular knee cap
+        shin.addOrReplaceChild(side + "_foot", CubeListBuilder.create().texOffs(ftU, ftV)
+                .addBox(-1.5F, 0.0F, -5.0F, 3, 2, 7), at(DwellerRig.ANKLE));
+    }
+
+    private static void arm(PartDefinition chest, String side, double[] shoulder, int upU, int upV, int foU, int foV,
+                            int paU, int paV, float thumbX, boolean right) {
+        PartDefinition arm = chest.addOrReplaceChild(side + "_arm", CubeListBuilder.create().texOffs(upU, upV)
+                .addBox(-1.0F, 0.0F, -1.0F, 2, 11, 2)
+                .texOffs(40, 62).addBox(-0.5F, right ? 9.0F : 8.0F, 1.0F, 1, 2, 1), at(shoulder));     // angular elbow spur
+        PartDefinition fore = arm.addOrReplaceChild(side + "_forearm", CubeListBuilder.create().texOffs(foU, foV)
+                .addBox(-1.0F, 0.0F, -1.0F, 2, 12, 2), at(DwellerRig.ELBOW));
+        PartDefinition wrist = fore.addOrReplaceChild(side + "_wrist", CubeListBuilder.create(), at(DwellerRig.WRIST));
+        PartDefinition hand = wrist.addOrReplaceChild(side + "_hand", CubeListBuilder.create().texOffs(paU, paV)
+                .addBox(-2.0F, 0.0F, -1.0F, 4, 3, 2), PartPose.ZERO);
+        String p = right ? "r_" : "l_";
+        for (int i = 0; i < 4; i++) {
+            PartDefinition fa = hand.addOrReplaceChild(p + "finger_a" + i, CubeListBuilder.create().texOffs(72, 62)
+                    .addBox(-0.5F, 0.0F, -0.5F, 1, 4, 1), PartPose.offset((float) DwellerRig.FINGER_X[i], (float) DwellerRig.PALM_BOTTOM, 0.0F));
+            fa.addOrReplaceChild(p + "finger_b" + i, CubeListBuilder.create().texOffs(78, 62)
+                    .addBox(-0.5F, 0.0F, -0.5F, 1, 3, 1), PartPose.offset(0.0F, 4.0F, 0.0F));
+        }
+        PartDefinition ta = hand.addOrReplaceChild(p + "thumb_a", CubeListBuilder.create().texOffs(78, 62)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 3, 1), PartPose.offset(thumbX, 0.5F, -0.8F));
+        ta.addOrReplaceChild(p + "thumb_b", CubeListBuilder.create().texOffs(84, 62)
+                .addBox(-0.5F, 0.0F, -0.5F, 1, 2, 1), PartPose.offset(0.0F, 3.0F, 0.0F));
     }
 
     @Override
     public ModelPart root() { return root; }
 
-    private static float hash(int n) {
-        float s = Mth.sin(n * 12.9898F) * 43758.547F;
-        return (s - (float) Math.floor(s)) * 2.0F - 1.0F;
-    }
-
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         float partial = age - e.tickCount;
         DwellerState st = e.getDwellerState();
-        boolean hunting = e.isHuntingMode();
-        boolean glitch = e.getGlitchTicks() > 0;
-        float amt = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
-        float atk = e.getAttackTick() >= 0 ? e.getAttackTick() + partial : -1.0F;
-        AttackType atype = e.getAttackType();
-        FlailPose.Pose ap = FlailPose.sample(atype, atk, e.isAttackMissed());
-        float w = ap.weight();
-        float ext = ap.ext() * w;
-        int id = e.getId();
+        in.limbSwing = limbSwing;
+        in.limbAmount = limbSwingAmount;
+        in.age = age;
+        in.headYawDeg = netHeadYaw;
+        in.headPitchDeg = headPitch;
+        in.hunting = e.isHuntingMode();
+        in.watching = st == DwellerState.WATCHING || st == DwellerState.PERIPHERAL;
+        in.stalking = st == DwellerState.STALKING;
+        in.glitch = e.getGlitchTicks() > 0;
+        in.twitch = e.getTwitchTicks() > 0;
+        in.grounded = e.onGround();
+        in.id = e.getId();
+        in.type = e.getAttackType();
+        in.atk = e.getAttackTick() >= 0 ? e.getAttackTick() + partial : -1.0F;
+        in.missed = e.isAttackMissed();
+        DwellerMotion.Out o = out;
+        DwellerMotion.compute(in, o);
 
-        // ---- legs: quantised "stop-motion" stride
-        float stride = (float) (Math.floor(limbSwing * (hunting ? 1.1F : 0.7F) * 3.0F) / 3.0F);
-        float swing = Mth.cos(stride * 1.2F);
-        float legAmp = (hunting ? 1.15F : 0.85F) * amt * (atk >= 0 && !atype.planted ? 1.3F : 1.0F);
-        // planted attacks (swings/slam/combo): feet stop striding and brace in a lunge that deepens with the torso lean
-        float brace = atk >= 0 && atype.planted ? w : 0.0F;
-        float lunge = 0.45F + Mth.clamp(ap.lean(), 0.0F, 0.8F) * 0.5F;
-        rightLeg.xRot = Mth.lerp(brace, swing * legAmp, -0.75F * lunge);
-        leftLeg.xRot = Mth.lerp(brace, -swing * legAmp * 0.9F, 0.55F * lunge);
-        rightLeg.zRot = 0.05F;
-        leftLeg.zRot = -0.03F;
+        root.y = o.rootY;
+        pelvis.xRot = o.pelX; pelvis.yRot = o.pelY; pelvis.zRot = o.pelZ;
+        waist.xRot = o.waistX; waist.yRot = o.waistY; waist.zRot = o.waistZ;
+        chest.xRot = o.chestX; chest.yRot = o.chestY; chest.zRot = o.chestZ;
+        neckA.xRot = o.neckAX; neckA.yRot = o.neckAY; neckA.zRot = o.neckAZ;
+        neckB.xRot = o.neckBX; neckB.yRot = o.neckBY; neckB.zRot = o.neckBZ;
+        head.xRot = o.headX; head.yRot = o.headY; head.zRot = o.headZ;
+        jaw.xRot = o.jawX;
+        ragA.xRot = o.ragA;
+        ragB.xRot = o.ragB;
+        cape.xRot = o.cape;
 
-        // ---- torso: forward lean, sway, jitter
-        float lean = 0.10F + amt * (hunting ? 0.32F : 0.16F) + ap.lean();
-        float tn = hash(id * 13 + (int) (age * 1.5F));
-        body.xRot = lean;
-        body.zRot = Mth.sin(age * 0.07F) * 0.03F;
-        body.yRot = (glitch ? tn * 0.12F : 0.0F) + ap.twist();
-        body.x = (hunting ? 0.30F : 0.08F) * tn * (glitch ? 3.0F : 1.0F);
+        rHip.xRot = o.rHipX; rHip.yRot = o.rHipY; rHip.zRot = o.rHipZ;
+        rKnee.xRot = o.rKneeX;
+        rAnkle.xRot = o.rAnkleX;
+        lHip.xRot = o.lHipX; lHip.yRot = o.lHipY; lHip.zRot = o.lHipZ;
+        lKnee.xRot = o.lKneeX;
+        lAnkle.xRot = o.lAnkleX;
 
-        // ---- head: permanent tilt, sudden snaps, twitches
-        int seg = (int) (age / 24.0F) + id * 31;
-        float snap = hash(seg * 7 + 3) > 0.55F ? hash(seg) * 0.7F : 0.0F;
-        snap *= Mth.clamp((age % 24.0F) / 2.0F, 0.0F, 1.0F);
-        float tw = e.getTwitchTicks() > 0 ? 1.0F : 0.0F;
-        head.xRot = headPitch * DEG - lean * 0.6F + 0.1F + ap.head();
-        head.yRot = netHeadYaw * DEG + tw * hash(id + (int) (age * 2.0F)) * 0.5F;
-        head.zRot = 0.32F + Mth.sin(age * 0.04F) * 0.12F + snap + tw * tn * 0.8F;
-        if (st == DwellerState.WATCHING) head.zRot *= 0.4F;
-
-        // ---- jaw
-        float j = 0.05F + 0.04F * Mth.sin(age * 0.11F);
-        if (st == DwellerState.WATCHING) j = 0.12F;
-        if (hunting) j = 0.55F + 0.35F * Math.abs(Mth.sin(age * 0.9F));
-        if (atk >= 0) j = 0.95F;
-        jaw.xRot = j + tw * 0.3F;
-
-        // ---- left arm: long and dangling
-        leftArm.xRot = 0.1F + swing * 0.5F * amt + Mth.sin(age * 0.05F + 1.0F) * 0.04F + ap.la() * w;
-        leftArm.zRot = -0.1F - Mth.sin(age * 0.04F) * 0.03F;
-        leftForearm.xRot = -0.25F - amt * 0.2F + Mth.sin(age * 0.07F) * 0.05F;
-        leftHand.xRot = 0.1F;
-        leftHand.zRot = hunting ? Mth.sin(age * 1.1F) * 0.15F : Mth.sin(age * 0.2F) * 0.03F;
-
-        // ---- right arm + flail
-        float restShoulder = -0.35F + Mth.sin(age * 0.05F) * 0.04F - (hunting ? 0.2F : 0.0F);
-        float restElbow = -1.15F;
-        rightArm.xRot = Mth.lerp(w, restShoulder, ap.sp());
-        rightArm.zRot = 0.08F;
-        rightArm.yRot = ap.sy() * w;
-        rightForearm.xRot = Mth.lerp(w, restElbow, ap.el());
-        rightHand.xRot = 0.0F;
-        handle1.xRot = -0.1F;
-        handle2.xRot = 0.45F;
-        handle2.zRot = 0.25F;
-
-        // chain hangs under gravity at rest and straightens when whipped
-        float parentPitch = body.xRot + rightArm.xRot + rightForearm.xRot + handle1.xRot + handle2.xRot;
-        float hang = -parentPitch;
-        float slack = 1.0F - ext;
-        float rattle = hunting ? 0.22F : 0.05F;
-        links[0].xRot = (hang + Mth.sin(age * 0.15F) * 0.12F + hash(id * 5 + (int) (age * 3.0F)) * rattle) * slack;
-        links[0].zRot = Mth.sin(age * 1.1F) * 0.2F * ext * (1.0F - ext * 0.6F);
-        for (int i = 1; i < links.length; i++) {
-            links[i].xRot = (Mth.sin(age * 0.3F - i) * 0.18F + hash(id * 7 + i + (int) (age * 3.0F)) * rattle) * slack - 0.1F * ext;
-            links[i].zRot = 0.0F;
+        rArm.xRot = o.rArmX; rArm.yRot = o.rArmY; rArm.zRot = o.rArmZ;
+        rFore.xRot = o.rElbowX;
+        rWrist.xRot = o.rWristX; rWrist.zRot = o.rWristZ;
+        rHand.yRot = o.rHandY;
+        lArm.xRot = o.lArmX; lArm.yRot = o.lArmY; lArm.zRot = o.lArmZ;
+        lFore.xRot = o.lElbowX;
+        lWrist.xRot = o.lWristX; lWrist.zRot = o.lWristZ;
+        lHand.yRot = o.lHandY;
+        for (int i = 0; i < 4; i++) {
+            rFingA[i].xRot = o.rFingA[i];
+            rFingB[i].xRot = o.rFingB[i];
+            lFingA[i].xRot = o.lFingA[i];
+            lFingB[i].xRot = o.lFingB[i];
         }
-        ball.xRot = Mth.sin(age * 0.2F) * 0.1F * slack;
+        rThumbA.xRot = o.rThumbA; rThumbB.xRot = o.rThumbB;
+        lThumbA.xRot = o.lThumbA; lThumbB.xRot = o.lThumbB;
 
-        // ---- tattered cloth
-        ragA.xRot = -lean * 0.7F + Mth.sin(age * 0.09F) * 0.08F + swing * 0.3F * amt;
-        ragB.xRot = -lean * 0.7F + Mth.sin(age * 0.11F + 2.0F) * 0.1F - swing * 0.25F * amt;
+        handle2.zRot = o.h2Z;
+        for (int i = 0; i < LINKS; i++) {
+            links[i].xRot = o.linkX[i];
+            links[i].zRot = o.linkZ[i];
+        }
+        ball.xRot = o.ballX;
+        ball.zRot = o.ballZ;
     }
 }

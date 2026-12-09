@@ -56,16 +56,23 @@ errors += report("head front (base+crown) vs ref", comp_front, ref_head_front)
 errors += report("head back vs ref", base_back, ref_head_back)
 
 purple = np.array([131, 0, 203])
-def flat(name, region):
+def mostly_purple(name, region):
+    """Body parts carry subtle seams / shading, so require the average to be reference purple and 85% of pixels near it."""
     global errors
-    diff = np.abs(region[..., :3].astype(int) - purple).max(axis=-1)
-    bad = int((diff > 4).sum())
-    print(f"{name:34s} {diff.size - bad}/{diff.size} pixels are reference purple")
-    errors += bad
+    reg = region[..., :3].reshape(-1, 3).astype(int)
+    near = (np.abs(reg - purple).max(axis=-1) <= 45).mean()
+    mean_off = np.abs(reg.mean(axis=0) - purple).max()
+    ok = near >= 0.85 and mean_off <= 22
+    print(f"{name:34s} {near*100:5.1f}% near reference purple, mean offset {mean_off:4.1f} -> {'ok' if ok else 'FAIL'}")
+    errors += 0 if ok else 1
 
-flat("torso front/back (0,20 box)", np.concatenate([tex[23:41, 3:9].reshape(-1, 4), tex[23:41, 12:18].reshape(-1, 4)]))
-flat("legs front", np.concatenate([tex[23:41, 43:46].reshape(-1, 4), tex[23:41, 59:62].reshape(-1, 4)]))
-flat("arms front", np.concatenate([tex[46:59, 2:4].reshape(-1, 4), tex[46:59, 18:20].reshape(-1, 4)]))
+mostly_purple("chest front (40,20 box)", tex[23:32, 43:49])
+mostly_purple("waist front (20,20 box)", tex[23:29, 23:28])
+mostly_purple("thigh front (0,46 box)", tex[48:60, 2:5])
+mostly_purple("shin front (24,46 box)", tex[48:61, 26:28])
+mostly_purple("upper arm front (0,62 box)", tex[64:75, 2:4])
+mostly_purple("forearm front (20,62 box)", tex[64:76, 22:24])
+mostly_purple("palm front (44,62 box)", tex[64:67, 46:50])
 
 # side-by-side picture: reference head, texture head
 scale = 24

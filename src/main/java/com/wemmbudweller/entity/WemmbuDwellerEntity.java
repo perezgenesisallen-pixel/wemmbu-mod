@@ -219,7 +219,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override public boolean shouldDespawnInPeaceful() { return true; }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return 2.65F; }
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return 3.3F; }
 
     // ---------------------------------------------------------------- sounds
     /** Ambient sound is handled by looping lanes in {@link DwellerAudio} (fade-managed), not the vanilla timer. */

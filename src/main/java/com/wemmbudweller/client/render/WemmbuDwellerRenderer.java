@@ -16,7 +16,7 @@ public class WemmbuDwellerRenderer extends MobRenderer<WemmbuDwellerEntity, Wemm
     public static final ResourceLocation GLOW_TEXTURE = new ResourceLocation(WemmbuDwellerMod.MODID, "textures/entity/wemmbu_dweller_glow.png");
 
     public WemmbuDwellerRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new WemmbuDwellerModel<>(ctx.bakeLayer(ModModelLayers.DWELLER)), 0.45F);
+        super(ctx, new WemmbuDwellerModel<>(ctx.bakeLayer(ModModelLayers.DWELLER)), 0.6F);
         this.addLayer(new DwellerGlowLayer<>(this));
         this.addLayer(new GlitchGhostLayer<>(this));
     }
