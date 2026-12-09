@@ -234,7 +234,9 @@ public final class FlailAttack {
             victim.knockback(kb, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
             victim.hurtMarked = true;
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1));
-            victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, type == AttackType.AMBUSH ? 160 : 100, 0, false, false));
+            if (level.random.nextFloat() < 0.05F) {   // 5% chance of darkness per hit
+                victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, type == AttackType.AMBUSH ? 160 : 100, 0, false, false));
+            }
         }
         if (hits > 0) hitAny = true;
         if (idx == type.impacts.length - 1 && !hitAny) {
