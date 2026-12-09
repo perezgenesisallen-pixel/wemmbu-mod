@@ -119,7 +119,7 @@ public final class WemmbuConfig {
         LEAP_ENABLED = b.comment("Mace-style leap slam attack (more fall height = more damage).").define("leapSlam", true);
         ESP_ENABLED = b.comment("While hunting he glows through walls so you can see him coming.").define("espGlow", true);
         DOPPELGANGER_ENABLED = b.comment("Sometimes the decoy is a copy of you instead of a Wemmbu silhouette.").define("doppelganger", true);
-        DOPPELGANGER_CHANCE = b.defineInRange("doppelgangerChance", 0.35D, 0.0D, 1.0D);
+        DOPPELGANGER_CHANCE = b.defineInRange("doppelgangerChance", 0.12D, 0.0D, 1.0D);
         TIMEWARP_ENABLED = b.comment("Time warp: pulls the player back to where they stood a few seconds ago.").define("timeWarp", true);
         TIMEWARP_SECONDS = b.defineInRange("timeWarpSeconds", 4, 1, 12);
         EGG_BAIT_ENABLED = b.comment("Throwing an egg near him distracts him for a while.").define("eggBait", true);
@@ -161,8 +161,8 @@ public final class WemmbuConfig {
 
         b.comment("False Wemmbu decoy").push("falseWemmbu");
         FALSE_WEMMBU_ENABLED = b.define("enabled", true);
-        FALSE_WEMMBU_MIN_INTERVAL = b.defineInRange("minIntervalTicks", 900, 100, 100_000);
-        FALSE_WEMMBU_MAX_INTERVAL = b.defineInRange("maxIntervalTicks", 2400, 100, 100_000);
+        FALSE_WEMMBU_MIN_INTERVAL = b.defineInRange("minIntervalTicks", 3600, 100, 100_000);
+        FALSE_WEMMBU_MAX_INTERVAL = b.defineInRange("maxIntervalTicks", 9600, 100, 100_000);
         FALSE_WEMMBU_VANISH_DISTANCE = b.defineInRange("vanishDistance", 10.0D, 2.0D, 40.0D);
         b.pop();
 

@@ -218,6 +218,10 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override public boolean canPickUpLoot() { return false; }
     @Override public boolean shouldDespawnInPeaceful() { return true; }
 
+    /** The arms and flail reach well outside the 0.7 wide hitbox, so widen the box used for frustum culling. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return this.getBoundingBox().inflate(3.5D, 0.5D, 3.5D); }
+
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return 3.3F; }
 

@@ -28,6 +28,8 @@ import org.joml.Vector3f;
 public final class RealityDistortion {
     private static final DustParticleOptions SHADOW_DUST = new DustParticleOptions(new Vector3f(0.05F, 0.0F, 0.1F), 1.8F);
 
+    private final java.util.Set<java.util.UUID> nearPlayers = new java.util.HashSet<>();
+
     public void tick(ServerLevel level, WemmbuDwellerEntity mob, ServerPlayer target, DwellerState state) {
         int t = mob.tickCount;
         boolean hunting = state == DwellerState.HUNTING;
@@ -44,8 +46,13 @@ public final class RealityDistortion {
                 if (hunting) v += 0.3F + Math.min(0.3F, mob.getDwellerBrain().huntTicks() / 4000.0F);   // the fog thickens the longer the hunt lasts
                 if (vanished) v *= 0.4F;
                 ModNetwork.sendTo(p, new DreadPacket(Math.min(1.0F, v), hunting));
-                if (WemmbuConfig.DARKNESS_AURA.get() && !vanished && d < 26 && t % 40 == 0) {
-                    p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false, false));
+                // darkness is a 10% roll each time a player walks into range, not a constant effect
+                if (d < 26 && !vanished) {
+                    if (nearPlayers.add(p.getUUID()) && WemmbuConfig.DARKNESS_AURA.get() && level.random.nextFloat() < 0.10F) {
+                        p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 120, 0, false, false, false));
+                    }
+                } else if (d >= 30) {
+                    nearPlayers.remove(p.getUUID());
                 }
             }
         }
