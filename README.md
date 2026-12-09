@@ -112,3 +112,8 @@ Looping lanes (breath, stalk, distorted, chain) and voice/effect one-shots are d
 
 ## Status
 v1.1 changes were also not compiled. This code could not be compiled in the environment where it was written (the Forge servers were not reachable). It was syntax-checked and the assets were validated. Expect to fix small API mismatches on first build; report compiler errors and they are quick to resolve.
+
+## v1.3 model redesign
+- Towering anatomy (about 3.6 blocks visible, hitbox 0.7 x 3.7): spine pelvis -> waist -> chest with a forward hunch, a two-part neck, uneven shoulder plates, back hump, very long bent legs with knee plates and big angular feet, long arms with angular elbows, wrists and 4 articulated fingers + thumb per hand.
+- The flail hangs from a `weapon_hand` bone that is a child of the right hand; the fingers are curled around the handle, and the chain/head follow it through physics-style link placement (`DwellerMotion`, `DwellerRig`). Server effects use the same maths, so trails sit on the visible flail head.
+- `tools/check_uv.py` checks the UV layout; `tools/verify_skin.py` still checks the reference head against the texture.
