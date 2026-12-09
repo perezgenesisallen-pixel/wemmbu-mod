@@ -96,6 +96,20 @@ public final class FlailPose {
                 k(46, REST, Ease.SMOOTH)};
     }
 
+    static {
+        // mace-style leap: crouch, launch with the flail overhead, crash down
+        Pose leapSlam = p(-0.5F, 0, -0.1F, 1, 0.8F, 0, 0.4F, 0.6F);
+        KEYS[AttackType.LEAP.ordinal()] = new Key[]{
+                k(0, REST, Ease.LINEAR),
+                k(5, p(-0.2F, 0, -0.7F, 0.2F, 0.9F, 0, 0.3F, -0.6F), Ease.SMOOTH),
+                k(9, p(-2.8F, 0, -0.2F, 0.6F, -0.3F, 0, -0.25F, -0.6F), Ease.SMOOTH),
+                k(20, p(-3.0F, 0, -0.2F, 0.7F, -0.1F, 0, -0.2F, -0.6F), Ease.LINEAR),
+                k(26, leapSlam, Ease.ACCEL),
+                k(31, leapSlam, Ease.LINEAR),
+                k(40, p(-0.65F, 0, -0.1F, 0.9F, 0.65F, 0, 0.3F, 0.5F), Ease.SMOOTH),
+                k(46, REST, Ease.SMOOTH)};
+    }
+
     private FlailPose() {}
 
     private static float ease(Ease e, float f) {

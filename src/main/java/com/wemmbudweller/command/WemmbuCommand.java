@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.Comparator;
 import java.util.Optional;
 
-/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush> | hunt | calm | false | vanish | teleport | status : admin/testing tools (permission level 2). */
+/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|fakedeath|doppelganger> | hunt | calm | false | vanish | teleport | status : admin/testing tools (permission level 2). */
 public final class WemmbuCommand {
     private WemmbuCommand() {}
 
@@ -29,7 +29,11 @@ public final class WemmbuCommand {
                 return msg(s, "Attack: " + t.name().toLowerCase(java.util.Locale.ROOT));
             })));
         }
-        dispatcher.register(root.then(attack)); // merged by Brigadier with the registration below
+        var ability = Commands.literal("ability");
+        for (String n : new String[]{"orbital", "bomber", "timewarp", "cloak", "fakedeath", "doppelganger"}) {
+            ability.then(Commands.literal(n).executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceAbility(l, p, n)))));
+        }
+        dispatcher.register(root.then(attack).then(ability)); // merged by Brigadier with the registration below
         dispatcher.register(Commands.literal("wemmbu").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("hunt").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().forceHunt(l, p); return msg(s, "The hunt begins."); })))
                 .then(Commands.literal("calm").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().calm(l); return msg(s, "He calms down."); })))

@@ -23,5 +23,6 @@ public final class ClientSetup {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.WEMMBU_DWELLER.get(), WemmbuDwellerRenderer::new);
         e.registerEntityRenderer(ModEntities.FALSE_WEMMBU.get(), FalseWemmbuRenderer::new);
+        e.registerEntityRenderer(ModEntities.DOPPELGANGER.get(), com.wemmbudweller.client.render.DoppelgangerRenderer::new);
     }
 }

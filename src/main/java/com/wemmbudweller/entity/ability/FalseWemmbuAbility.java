@@ -10,6 +10,7 @@ import com.wemmbudweller.registry.ModEntities;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -32,7 +33,12 @@ public final class FalseWemmbuAbility {
 
     /** @return true if a decoy was created. */
     public boolean spawnFor(ServerLevel level, WemmbuDwellerEntity owner, ServerPlayer target) {
-        var type = ModEntities.FALSE_WEMMBU.get();
+        return spawnFor(level, owner, target, WemmbuConfig.DOPPELGANGER_ENABLED.get() && level.random.nextDouble() < WemmbuConfig.DOPPELGANGER_CHANCE.get());
+    }
+
+    /** @param doppelganger true to spawn a copy of the player instead of a Wemmbu silhouette */
+    public boolean spawnFor(ServerLevel level, WemmbuDwellerEntity owner, ServerPlayer target, boolean doppelganger) {
+        EntityType<? extends FalseWemmbuEntity> type = doppelganger ? ModEntities.DOPPELGANGER.get() : ModEntities.FALSE_WEMMBU.get();
         boolean already = !level.getEntitiesOfClass(FalseWemmbuEntity.class, target.getBoundingBox().inflate(80),
                 f -> target.getUUID().equals(f.getTargetUUID())).isEmpty();
         if (already) return false;

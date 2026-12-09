@@ -27,6 +27,14 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.BooleanValue AMBUSH_ENABLED;
     public static final ForgeConfigSpec.DoubleValue AMBUSH_CHANCE;
 
+    // Special abilities
+    public static final ForgeConfigSpec.IntValue ABILITY_INTERVAL;
+    public static final ForgeConfigSpec.BooleanValue FAKE_DEATH_ENABLED, INVISIBLE_ENABLED, BLOCK_BREAKING_ENABLED,
+            ORBITAL_ENABLED, ORBITAL_BLOCK_DAMAGE, BOMBER_ENABLED, BOMBER_BLOCK_DAMAGE, LEAP_ENABLED, ESP_ENABLED,
+            DOPPELGANGER_ENABLED, TIMEWARP_ENABLED, EGG_BAIT_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue FAKE_DEATH_HEALTH, BLOCK_BREAK_HARDNESS, DOPPELGANGER_CHANCE;
+    public static final ForgeConfigSpec.IntValue TIMEWARP_SECONDS, EGG_BAIT_TICKS;
+
     // Stalking
     public static final ForgeConfigSpec.IntValue TRACK_RANGE;
     public static final ForgeConfigSpec.IntValue STALK_MIN_DISTANCE;
@@ -94,6 +102,28 @@ public final class WemmbuConfig {
         AMBUSH_ENABLED = b.comment("While hiding or watching, he may rush a player who has their back turned.").define("ambushEnabled", true);
         AMBUSH_CHANCE = b.comment("Per-tick chance of an ambush while a hidden/watching Dweller has a turned-away player within 14 blocks.")
                 .defineInRange("ambushChance", 0.0025D, 0.0D, 1.0D);
+        b.pop();
+
+        b.comment("Special abilities (all individually switchable)").push("abilities");
+        ABILITY_INTERVAL = b.comment("Minimum ticks between his special hunt abilities (orbital strike, bomber, time warp, cloak).")
+                .defineInRange("abilityIntervalTicks", 500, 40, 100_000);
+        FAKE_DEATH_ENABLED = b.comment("Once per life, when badly hurt he fakes his death and later rises behind the player.").define("fakeDeath", true);
+        FAKE_DEATH_HEALTH = b.comment("Health fraction at which the fake death triggers.").defineInRange("fakeDeathHealthFraction", 0.35D, 0.05D, 0.95D);
+        INVISIBLE_ENABLED = b.comment("Invisible Knight: he cloaks himself while hunting (only eyes stay visible).").define("invisibleKnight", true);
+        BLOCK_BREAKING_ENABLED = b.comment("He smashes soft blocks that hold him up during a hunt.").define("blockBreaking", true);
+        BLOCK_BREAK_HARDNESS = b.comment("Maximum block hardness he can smash (dirt 0.5, wood 2.0, stone 1.5-3.0).").defineInRange("blockBreakMaxHardness", 2.0D, 0.0D, 50.0D);
+        ORBITAL_ENABLED = b.comment("Orbital strike: a telegraphed light beam that explodes after 3.5 seconds.").define("orbitalStrike", true);
+        ORBITAL_BLOCK_DAMAGE = b.comment("Whether the orbital strike destroys blocks (also needs mobGriefing).").define("orbitalBlockDamage", false);
+        BOMBER_ENABLED = b.comment("TNT bomber flyover: engine sounds, then a line of delayed blasts.").define("bomberRun", true);
+        BOMBER_BLOCK_DAMAGE = b.comment("Whether the bomber blasts destroy blocks (also needs mobGriefing).").define("bomberBlockDamage", false);
+        LEAP_ENABLED = b.comment("Mace-style leap slam attack (more fall height = more damage).").define("leapSlam", true);
+        ESP_ENABLED = b.comment("While hunting he glows through walls so you can see him coming.").define("espGlow", true);
+        DOPPELGANGER_ENABLED = b.comment("Sometimes the decoy is a copy of you instead of a Wemmbu silhouette.").define("doppelganger", true);
+        DOPPELGANGER_CHANCE = b.defineInRange("doppelgangerChance", 0.35D, 0.0D, 1.0D);
+        TIMEWARP_ENABLED = b.comment("Time warp: pulls the player back to where they stood a few seconds ago.").define("timeWarp", true);
+        TIMEWARP_SECONDS = b.defineInRange("timeWarpSeconds", 4, 1, 12);
+        EGG_BAIT_ENABLED = b.comment("Throwing an egg near him distracts him for a while.").define("eggBait", true);
+        EGG_BAIT_TICKS = b.defineInRange("eggBaitTicks", 300, 20, 6000);
         b.pop();
 
         b.comment("Stalking behaviour").push("stalking");

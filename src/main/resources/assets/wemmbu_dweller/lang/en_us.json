@@ -22,5 +22,16 @@
   "subtitles.wemmbu_dweller.breath": "Slow breathing",
   "subtitles.wemmbu_dweller.distorted": "Distorted sounds",
   "subtitles.wemmbu_dweller.attack_warning": "Dweller snarls",
-  "subtitles.wemmbu_dweller.despawn": "Something fades away"
+  "subtitles.wemmbu_dweller.despawn": "Something fades away",
+  "item.wemmbu_dweller.wemmbu_crown": "The Sovereign Crown of Wemmbu",
+  "item.wemmbu_dweller.wemmbu_crown.lore1": "Torn from the brow of a king the fog forgot,",
+  "item.wemmbu_dweller.wemmbu_crown.lore2": "it still remembers what it means to rule.",
+  "item.wemmbu_dweller.wemmbu_crown.worn": "When worn:",
+  "item.wemmbu_dweller.wemmbu_crown.effect1": "+ Resistance I",
+  "item.wemmbu_dweller.wemmbu_crown.effect2": "+ Immune to the Dweller's Darkness",
+  "entity.wemmbu_dweller.doppelganger": "Doppelganger",
+  "advancements.wemmbu_dweller.slayer.title": "The Unstable King Falls",
+  "advancements.wemmbu_dweller.slayer.description": "Defeat the Wemmbu Dweller",
+  "advancements.wemmbu_dweller.crown.title": "Sovereign of the Fog",
+  "advancements.wemmbu_dweller.crown.description": "Claim the Sovereign Crown of Wemmbu"
 }

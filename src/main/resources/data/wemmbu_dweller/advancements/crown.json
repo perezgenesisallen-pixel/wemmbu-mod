@@ -1,0 +1,32 @@
+{
+  "parent": "wemmbu_dweller:slayer",
+  "display": {
+    "icon": {
+      "item": "wemmbu_dweller:wemmbu_crown"
+    },
+    "title": {
+      "translate": "advancements.wemmbu_dweller.crown.title"
+    },
+    "description": {
+      "translate": "advancements.wemmbu_dweller.crown.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "wemmbu_dweller:wemmbu_crown"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

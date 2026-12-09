@@ -5,7 +5,14 @@ import com.wemmbudweller.entity.FalseWemmbuEntity;
 import com.wemmbudweller.entity.WemmbuDwellerEntity;
 import com.wemmbudweller.registry.ModEntities;
 import com.wemmbudweller.registry.ModItems;
+import com.wemmbudweller.config.WemmbuConfig;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.projectile.ThrownEgg;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
@@ -25,6 +32,7 @@ public final class ModEvents {
         public static void attributes(EntityAttributeCreationEvent e) {
             e.put(ModEntities.WEMMBU_DWELLER.get(), WemmbuDwellerEntity.createAttributes().build());
             e.put(ModEntities.FALSE_WEMMBU.get(), FalseWemmbuEntity.createAttributes().build());
+            e.put(ModEntities.DOPPELGANGER.get(), FalseWemmbuEntity.createAttributes().build());
         }
 
         @SubscribeEvent
@@ -39,11 +47,25 @@ public final class ModEvents {
             if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
                 e.accept(ModItems.DWELLER_SPAWN_EGG);
             }
+            if (e.getTabKey() == CreativeModeTabs.COMBAT) {
+                e.accept(ModItems.WEMMBU_CROWN);
+            }
         }
     }
 
     @Mod.EventBusSubscriber(modid = WemmbuDwellerMod.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static final class ForgeBus {
+        /** Egg bait: an egg landing near him distracts him for a while. */
+        @SubscribeEvent
+        public static void eggs(ProjectileImpactEvent e) {
+            if (!(e.getProjectile() instanceof ThrownEgg egg) || !(egg.level() instanceof ServerLevel sl)) return;
+            if (!WemmbuConfig.EGG_BAIT_ENABLED.get()) return;
+            Vec3 at = e.getRayTraceResult().getLocation();
+            for (WemmbuDwellerEntity d : sl.getEntitiesOfClass(WemmbuDwellerEntity.class, new AABB(BlockPos.containing(at)).inflate(10))) {
+                d.getDwellerBrain().distract(sl, at);
+            }
+        }
+
         @SubscribeEvent
         public static void commands(RegisterCommandsEvent e) {
             WemmbuCommand.register(e.getDispatcher());

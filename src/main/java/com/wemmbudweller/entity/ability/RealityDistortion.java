@@ -41,7 +41,7 @@ public final class RealityDistortion {
                 if (d > radius) continue;
                 float base = (float) (1.0 - d / radius);
                 float v = base * base * 1.2F;
-                if (hunting) v += 0.3F;
+                if (hunting) v += 0.3F + Math.min(0.3F, mob.getDwellerBrain().huntTicks() / 4000.0F);   // the fog thickens the longer the hunt lasts
                 if (vanished) v *= 0.4F;
                 ModNetwork.sendTo(p, new DreadPacket(Math.min(1.0F, v), hunting));
                 if (WemmbuConfig.DARKNESS_AURA.get() && !vanished && d < 26 && t % 40 == 0) {

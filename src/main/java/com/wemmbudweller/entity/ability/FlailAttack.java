@@ -36,6 +36,7 @@ public final class FlailAttack {
     private int tick;
     private int cooldown = 20;
     private boolean missed, hitAny, forced;
+    private double peakY;
 
     public boolean isActive() { return type != null; }
 
@@ -51,6 +52,7 @@ public final class FlailAttack {
         missed = false;
         hitAny = false;
         forced = force;
+        peakY = mob.getY();
         mob.setAttackType(t.id);
         mob.setAttackMissed(false);
         mob.setAttackTick(0);
@@ -115,6 +117,7 @@ public final class FlailAttack {
             case HORIZONTAL -> tick < 13;
             case COMBO -> tick < 6 || (tick >= 10 && tick < 15) || (tick >= 27 && tick < 33);
             case AMBUSH -> tick < 22;
+            case LEAP -> tick < 18;
         };
     }
 
@@ -139,6 +142,7 @@ public final class FlailAttack {
             case HORIZONTAL -> t >= 8 && t <= 17 ? 0.15 : 0.0;
             case COMBO -> (t >= 3 && t <= 9) ? 0.22 : ((t >= 12 && t <= 19) ? 0.16 : ((t >= 28 && t <= 37) ? 0.20 : 0.0));
             case AMBUSH -> t >= 1 && t <= 24 ? 0.58 : (t > 24 && t <= 34 ? 0.4 * (1.0 - (t - 24) / 10.0) : 0.0);
+            case LEAP -> t >= 6 && t <= 25 ? 0.5 : 0.0;
         };
     }
 
@@ -146,7 +150,13 @@ public final class FlailAttack {
         double v = speedAt();
         float yaw = mob.getYRot() * Mth.DEG_TO_RAD;
         Vec3 cur = mob.getDeltaMovement();
-        mob.setDeltaMovement(-Mth.sin(yaw) * v, cur.y, Mth.cos(yaw) * v);
+        double vy = cur.y;
+        if (type == AttackType.LEAP) {
+            peakY = Math.max(peakY, mob.getY());
+            if (tick == 6) { vy = 0.95; mob.setOnGround(false); }                 // launch
+            else if (tick >= 21 && tick <= 26 && !mob.onGround()) vy = -0.9;      // dive onto the target
+        }
+        mob.setDeltaMovement(-Mth.sin(yaw) * v, vy, Mth.cos(yaw) * v);
     }
 
     // ------------------------------------------------------------------------- effects
@@ -171,18 +181,19 @@ public final class FlailAttack {
         return switch (type) {
             case FORWARD, RUNNING -> Shape.CONE;
             case HORIZONTAL -> Shape.ARC;
-            case OVERHEAD, AMBUSH -> Shape.RING;
+            case OVERHEAD, AMBUSH, LEAP -> Shape.RING;
             case COMBO -> idx == 0 ? Shape.CONE : (idx == 1 ? Shape.ARC : Shape.RING);
         };
     }
 
-    private float damageMultiplier(int idx) {
+    private float damageMultiplier(int idx, WemmbuDwellerEntity mob) {
         return switch (type) {
             case FORWARD, HORIZONTAL -> 1.0F;
             case OVERHEAD -> 1.45F;
             case RUNNING -> 1.15F;
             case AMBUSH -> 1.35F;
             case COMBO -> idx == 2 ? 1.3F : 0.7F;
+            case LEAP -> 1.2F + (float) Math.min(1.5, Math.max(0.0, peakY - mob.getY()) * 0.15);   // mace rule: more fall, more damage
         };
     }
 
@@ -217,7 +228,7 @@ public final class FlailAttack {
             };
             if (!in || Math.abs(to.y) > 2.6) continue;
             hits++;
-            float dmg = WemmbuConfig.FLAIL_DAMAGE.get().floatValue() * damageMultiplier(idx);
+            float dmg = WemmbuConfig.FLAIL_DAMAGE.get().floatValue() * damageMultiplier(idx, mob);
             victim.hurt(level.damageSources().mobAttack(mob), dmg);
             double kb = WemmbuConfig.FLAIL_KNOCKBACK.get() * (heavy ? 1.2 : 1.0) * (type == AttackType.RUNNING ? 1.25 : 1.0);
             victim.knockback(kb, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());

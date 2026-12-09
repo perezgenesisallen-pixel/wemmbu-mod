@@ -32,6 +32,12 @@ public class WemmbuDwellerRenderer extends MobRenderer<WemmbuDwellerEntity, Wemm
         super.render(e, yaw, partialTick, ps, buf, light);
     }
 
+    /** Cloaked (Invisible Knight): the body is drawn ~85% transparent while the eyes keep glowing. */
+    @Override
+    protected boolean isBodyVisible(WemmbuDwellerEntity e) {
+        return !e.isCloaked() && super.isBodyVisible(e);
+    }
+
     @Override
     protected void scale(WemmbuDwellerEntity e, PoseStack ps, float partialTick) {
         if (e.getGlitchTicks() > 0) {

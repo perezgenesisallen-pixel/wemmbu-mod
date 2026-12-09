@@ -47,6 +47,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TICK = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ATTACK_TYPE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_ATTACK_MISSED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_CLOAKED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_GLITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_TWITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_HUNTING = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -92,6 +93,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_ATTACK_TICK, -1);
         this.entityData.define(DATA_ATTACK_TYPE, 0);
         this.entityData.define(DATA_ATTACK_MISSED, false);
+        this.entityData.define(DATA_CLOAKED, false);
         this.entityData.define(DATA_GLITCH, 0);
         this.entityData.define(DATA_TWITCH, 0);
         this.entityData.define(DATA_HUNTING, false);
@@ -109,6 +111,9 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     @Override public boolean isAttackMissed() { return this.entityData.get(DATA_ATTACK_MISSED); }
     public void setAttackMissed(boolean m) { this.entityData.set(DATA_ATTACK_MISSED, m); }
+
+    public boolean isCloaked() { return this.entityData.get(DATA_CLOAKED); }
+    public void setCloaked(boolean c) { this.entityData.set(DATA_CLOAKED, c); }
 
     public DwellerAudio audio() { return audio; }
 
@@ -190,6 +195,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isVanished()) return false;
+        if (!level().isClientSide && dwellerBrain.tryFakeDeath((ServerLevel) level(), source, amount)) return false;
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && isAlive()) {
             setGlitchTicks(6);
@@ -284,6 +290,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         super.readAdditionalSaveData(tag);
         dwellerBrain.load(tag);
         setVanished(false);
+        setCloaked(false);
+        setGlowingTag(false);
         setHunting(false);
         setDwellerState(DwellerState.STALKING);
     }

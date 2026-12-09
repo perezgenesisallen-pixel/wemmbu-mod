@@ -11,7 +11,8 @@ public enum AttackType {
     RUNNING(2, 38, new int[]{17}, new int[]{14}, false, false),
     HORIZONTAL(3, 38, new int[]{18}, new int[]{14}, false, true),
     COMBO(4, 62, new int[]{9, 20, 38}, new int[]{7, 16, 34}, true, true),
-    AMBUSH(5, 46, new int[]{25}, new int[]{22}, true, false);
+    AMBUSH(5, 46, new int[]{25}, new int[]{22}, true, false),
+    LEAP(6, 46, new int[]{26}, new int[]{22}, true, false);
 
     /** Extra ticks of stumbling when the final impact hit nothing. */
     public static final int MISS_TICKS = 30;
