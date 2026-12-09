@@ -80,6 +80,25 @@ All timings live in `AttackType`; `FlailAttack` (server) moves him, builds hit s
 | ambush | from hiding/watching, rushes a player whose back is turned |
 If the last impact hits nobody the attack is flagged missed (synced): he overbalances, the flail drags, then he recovers.
 
+## Special abilities (v1.2)
+Every ability can be switched off in `wemmbu_dweller-common.toml` under `[abilities]`; test them with `/wemmbu ability <name>` and `/wemmbu attack leap`.
+| Ability | What it does |
+|---|---|
+| fake death | once per life, a near-lethal hit becomes a fake death (fake loot, silence), then he rises behind you and ambushes |
+| invisible knight | cloaks while hunting (body about 85% transparent, eyes still glow); reveals when he strikes or is hit |
+| block breaking | smashes soft blocks (hardness up to 2.0 by default) when held up in a hunt; respects mobGriefing |
+| orbital strike | light beam on your position, explosion after 3.5 s; no block damage unless enabled |
+| bomber run | engine sounds pass overhead, then 9 delayed blasts along a line; no block damage unless enabled |
+| leap slam | mace-style jump attack, damage grows with fall height |
+| ESP glow | he glows through walls while hunting (not while cloaked) |
+| doppelganger | the decoy is sometimes a copy of you with your skin, visible only to you |
+| time warp | pulls you back to where you stood a few seconds ago |
+| egg bait | a thrown egg landing within 10 blocks distracts him for 15 s |
+| hunt fog | the screen fog thickens the longer a hunt lasts |
+
+## The Sovereign Crown of Wemmbu
+Dropped by the Dweller (guaranteed). Right-click to wear it on your head: Resistance I and immunity to his Darkness while worn. Icon made by `tools/generate_crown.py`. Two advancements are included.
+
 ## Sounds and fades (v1.1)
 Looping lanes (breath, stalk, distorted, chain) and voice/effect one-shots are driven by `DwellerAudio` (server) over `DwellerSoundPacket`, and played by `DwellerSoundInstance`/`DwellerSoundManager` (client). Fade-in, fade-out on stop/replace, longer despawn fade, and a tail fade using `sound_lengths.json` (also used to crossfade loops). Flail swings, impacts and footsteps are short vanilla sounds and are not fade-managed. Original .ogg files are unchanged; variants are made in `sounds.json` with pitch/volume entries.
 
