@@ -8,7 +8,8 @@ public final class WemmbuConfig {
 
     // Spawning
     public static final ForgeConfigSpec.BooleanValue NATURAL_SPAWNING;
-    public static final ForgeConfigSpec.DoubleValue SPAWN_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue SPAWN_CHANCE_DAY, SPAWN_CHANCE_NIGHT;
+    public static final ForgeConfigSpec.IntValue SPAWN_INTERVAL_TICKS;
     public static final ForgeConfigSpec.BooleanValue TARGET_CREATIVE_PLAYERS;
 
     // Stats
@@ -74,10 +75,14 @@ public final class WemmbuConfig {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
         b.comment("Spawning").push("spawning");
-        NATURAL_SPAWNING = b.comment("Allow natural spawning (also needs the biome modifier JSON, which is included).")
+        NATURAL_SPAWNING = b.comment("Allow natural spawning (a timed roll per player, see below).")
                 .define("naturalSpawning", true);
-        SPAWN_CHANCE = b.comment("Extra roll on every natural spawn attempt (0-1). Lower = rarer.")
-                .defineInRange("spawnChance", 0.03D, 0.0D, 1.0D);
+        SPAWN_INTERVAL_TICKS = b.comment("Ticks between spawn rolls for each player (1200 = 1 minute).")
+                .defineInRange("spawnIntervalTicks", 1200, 100, 1_000_000);
+        SPAWN_CHANCE_DAY = b.comment("Chance (0-1) per roll to spawn one Dweller near a player during the day.")
+                .defineInRange("spawnChanceDay", 0.10D, 0.0D, 1.0D);
+        SPAWN_CHANCE_NIGHT = b.comment("Chance (0-1) per roll to spawn one Dweller near a player at night.")
+                .defineInRange("spawnChanceNight", 0.25D, 0.0D, 1.0D);
         TARGET_CREATIVE_PLAYERS = b.comment("If true, creative-mode players are also stalked (handy for testing).")
                 .define("targetCreativePlayers", false);
         b.pop();

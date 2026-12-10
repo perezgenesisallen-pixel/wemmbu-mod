@@ -69,7 +69,7 @@ Hunt triggers: you hit him, you come within `provokeDistance` while he is visibl
 - `config/wemmbu_dweller-common.toml`: spawn chance, health, speed, damage, stalk distances, hunt triggers and duration, teleport, False Wemmbu timing, distortion options.
 - `config/wemmbu_dweller-client.toml`: effect intensity, camera, fog, sound distortion, `reduceFlashing`, and the `[sound]` section (`volume`, `fadeInTicks`, `fadeOutTicks`, `despawnFadeTicks`, `tailFadeTicks`).
 - Common config `[attacks]`: weights of forward/overhead/horizontal/combo, running attack on/off and distance range, ambush on/off and chance.
-- Spawn rarity: `data/wemmbu_dweller/forge/biome_modifier/add_wemmbu_dweller.json` (weight 1) plus `spawnChance`. Dark places only, one per 128 blocks.
+- Natural spawning (`DwellerSpawner`): every `spawnIntervalTicks` (1200 = 1 minute) each survival player gets one roll: `spawnChanceDay` 10%, `spawnChanceNight` 25%. A hit places one Dweller 24-40 blocks away on open ground (overworld only, none already within 128 blocks). Spawn eggs and commands still work.
 
 ## Attacks (v1.1)
 All timings live in `AttackType`; `FlailAttack` (server) moves him, builds hit shapes, deals damage and plays sounds at those ticks, and `FlailPose` keyframes (shared with the client model) animate body, legs, arms and flail from the synced attack tick/type/missed flag.

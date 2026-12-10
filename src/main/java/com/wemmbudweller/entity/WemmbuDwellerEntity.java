@@ -80,12 +80,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     public static boolean checkSpawnRules(EntityType<WemmbuDwellerEntity> type, ServerLevelAccessor level, MobSpawnType reason,
                                           BlockPos pos, RandomSource random) {
-        if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) {
-            if (reason == MobSpawnType.CHUNK_GENERATION || !WemmbuConfig.NATURAL_SPAWNING.get()) return false;
-            if (random.nextDouble() > WemmbuConfig.SPAWN_CHANCE.get()) return false;
-            AABB area = new AABB(pos).inflate(128);
-            if (!level.getEntitiesOfClass(WemmbuDwellerEntity.class, area).isEmpty()) return false;
-        }
+        // vanilla's own spawner never places him; DwellerSpawner does (timed roll per player)
+        if (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION) return false;
         return Monster.checkMonsterSpawnRules(type, level, reason, pos, random);
     }
 
