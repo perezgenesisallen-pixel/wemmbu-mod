@@ -19,4 +19,16 @@ public interface DwellerAnimatable {
     int getGlitchTicks();
 
     boolean isHuntingMode();
+
+    /** True for the entity that owns the animated face system (the real Dweller, not the decoys). */
+    default boolean hasFaceSystem() { return false; }
+
+    /** World game time at which the current AI state began (synced, so every client agrees). */
+    default long getStateSince() { return 0L; }
+
+    /** World game time at which the current hunt began, or -1 when not hunting. */
+    default long getHuntSince() { return -1L; }
+
+    /** World game time at which the despawn fade began, or -1 when he is not fading out. */
+    default long getFadeSince() { return -1L; }
 }

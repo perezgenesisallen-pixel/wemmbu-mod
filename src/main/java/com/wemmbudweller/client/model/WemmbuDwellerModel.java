@@ -1,5 +1,8 @@
 package com.wemmbudweller.client.model;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.wemmbudweller.client.face.FaceCache;
+import com.wemmbudweller.client.face.FaceMotion;
 import com.wemmbudweller.entity.DwellerAnimatable;
 import com.wemmbudweller.entity.DwellerState;
 import com.wemmbudweller.entity.ability.DwellerMotion;
@@ -199,6 +202,17 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
     @Override
     public ModelPart root() { return root; }
 
+    /** Moves the pose stack into the head's local space (px, origin at the neck joint) so the face layer sits exactly on the animated head. */
+    public void translateToHead(PoseStack ps) {
+        root.translateAndRotate(ps);
+        pelvis.translateAndRotate(ps);
+        waist.translateAndRotate(ps);
+        chest.translateAndRotate(ps);
+        neckA.translateAndRotate(ps);
+        neckB.translateAndRotate(ps);
+        head.translateAndRotate(ps);
+    }
+
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         float partial = age - e.tickCount;
@@ -228,7 +242,9 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         neckA.xRot = o.neckAX; neckA.yRot = o.neckAY; neckA.zRot = o.neckAZ;
         neckB.xRot = o.neckBX; neckB.yRot = o.neckBY; neckB.zRot = o.neckBZ;
         head.xRot = o.headX; head.yRot = o.headY; head.zRot = o.headZ;
-        jaw.xRot = o.jawX;
+        // the face system owns the mouth: the jaw follows the animated expression (idle breathing .. hunting grin .. attack roar)
+        FaceMotion.Face face = e.hasFaceSystem() ? FaceCache.update(e, age, o) : null;
+        jaw.xRot = face != null ? face.jaw : o.jawX;
         ragA.xRot = o.ragA;
         ragB.xRot = o.ragB;
         cape.xRot = o.cape;

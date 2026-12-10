@@ -43,11 +43,14 @@ src/main/java/com/wemmbudweller/
     ability/ FlailAttack, FlailPose, TeleportAbility, FalseWemmbuAbility, RealityDistortion
   network/                             ModNetwork, DreadPacket, GlitchPulsePacket
   client/                              ClientSetup, ClientEvents, ClientDreadState, DistortedSoundInstance
-    model/ WemmbuDwellerModel          procedural animation
-    render/ WemmbuDwellerRenderer, FalseWemmbuRenderer, DwellerGlowLayer, GlitchGhostLayer
+    model/ WemmbuDwellerModel          procedural animation (+ translateToHead, jaw driven by the face)
+    render/ WemmbuDwellerRenderer, FalseWemmbuRenderer, DwellerGlowLayer, GlitchGhostLayer,
+            DwellerFaceLayer, FaceRenderTypes
+    face/  FaceMotion, FaceGeometry, FaceCache   animated face system (v1.4)
   command/WemmbuCommand
 src/main/resources/                    mods.toml, sounds.json, lang, textures, sounds, loot table, biome modifier
 tools/generate_assets.py               regenerates all textures and sounds
+tools/face_preview/run.sh              renders every facial expression offline (javac + python, no Minecraft)
 ```
 
 ## AI states
@@ -111,9 +114,20 @@ Looping lanes (breath, stalk, distorted, chain) and voice/effect one-shots are d
 - Custom particles, GeckoLib animations and extra items can be added without touching the AI.
 
 ## Status
-v1.1 changes were also not compiled. This code could not be compiled in the environment where it was written (the Forge servers were not reachable). It was syntax-checked and the assets were validated. Expect to fix small API mismatches on first build; report compiler errors and they are quick to resolve.
+The JAR is compiled by the GitHub Actions workflow on every push (green build = it compiles). Nothing in this repository has been run inside Minecraft by the tooling that wrote it: animation maths, face expressions and textures were checked with offline harnesses (forward-kinematics checks, headless renders), so expect small visual tweaks after your first look in game. Report anything that looks off.
 
 ## v1.3 model redesign
 - Towering anatomy (about 3.6 blocks visible, hitbox 0.7 x 3.7): spine pelvis -> waist -> chest with a forward hunch, a two-part neck, uneven shoulder plates, back hump, very long bent legs with knee plates and big angular feet, long arms with angular elbows, wrists and 4 articulated fingers + thumb per hand.
 - The flail hangs from a `weapon_hand` bone that is a child of the right hand; the fingers are curled around the handle, and the chain/head follow it through physics-style link placement (`DwellerMotion`, `DwellerRig`). Server effects use the same maths, so trails sit on the visible flail head.
 - `tools/check_uv.py` checks the UV layout; `tools/verify_skin.py` still checks the reference head against the texture.
+
+## v1.4 animated face system
+The face keeps Wemmbu's skin (the reference head texture is never replaced). On top of it a render layer draws a short list of flat shapes that change every frame, so the expression is real facial animation rather than a rotating head.
+
+- **What moves.** Eyes: dark sockets that deepen with the AI state, lids, brows, pupils that track the nearest player (they only move within the socket, and independently of the head), blinking with irregular timing (double blinks, rare slow blinks, one eye lagging), faint cold light while he stalks, brighter and shaking pupils with a smeared echo while he hunts. Mouth: the skin mouth is covered by a quantised curve that follows the expression, breathing movement, an elliptical opening while he awakens, teeth that appear as the grin widens, and the 3D jaw bone follows the same opening. Face: corruption wash and cracks, slight asymmetry, rare texture glitches (displaced rows of the real skin).
+- **Per state.** Idle/hiding: nearly normal. Stalking: almost expressionless stare, faint light, the grin starts to creep. Watching/peripheral: the grin keeps widening over about a minute while the eyes stay on you (the effect the design is built around). Hunting: awakening (corruption rises, the mouth slowly opens then closes), then an unnaturally wide grin that keeps creeping wider the longer the hunt lasts. Attacking: sudden aggressive distortion around every swing and impact (asymmetric corners, wide mouth), easing off through the recovery. Recovery: everything relaxes back. Despawning: the face darkens and fades before he is removed (about 3 seconds).
+- **Rare events** (all deterministic from the world time and entity id, never constant): eyes vanish into complete blackness and return with a different pupil shape for about 45 seconds, brief eye flicker, short spasms (the grin snaps wider, the mouth gapes for a moment, or the pupils swell while the sockets deepen), spontaneous glitch strips, direct stare windows.
+- **Multiplayer.** The server only syncs three world-time stamps (state start, hunt start, fade start; they change on state changes only). Every client computes the same expression from the world time and the entity id; only the pupil tracking is client-local.
+- **Code.** `FaceMotion` (state -> smoothed parameters) and `FaceGeometry` (parameters -> rectangles) are pure Java with no Minecraft imports. `FaceCache` feeds them from the entity, `DwellerFaceLayer` draws the result, `FaceRenderTypes` is a lit translucent type that does not write depth. No new libraries; the existing procedural model and `DwellerMotion` are untouched except for the jaw and a head transform hook.
+- **Preview without the game.** `tools/face_preview/run.sh` renders a contact sheet of every expression (idle, stalking, the widening grin, awakening, hunting, attack, blackout, blink, glitch, despawn) to `tools/face_preview/out/faces.png`.
+- **Performance.** At most about 60 small quads per visible Dweller, rebuilt per frame; nothing is drawn beyond 48 blocks, and the Dweller's decoys do not run the system.

@@ -52,6 +52,10 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_TWITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_HUNTING = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_VANISHED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    // world-time stamps (they change only on state changes, so they cost almost no bandwidth) drive the face animation identically on every client
+    private static final EntityDataAccessor<Long> DATA_STATE_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> DATA_HUNT_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> DATA_FADE_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
 
     private static final UUID HUNT_SPEED_ID = UUID.fromString("5c1a7b0e-3d52-4d0b-9a6f-0d1e3f7a9b21");
 
@@ -98,10 +102,29 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_TWITCH, 0);
         this.entityData.define(DATA_HUNTING, false);
         this.entityData.define(DATA_VANISHED, false);
+        this.entityData.define(DATA_STATE_SINCE, 0L);
+        this.entityData.define(DATA_HUNT_SINCE, -1L);
+        this.entityData.define(DATA_FADE_SINCE, -1L);
     }
 
     @Override public DwellerState getDwellerState() { return DwellerState.byId(this.entityData.get(DATA_STATE)); }
-    public void setDwellerState(DwellerState s) { this.entityData.set(DATA_STATE, s.id()); }
+    public void setDwellerState(DwellerState s) {
+        if (this.entityData.get(DATA_STATE) != s.id()) this.entityData.set(DATA_STATE_SINCE, this.level().getGameTime());
+        this.entityData.set(DATA_STATE, s.id());
+    }
+
+    @Override public boolean hasFaceSystem() { return true; }
+    @Override public long getStateSince() { return this.entityData.get(DATA_STATE_SINCE); }
+    @Override public long getHuntSince() { return this.entityData.get(DATA_HUNT_SINCE); }
+    @Override public long getFadeSince() { return this.entityData.get(DATA_FADE_SINCE); }
+
+    /** Starts (or cancels) the slow despawn fade: the face darkens before he is removed. */
+    public void setFading(boolean fading) {
+        if (fading == (this.entityData.get(DATA_FADE_SINCE) >= 0L)) return;
+        this.entityData.set(DATA_FADE_SINCE, fading ? this.level().getGameTime() : -1L);
+    }
+
+    public boolean isFading() { return this.entityData.get(DATA_FADE_SINCE) >= 0L; }
 
     @Override public int getAttackTick() { return this.entityData.get(DATA_ATTACK_TICK); }
     public void setAttackTick(int t) { this.entityData.set(DATA_ATTACK_TICK, t); }
@@ -126,6 +149,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override public boolean isHuntingMode() { return this.entityData.get(DATA_HUNTING); }
 
     public void setHunting(boolean hunting) {
+        if (hunting != this.entityData.get(DATA_HUNTING)) this.entityData.set(DATA_HUNT_SINCE, hunting ? this.level().getGameTime() : -1L);
         this.entityData.set(DATA_HUNTING, hunting);
         AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
@@ -170,6 +194,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     public void tick() {
         super.tick();
         if (level().isClientSide) return;
+        // the very first state has no change to stamp: give the face a start time (fresh spawn, or reloaded from disk)
+        if (this.entityData.get(DATA_STATE_SINCE) == 0L) this.entityData.set(DATA_STATE_SINCE, level().getGameTime());
         dwellerBrain.tick((ServerLevel) level());
         audio.tick(dwellerBrain.state(), isHuntingMode(), getAttackTick() >= 0);
         if (getGlitchTicks() > 0) setGlitchTicks(getGlitchTicks() - 1);

@@ -59,6 +59,8 @@ public final class DwellerBrain {
     private UUID targetId;
 
     private int stateTicks, repickIn = 40, lookTicks, stalkTicks, huntTicks, huntCooldown, vanishFor;
+    private static final int FADE_TICKS = 70;
+    private int fadeLeft;
     private int noTargetTicks, stutter, stuckTicks, hideFor, watchFor, peripheralFor, peripheralCooldown = 400;
     private int focusTicks, reappearTries, pathFail;
     private boolean gazeResolved, awakened;
@@ -91,10 +93,16 @@ public final class DwellerBrain {
             flail.cancel(mob);
             mob.getNavigation().stop();
             if (state == DwellerState.HUNTING) { mob.setHunting(false); setState(DwellerState.STALKING); }
-            if (++noTargetTicks > WemmbuConfig.NO_TARGET_DESPAWN_TICKS.get()) mob.discard();
+            if (++noTargetTicks > WemmbuConfig.NO_TARGET_DESPAWN_TICKS.get()) {
+                // fade out slowly: the face darkens, the body turns ghostly for the last moments, then he is gone
+                if (!mob.isFading()) { mob.setFading(true); fadeLeft = FADE_TICKS; }
+                if (fadeLeft == 18) mob.setCloaked(true);
+                if (--fadeLeft <= 0) mob.discard();
+            }
             return;
         }
         noTargetTicks = 0;
+        if (mob.isFading()) { mob.setFading(false); mob.setCloaked(false); }   // someone came back: he is not leaving after all
         if (mob.tickCount % 5 == 0) {
             history.add(target.position());
             if (history.size() > 60) history.remove(0);
