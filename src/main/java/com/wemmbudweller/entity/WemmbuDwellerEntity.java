@@ -308,6 +308,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     public void die(DamageSource source) {
         if (!level().isClientSide && !isRemoved()) {
             dwellerBrain.flail.cancel(this);
+            dwellerBrain.spear.reset();
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.VOICE, ModSounds.DEATH.get(), 1.4F, 1.0F);
         }

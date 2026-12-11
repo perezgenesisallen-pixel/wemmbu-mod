@@ -26,6 +26,8 @@ Use a survival-mode player. Creative and spectator players are ignored by defaul
 /summon wemmbu_dweller:wemmbu_dweller ~ ~ ~
 /wemmbu status | hunt | calm | false | vanish | teleport     (OP level 2)
 /wemmbu attack forward|overhead|running|horizontal|combo|ambush
+/wemmbu spear flail|diamond|netherite                (force the weapon switch)
+/wemmbu spearmove diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash
 ```
 The spawn egg is in the Spawn Eggs creative tab.
 
@@ -40,16 +42,20 @@ src/main/java/com/wemmbudweller/
     FalseWemmbuEntity                  decoy, visible only to its target
     DwellerState, DwellerAnimatable
     ai/   DwellerBrain, DwellerSpots, PlayerSight
-    ability/ FlailAttack, FlailPose, TeleportAbility, FalseWemmbuAbility, RealityDistortion
+    DwellerSpearEntity                 the thrown spear (flying / stuck / recalling)
+    ability/ FlailAttack, FlailPose, TeleportAbility, FalseWemmbuAbility, RealityDistortion,
+             Weapon, SpearMove, SpearPose, SpearController, SpearFx   spear system (v1.5)
   network/                             ModNetwork, DreadPacket, GlitchPulsePacket
   client/                              ClientSetup, ClientEvents, ClientDreadState, DistortedSoundInstance
     model/ WemmbuDwellerModel          procedural animation (+ translateToHead, jaw driven by the face)
     render/ WemmbuDwellerRenderer, FalseWemmbuRenderer, DwellerGlowLayer, GlitchGhostLayer,
-            DwellerFaceLayer, FaceRenderTypes
+            DwellerFaceLayer, FaceRenderTypes, DwellerSpearLayer, DwellerSpearRenderer
+    model/ SpearModels                 the two custom 3D spears
     face/  FaceMotion, FaceGeometry, FaceCache   animated face system (v1.4)
   command/WemmbuCommand
 src/main/resources/                    mods.toml, sounds.json, lang, textures, sounds, loot table, biome modifier
 tools/generate_assets.py               regenerates all textures and sounds
+tools/generate_spears.py              paints the spear textures; tools/spear_preview/ draws offline previews of the models and poses
 tools/face_preview/run.sh              renders every facial expression offline (javac + python, no Minecraft)
 ```
 
@@ -131,3 +137,25 @@ The face keeps Wemmbu's skin (the reference head texture is never replaced). On 
 - **Code.** `FaceMotion` (state -> smoothed parameters) and `FaceGeometry` (parameters -> rectangles) are pure Java with no Minecraft imports. `FaceCache` feeds them from the entity, `DwellerFaceLayer` draws the result, `FaceRenderTypes` is a lit translucent type that does not write depth. No new libraries; the existing procedural model and `DwellerMotion` are untouched except for the jaw and a head transform hook.
 - **Preview without the game.** `tools/face_preview/run.sh` renders a contact sheet of every expression (idle, stalking, the widening grin, awakening, hunting, attack, blackout, blink, glitch, despawn) to `tools/face_preview/out/faces.png`.
 - **Performance.** At most about 60 small quads per visible Dweller, rebuilt per frame; nothing is drawn beyond 48 blocks, and the Dweller's decoys do not run the system.
+
+## v1.5 Diamond and Netherite spears
+**Weapon roll.** Every time a flail attack or a special ability *completes* while he is hunting, one roll is made (`Weapon.roll`): 10% Diamond Spear, 15% Netherite Spear, 75% nothing (the three outcomes are mutually exclusive, chances are configurable). The roll waits until nothing is animating, so it never interrupts a pose, and after a spear is put away there is a lockout (`spearRollCooldownTicks`, default 300) so he cannot flip weapons constantly. The flail is always the default and is restored immediately whenever the hunt ends, he vanishes, fakes his death or loses the target.
+
+**Switching.** 24 ticks, synced by a world-time stamp: the flail shrinks into the hand over 12 ticks (he stands still, particles and a sound), the weapon data flips at the midpoint and the spear grows out of the hand; the arm eases into the new pose. A spear is used for `spearUsesMin`..`spearUsesMax` moves (default 3-5, and for the whole Netherite Hunt), then it shrinks away and the flail returns.
+
+**Models.** `SpearModels` builds both spears from real cubes (diamond: stepped crystal blade, barbs, a crooked corrupted shard and a drifting shard, trim collar, grip wraps; netherite: longer, wider serrated blade with teeth, split prongs, spiked collar with a purple gem, pommel spike). Own 64x64 textures with an emissive glow pass (`tools/generate_spears.py`).
+
+**Attachment.** The spear is rendered inside the pose of the `weapon_hand` bone. `SpearPose.wrist` solves the wrist angles so the shaft axis through the fist points exactly along the wanted spear direction for every pose (checked numerically: the shaft axis error is 0.000 degrees over all keyframes, the wrist bends at most about 104 degrees in a single frame, the butt stays at least 18 px above the ground). The fingers use the same curl as the flail grip. When the spear is thrown the hand opens; during the recall it reaches out.
+
+**Moves** (each reuses the full-body timeline of a flail attack, so legs, spine, head and face distortion line up; damage lands on the same tick as the animation's impact):
+- Diamond: *Thrust* (fast lunge), *Dash* (rush with the spear levelled), *Throw* (projectile, hit detection, then recall), *Shockwave* (cyan expanding ring on every successful impact), *Recall* (the landed spear flies back and re-forms in his hand).
+- Netherite: *Impale* (raised overhead, driven into the ground, heavy damage, slowness), *Throw* (dark particle trail), *Shadow Dash* (cloaked rush), *Impact* (black/violet ring, ink and soul smoke, own sound), *Recall*, and the **Netherite Hunt**: when the Netherite Spear appears he gets `netheriteHuntSpeed` (x1.2) movement and 40% shorter cooldowns for `netheriteHuntTicks` (600 ticks = 30 s), dark aura particles, a glitch pulse and its own sound. Damage is x1.3 of the flail damage (configurable), so it is more dangerous but not a one-hit kill.
+- Move choice (`SpearController.tryAttack`): weighted by distance (thrust/impale close, dashes mid, throws far), per-move cooldowns, a global cooldown, and a strong penalty for repeating the last move. All of it is server side.
+
+**Thrown spear.** `DwellerSpearEntity`: straight flight at 1.9 blocks/tick with late gravity, block and living-entity hit detection, lands (shockwave + sound), waits `spearRecallDelayTicks`, then flies back hurting what it passes (half damage) and is caught. If it is ever lost (unloaded chunk) it re-forms in his hand after 2 seconds. Rendered by `DwellerSpearRenderer` with the same models.
+
+**Sounds.** New events: `spear_appear_diamond`, `spear_appear_netherite`, `weapon_switch`, `spear_thrust`, `spear_throw`, `spear_impact_diamond`, `spear_impact_netherite`, `spear_recall`, `spear_ability_diamond`, `spear_ability_netherite`, `netherite_hunt`. **No dedicated audio files for them exist yet.** They are mapped in `sounds.json` onto the existing recordings (teleport, swing, slam, rattle, echo, hunt_start, death, vanish) with different pitch and volume, i.e. they are placeholders. To replace them, drop new files into `assets/wemmbu_dweller/sounds/entity/dweller/` with these names and point the entries in `sounds.json` at them: `spear_appear_diamond.ogg` (glassy chime/crystal growth), `spear_appear_netherite.ogg` (low ominous swell), `weapon_switch.ogg` (metal and chain being drawn in), `spear_thrust.ogg` (sharp whoosh), `spear_throw.ogg`, `spear_impact_diamond.ogg` (crystal crack), `spear_impact_netherite.ogg` (heavy dark thud), `spear_recall.ogg` (rising whistle), `spear_ability_diamond.ogg`, `spear_ability_netherite.ogg`, `netherite_hunt.ogg` (roar/drone).
+
+**Config** (`spears` section): `spearsEnabled`, `diamondSpearChance`, `netheriteSpearChance`, `spearRollCooldownTicks`, `spearUsesMin/Max`, `spearAttackCooldownTicks`, `spearCooldownScale`, `diamondSpearDamage`, `netheriteSpearDamage`, `spearReach`, `spearRecallDelayTicks`, `netheriteHuntTicks`, `netheriteHuntSpeed`.
+
+**What was and was not verified.** Verified offline: the roll distribution over 1,000,000 samples (flail 75.1%, diamond 10.0%, netherite 15.0%), the grip solver and ground clearance (above), the model silhouettes (`tools/spear_preview/preview.py`) and stick-figure poses (`pose_sheet.py`), and that everything compiles in CI. **Not verified:** nothing has been run inside Minecraft or in multiplayer by the tooling that wrote this. The look of the models in game, the timing of the move animations against the hits, the projectile in flight and the multiplayer sync are designed to work (all logic is server side and all visual state is synced entity data or a world-time stamp) but have not been seen. Use `/wemmbu spear diamond|netherite` and `/wemmbu spearmove ...` to test each piece.

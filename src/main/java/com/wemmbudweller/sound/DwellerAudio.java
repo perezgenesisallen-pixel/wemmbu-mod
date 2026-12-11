@@ -37,7 +37,7 @@ public final class DwellerAudio {
             if (hunting) {
                 want.put(SoundChannel.DISTORT, new Loop(ModSounds.DISTORTED.get(), 0.8F, 1.0F));
                 boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.0006;
-                if (moving || attacking) want.put(SoundChannel.CHAIN, new Loop(ModSounds.CHAIN_LOOP.get(), 0.8F, 1.0F));
+                if ((moving || attacking) && mob.getWeapon() == com.wemmbudweller.entity.ability.Weapon.FLAIL) want.put(SoundChannel.CHAIN, new Loop(ModSounds.CHAIN_LOOP.get(), 0.8F, 1.0F));
             } else {
                 want.put(SoundChannel.STALK, new Loop(ModSounds.STALK.get(), 0.6F, 1.0F));
                 if (state == DwellerState.HIDING || state == DwellerState.WATCHING || state == DwellerState.PERIPHERAL) {
