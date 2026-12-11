@@ -7,6 +7,9 @@ import com.wemmbudweller.entity.DwellerAnimatable;
 import com.wemmbudweller.entity.DwellerState;
 import com.wemmbudweller.entity.ability.DwellerMotion;
 import com.wemmbudweller.entity.ability.DwellerRig;
+import com.wemmbudweller.entity.ability.SpearController;
+import com.wemmbudweller.entity.ability.SpearMove;
+import com.wemmbudweller.entity.ability.Weapon;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -213,6 +216,74 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         head.translateAndRotate(ps);
     }
 
+    /** Moves the pose stack into the weapon_hand bone (px, origin = the point inside the fist the shaft passes through). */
+    public void translateToWeaponHand(PoseStack ps) {
+        root.translateAndRotate(ps);
+        pelvis.translateAndRotate(ps);
+        waist.translateAndRotate(ps);
+        chest.translateAndRotate(ps);
+        rArm.translateAndRotate(ps);
+        rFore.translateAndRotate(ps);
+        rWrist.translateAndRotate(ps);
+        rHand.translateAndRotate(ps);
+        weaponHand.translateAndRotate(ps);
+    }
+
+    /**
+     * Size of the held weapon during the 24 tick switch animation: it shrinks to nothing in the first 12 ticks (the weapon
+     * data flips at tick 12) and grows back in the second half. 1.0 when no switch is running.
+     */
+    public static float weaponScale(DwellerAnimatable e, float partial) {
+        if (!(e instanceof net.minecraft.world.entity.Entity ent)) return 1.0F;
+        float u = ent.level().getGameTime() + partial - e.getWeaponSince();
+        if (u >= SpearController.SWITCH_TICKS) return 1.0F;
+        if (u < 0) return 1.0F;
+        float f = u < SpearController.SWITCH_MID ? 1.0F - u / SpearController.SWITCH_MID : (u - SpearController.SWITCH_MID) / SpearController.SWITCH_MID;
+        return f * f * (3.0F - 2.0F * f);
+    }
+
+    // per-entity memory of the arm pose, so changing weapon (or catching the spear) eases the arm instead of snapping it
+    private static final int ARM_VALUES = 22;
+    private static final class ArmMemory {
+        final float[] last = new float[ARM_VALUES], from = new float[ARM_VALUES];
+        int key = Integer.MIN_VALUE;
+        float since = -1000.0F;
+    }
+    private static final float[] SCRATCH = new float[ARM_VALUES];
+    private static final java.util.Map<Object, ArmMemory> ARMS = new java.util.WeakHashMap<>();
+
+    private static void packArm(DwellerMotion.Out o, float[] v) {
+        v[0] = o.rArmX; v[1] = o.rArmY; v[2] = o.rArmZ; v[3] = o.rElbowX; v[4] = o.rWristX; v[5] = o.rWristZ; v[6] = o.rHandY;
+        for (int i = 0; i < 4; i++) { v[7 + i] = o.rFingA[i]; v[11 + i] = o.rFingB[i]; }
+        v[15] = o.rThumbA; v[16] = o.rThumbB;
+    }
+
+    private static void unpackArm(DwellerMotion.Out o, float[] v) {
+        o.rArmX = v[0]; o.rArmY = v[1]; o.rArmZ = v[2]; o.rElbowX = v[3]; o.rWristX = v[4]; o.rWristZ = v[5]; o.rHandY = v[6];
+        for (int i = 0; i < 4; i++) { o.rFingA[i] = v[7 + i]; o.rFingB[i] = v[11 + i]; }
+        o.rThumbA = v[15]; o.rThumbB = v[16];
+    }
+
+    private static void easeArm(Object owner, int key, float age, DwellerMotion.Out o) {
+        ArmMemory m = ARMS.computeIfAbsent(owner, k -> new ArmMemory());
+        float[] cur = SCRATCH;
+        packArm(o, cur);
+        if (m.key == Integer.MIN_VALUE) {
+            m.key = key;
+        } else if (m.key != key) {
+            System.arraycopy(m.last, 0, m.from, 0, ARM_VALUES);
+            m.key = key;
+            m.since = age;
+        }
+        float f = Math.max(0.0F, Math.min(1.0F, (age - m.since) / 8.0F));
+        if (f < 1.0F) {
+            f = f * f * (3.0F - 2.0F * f);
+            for (int i = 0; i < ARM_VALUES; i++) cur[i] = m.from[i] + (cur[i] - m.from[i]) * f;
+            unpackArm(o, cur);
+        }
+        System.arraycopy(cur, 0, m.last, 0, ARM_VALUES);
+    }
+
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         float partial = age - e.tickCount;
@@ -232,8 +303,13 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         in.type = e.getAttackType();
         in.atk = e.getAttackTick() >= 0 ? e.getAttackTick() + partial : -1.0F;
         in.missed = e.isAttackMissed();
+        in.weapon = e.getWeapon();
+        in.spearMove = SpearMove.byId(e.getSpearMoveId());
+        in.away = e.getSpearAway();
+        in.frenzy = e.isFrenzy();
         DwellerMotion.Out o = out;
         DwellerMotion.compute(in, o);
+        easeArm(e, in.weapon * 4 + in.away, age, o);
 
         root.y = o.rootY;
         pelvis.xRot = o.pelX; pelvis.yRot = o.pelY; pelvis.zRot = o.pelZ;
@@ -272,6 +348,12 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         }
         rThumbA.xRot = o.rThumbA; rThumbB.xRot = o.rThumbB;
         lThumbA.xRot = o.lThumbA; lThumbB.xRot = o.lThumbB;
+
+        // flail bone: hidden while a spear is held, shrunk / grown during the weapon switch
+        float ws = weaponScale(e, partial);
+        boolean flailShown = in.weapon == Weapon.FLAIL && ws > 0.01F;
+        weaponHand.visible = flailShown;
+        weaponHand.xScale = weaponHand.yScale = weaponHand.zScale = flailShown ? ws : 1.0F;
 
         handle2.zRot = o.h2Z;
         for (int i = 0; i < LINKS; i++) {

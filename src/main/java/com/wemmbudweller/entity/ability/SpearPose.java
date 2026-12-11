@@ -71,7 +71,7 @@ public final class SpearPose {
     }
 
     /** Spear lengths (model px) measured from the grip point along the shaft: butt end and tip. Must match tools/generate_spears.py. */
-    public static final double BUTT_D = -10, TIP_D = 41, BUTT_N = -11, TIP_N = 48;
+    public static final double BUTT_D = -12, TIP_D = 41, BUTT_N = -14, TIP_N = 48;
 
     public static double tip(int weapon) { return weapon == Weapon.NETHERITE ? TIP_N : TIP_D; }
 

@@ -17,12 +17,15 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions e) {
         e.registerLayerDefinition(ModModelLayers.DWELLER, WemmbuDwellerModel::createBodyLayer);
+        e.registerLayerDefinition(ModModelLayers.SPEAR_DIAMOND, com.wemmbudweller.client.model.SpearModels::diamond);
+        e.registerLayerDefinition(ModModelLayers.SPEAR_NETHERITE, com.wemmbudweller.client.model.SpearModels::netherite);
     }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerEntityRenderer(ModEntities.WEMMBU_DWELLER.get(), WemmbuDwellerRenderer::new);
         e.registerEntityRenderer(ModEntities.FALSE_WEMMBU.get(), FalseWemmbuRenderer::new);
+        e.registerEntityRenderer(ModEntities.DWELLER_SPEAR.get(), com.wemmbudweller.client.render.DwellerSpearRenderer::new);
         e.registerEntityRenderer(ModEntities.DOPPELGANGER.get(), com.wemmbudweller.client.render.DoppelgangerRenderer::new);
     }
 }
