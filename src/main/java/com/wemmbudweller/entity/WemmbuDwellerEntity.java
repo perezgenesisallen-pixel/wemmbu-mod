@@ -2,6 +2,9 @@ package com.wemmbudweller.entity;
 
 import com.wemmbudweller.config.WemmbuConfig;
 import com.wemmbudweller.entity.ai.DwellerBrain;
+import com.wemmbudweller.entity.ai.PostureController;
+import com.wemmbudweller.entity.ability.CrouchPose;
+import com.wemmbudweller.entity.ai.DwellerNavigation;
 import com.wemmbudweller.entity.ability.AttackType;
 import com.wemmbudweller.registry.ModSounds;
 import com.wemmbudweller.sound.DwellerAudio;
@@ -63,10 +66,14 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_SPEAR_AWAY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FRENZY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Float> DATA_POSTURE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_POSTURE_PHASE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+
     private static final UUID FRENZY_SPEED_ID = UUID.fromString("0e6b3f1a-8c77-4f1e-b0a5-62d9a41c7e33");
     private static final UUID HUNT_SPEED_ID = UUID.fromString("5c1a7b0e-3d52-4d0b-9a6f-0d1e3f7a9b21");
 
     private final DwellerBrain dwellerBrain;
+    private final PostureController posture = new PostureController(this);
     private final DwellerAudio audio = new DwellerAudio(this);
 
     public WemmbuDwellerEntity(EntityType<? extends WemmbuDwellerEntity> type, Level level) {
@@ -113,6 +120,37 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_SPEAR_MOVE, -1);
         this.entityData.define(DATA_SPEAR_AWAY, 0);
         this.entityData.define(DATA_FRENZY, false);
+        this.entityData.define(DATA_POSTURE, 0.0F);
+        this.entityData.define(DATA_POSTURE_PHASE, 0);
+    }
+
+    // ---------------------------------------------------------------- posture (standing / crouching / crawling)
+    /** Posture depth: 0 standing .. 1 crouch .. 2 deep crouch .. 3 crawl. The hit box, speed and the whole skeleton pose follow it. */
+    public float getPostureDepth() { return this.entityData.get(DATA_POSTURE); }
+
+    public void setPostureDepth(float d) { if (Math.abs(d - getPostureDepth()) > 1.0E-4F) this.entityData.set(DATA_POSTURE, d); }
+
+    public int getPosturePhaseId() { return this.entityData.get(DATA_POSTURE_PHASE); }
+
+    public void setPosturePhase(int p) { if (p != getPosturePhaseId()) this.entityData.set(DATA_POSTURE_PHASE, p); }
+
+    @Override public int getPosturePhase() { return getPosturePhaseId(); }
+
+    /** Interpolated for rendering (the client keeps the last two ticks). */
+    @Override public float getPostureDepth(float partial) { return postureO + (postureC - postureO) * partial; }
+
+    private float postureO, postureC;
+
+    /** The real hit box follows the posture: 0.7 wide, and as tall as the body fits in (see CrouchPose.height). */
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        return EntityDimensions.scalable(0.7F, CrouchPose.height(getPostureDepth()));
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_POSTURE.equals(key)) refreshDimensions();
     }
 
     // ---------------------------------------------------------------- weapon (flail / diamond spear / netherite spear)
@@ -199,6 +237,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     public DwellerBrain getDwellerBrain() { return dwellerBrain; }
 
+    public PostureController posture() { return posture; }
+
     // ------------------------------------------------------------- behaviour
     @Nullable
     @Override
@@ -222,10 +262,15 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override
     public void tick() {
         super.tick();
-        if (level().isClientSide) return;
+        if (level().isClientSide) {
+            postureO = postureC;
+            postureC = getPostureDepth();
+            return;
+        }
         // the very first state has no change to stamp: give the face a start time (fresh spawn, or reloaded from disk)
         if (this.entityData.get(DATA_STATE_SINCE) == 0L) this.entityData.set(DATA_STATE_SINCE, level().getGameTime());
         dwellerBrain.tick((ServerLevel) level());
+        posture.tick((ServerLevel) level());
         audio.tick(dwellerBrain.state(), isHuntingMode(), getAttackTick() >= 0);
         if (getGlitchTicks() > 0) setGlitchTicks(getGlitchTicks() - 1);
         if (getTwitchTicks() > 0) setTwitchTicks(getTwitchTicks() - 1);
@@ -242,7 +287,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        GroundPathNavigation nav = new GroundPathNavigation(this, level);
+        // a path finder that does not insist on full standing headroom: he can crouch and crawl into low tunnels
+        DwellerNavigation nav = new DwellerNavigation(this, level);
         nav.setCanFloat(false);
         return nav;
     }
@@ -278,7 +324,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return this.getBoundingBox().inflate(3.5D, 0.5D, 3.5D); }
 
     @Override
-    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return 3.3F; }
+    protected float getStandingEyeHeight(Pose pose, EntityDimensions dims) { return dims.height * 0.846F; }
 
     // ---------------------------------------------------------------- sounds
     /** Ambient sound is handled by looping lanes in {@link DwellerAudio} (fade-managed), not the vanilla timer. */
@@ -309,6 +355,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         if (!level().isClientSide && !isRemoved()) {
             dwellerBrain.flail.cancel(this);
             dwellerBrain.spear.reset();
+            posture.reset();
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.VOICE, ModSounds.DEATH.get(), 1.4F, 1.0F);
         }
@@ -357,6 +404,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         setSpearAway(0);
         setSpearMoveId(-1);
         setFrenzy(false);
+        posture.reset();
         setDwellerState(DwellerState.STALKING);
     }
 }

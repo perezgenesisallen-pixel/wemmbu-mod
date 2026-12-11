@@ -192,6 +192,7 @@ public final class SpearController {
         double[] weights = new double[SpearMove.values().length];
         for (SpearMove m : SpearMove.values()) {
             if (m.weapon != w || moveCd[m.id] > 0) continue;
+            if (!SpearMove.allowedCrouched(m, mob.getPostureDepth())) continue;
             double wt = switch (m) {
                 case DIAMOND_THRUST -> dist <= r + 1.0 ? 5.0 : 0.0;
                 case NETHERITE_IMPALE -> dist <= r + 1.0 ? 5.0 : 0.0;
@@ -334,12 +335,12 @@ public final class SpearController {
 
     private Vec3 handWorld(@Nullable SpearMove m, int t, int weapon) {
         int wp = weapon == Weapon.FLAIL ? Weapon.DIAMOND : weapon;
-        DwellerMotion.Out o = DwellerMotion.spearPose(mob.tickCount, mob.getId(), m, wp, m == null ? -1 : t, 0.0F);
+        DwellerMotion.Out o = DwellerMotion.spearPose(mob.tickCount, mob.getId(), m, wp, m == null ? -1 : t, 0.0F, mob.getPostureDepth());
         return modelToWorld(o.spearGrip);
     }
 
     private Vec3 tipWorld(SpearMove m, int t) {
-        DwellerMotion.Out o = DwellerMotion.spearPose(mob.tickCount, mob.getId(), m, m.weapon, t, 0.0F);
+        DwellerMotion.Out o = DwellerMotion.spearPose(mob.tickCount, mob.getId(), m, m.weapon, t, 0.0F, mob.getPostureDepth());
         return modelToWorld(o.spearTip);
     }
 

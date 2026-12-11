@@ -180,7 +180,7 @@ public final class FlailAttack {
 
     private void trail(ServerLevel level, WemmbuDwellerEntity mob) {
         if (!nearImpact() || tick < 3) return;
-        Vec3 p = FlailPose.ballPosition(mob, type, tick, missed);
+        Vec3 p = FlailPose.ballPosition(mob, type, tick, missed, mob.getPostureDepth());
         level.sendParticles(TRAIL, p.x, p.y, p.z, 3, 0.12, 0.12, 0.12, 0.0);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.01);
         if (tick % 2 == 0) level.sendParticles(ParticleTypes.SQUID_INK, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);

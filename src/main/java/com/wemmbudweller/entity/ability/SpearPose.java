@@ -34,15 +34,30 @@ public final class SpearPose {
     private static final double[] RUN_CARRY = {0.10, -0.32, -0.94};
 
     /** Idle / carrying direction: tilted up and forward, a little sway, laid forward while running. */
-    public static double[] carry(float age, float runAmount, boolean frenzy) {
+    public static double[] carry(float age, float runAmount, boolean frenzy) { return carry(age, runAmount, frenzy, 0.0F); }
+
+    /** Held low and forward while he is crouched or crawling so the tip never rises into the ceiling. */
+    private static final double[] LOW_CARRY = {0.06, -0.20, -0.98};
+    private static final double[] CRAWL_CARRY = {0.04, -0.02, -1.0};
+
+    public static double[] carry(float age, float runAmount, boolean frenzy, float crouch) {
+        double[] c = carryStanding(age, runAmount, frenzy);
+        if (crouch <= 0.001F) return c;
+        double[] low = crouch <= 1.0F ? LOW_CARRY : mix(LOW_CARRY, CRAWL_CARRY, Math.min(1.0, (crouch - 1.0) / 2.0));
+        return norm(mix(c, low, sm(Math.min(1.0, crouch / 0.8))));
+    }
+
+    private static double[] carryStanding(float age, float runAmount, boolean frenzy) {
         double sway = Math.sin(age * 0.05) * 0.05 + (frenzy ? Math.sin(age * 0.9) * 0.03 : 0);
         double[] idle = {0.18 + sway, -0.80 + Math.sin(age * 0.037) * 0.03, -0.57 + Math.sin(age * 0.041 + 1.0) * 0.04};
         return norm(mix(norm(idle), RUN_CARRY, Math.min(1.0, Math.max(0.0, runAmount))));
     }
 
     /** Tip direction at attack tick t (-1 = not attacking). */
-    public static double[] dir(SpearMove move, float t, float age, float runAmount, boolean frenzy) {
-        double[] carry = carry(age, runAmount, frenzy);
+    public static double[] dir(SpearMove move, float t, float age, float runAmount, boolean frenzy) { return dir(move, t, age, runAmount, frenzy, 0.0F); }
+
+    public static double[] dir(SpearMove move, float t, float age, float runAmount, boolean frenzy, float crouch) {
+        double[] carry = carry(age, runAmount, frenzy, crouch);
         if (move == null || t < 0) return carry;
         double total = move.total();
         double imp = move.impact();
@@ -78,7 +93,7 @@ public final class SpearPose {
     public static double butt(int weapon) { return weapon == Weapon.NETHERITE ? BUTT_N : BUTT_D; }
 
     // arm keyframes: {shoulder pitch in body space, shoulder yaw, elbow, shoulder roll}
-    private static final double[] A_CARRY = {-0.30, 0.0, -1.35, 0.09};
+    public static final double[] A_CARRY = {-0.30, 0.0, -1.35, 0.09};
     private static final double[] A_COCK = {-0.65, 0.0, -1.30, 0.05};
     private static final double[] A_STAB = {-0.95, 0.0, -0.20, -0.10};
     private static final double[] A_DASH = {-0.70, 0.0, -0.30, -0.05};
@@ -95,8 +110,11 @@ public final class SpearPose {
     }
 
     /** Right arm angles (see the keyframes above) at attack tick t; t < 0 = carrying the spear. */
-    public static double[] arm(SpearMove move, float t, float age, boolean frenzy) {
-        double[] carry = A_CARRY.clone();
+    public static double[] arm(SpearMove move, float t, float age, boolean frenzy) { return arm(move, t, age, frenzy, null); }
+
+    /** {@code crouchCarry}: the carry pose to start from while crouched (null = standing). */
+    public static double[] arm(SpearMove move, float t, float age, boolean frenzy, double[] crouchCarry) {
+        double[] carry = crouchCarry != null ? crouchCarry.clone() : A_CARRY.clone();
         carry[0] += Math.sin(age * 0.05) * 0.03 + (frenzy ? Math.sin(age * 0.8) * 0.02 : 0);
         if (move == null || t < 0) return carry;
         double total = move.total();

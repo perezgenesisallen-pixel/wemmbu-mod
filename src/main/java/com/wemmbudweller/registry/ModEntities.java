@@ -17,7 +17,7 @@ public final class ModEntities {
 
     public static final RegistryObject<EntityType<WemmbuDwellerEntity>> WEMMBU_DWELLER = ENTITIES.register("wemmbu_dweller",
             () -> EntityType.Builder.of(WemmbuDwellerEntity::new, MobCategory.MONSTER)
-                    .sized(0.7F, 3.7F)
+                    .sized(0.7F, 3.9F)
                     .clientTrackingRange(12)
                     .updateInterval(2)
                     .fireImmune()
@@ -25,7 +25,7 @@ public final class ModEntities {
 
     public static final RegistryObject<EntityType<FalseWemmbuEntity>> FALSE_WEMMBU = ENTITIES.register("false_wemmbu",
             () -> EntityType.Builder.of(FalseWemmbuEntity::new, MobCategory.MISC)
-                    .sized(0.7F, 3.7F)
+                    .sized(0.7F, 3.9F)
                     .clientTrackingRange(12)
                     .noSave()
                     .fireImmune()

@@ -31,6 +31,12 @@ public final class DwellerMotion {
         /** 0 = spear in hand, 1 = thrown (hand empty), 2 = being recalled (hand reaching). */
         public int away;
         public boolean frenzy;
+        /** Posture depth: 0 = standing, 1 = crouch, 2 = deep crouch, 3 = crawl (continuous; see {@link CrouchPose}). */
+        public float crouch;
+        /** 0 while lowering, 1 while rising (smoothed by the caller): decides which body part leads. */
+        public float rise;
+        /** 0..1: he has just noticed a low ceiling and is looking up at it before he lowers himself. */
+        public float notice;
     }
 
     /** Output angles (radians) and offsets for every part. */
@@ -54,6 +60,9 @@ public final class DwellerMotion {
         /** spear: unit tip direction, grip point, tip and butt (model px) */
         public final double[] spearDir = new double[3], spearGrip = new double[3], spearTip = new double[3], spearButt = new double[3];
         public float wristBend;
+        /** crouched weapon arm target {shoulder pitch in body space, yaw, elbow, roll}, used by the spear arm as its carry pose */
+        public final double[] crouchArm = new double[4];
+        public boolean crouchArmSet;
     }
 
     private static final float DEG = (float) (Math.PI / 180.0);
@@ -74,12 +83,30 @@ public final class DwellerMotion {
     // ---------------------------------------------------------------------------------- main entry
     public static void compute(In in, Out o) {
         body(in, in.atk, o);
+        boolean low = in.crouch > 0.001F;
+        if (low) CrouchPose.pose(in, o);
         if (in.weapon != Weapon.FLAIL) spearArm(in, o);
         // the legs decide how far the whole model is lowered / raised so a foot always touches the floor
         o.rootY = 0.0F;
         if (in.grounded) {
             Fk f = fk(o);
-            o.rootY = clamp((float) (DwellerRig.GROUND - f.lowestFoot), -10.0F, 7.0F);
+            o.rootY = clamp((float) (DwellerRig.GROUND - f.lowestFoot), -10.0F, low ? 30.0F : 7.0F);
+        }
+        if (low) {
+            CrouchPose.floor(in, o);
+            if (in.weapon != Weapon.FLAIL && in.away == 0) {
+                // keep the shaft between the floor and the ceiling by raising or lowering the carrying arm
+                for (int i = 0; i < 16; i++) {
+                    Fk f = fk(o);
+                    Node wn = f.weapon;
+                    double[] tip = wn.point(0, SpearPose.tip(in.weapon), 0), butt = wn.point(0, SpearPose.butt(in.weapon), 0);
+                    double top = DwellerRig.GROUND - CrouchPose.height(in.crouch) * 16.0 + 1.0;
+                    if (butt[1] > DwellerRig.GROUND - 0.8 || wn.p[1] > DwellerRig.GROUND - 1.5) o.crouchArm[0] -= 0.05;
+                    else if (tip[1] < top) o.crouchArm[0] += 0.05;
+                    else break;
+                    spearArm(in, o);
+                }
+            }
         }
         keepHandsOffGround(in, o);
         if (in.weapon != Weapon.FLAIL) spearGeometry(in, o);
@@ -87,8 +114,11 @@ public final class DwellerMotion {
     }
 
     /** Server helper: model-space spear geometry (grip, tip) for a spear move at tick t. */
-    public static Out spearPose(float age, int id, SpearMove move, int weapon, float t, float amount) {
+    public static Out spearPose(float age, int id, SpearMove move, int weapon, float t, float amount) { return spearPose(age, id, move, weapon, t, amount, 0.0F); }
+
+    public static Out spearPose(float age, int id, SpearMove move, int weapon, float t, float amount, float crouch) {
         In in = new In();
+        in.crouch = crouch;
         in.hunting = true;
         in.age = age;
         in.id = id;
@@ -103,8 +133,11 @@ public final class DwellerMotion {
     }
 
     /** Server helper: model-space position (px) of the flail head centre for an attack at tick t. */
-    public static double[] flailHeadModel(float age, int id, AttackType type, float t, boolean missed, float amount) {
+    public static double[] flailHeadModel(float age, int id, AttackType type, float t, boolean missed, float amount) { return flailHeadModel(age, id, type, t, missed, amount, 0.0F); }
+
+    public static double[] flailHeadModel(float age, int id, AttackType type, float t, boolean missed, float amount, float crouch) {
         In in = new In();
+        in.crouch = crouch;
         in.hunting = true;
         in.age = age;
         in.id = id;
@@ -118,7 +151,7 @@ public final class DwellerMotion {
     }
 
     // ---------------------------------------------------------------------------------- body pose
-    private static void body(In in, float atk, Out o) {
+    static void body(In in, float atk, Out o) {
         float age = in.age;
         float amt = clamp(in.limbAmount, 0.0F, 1.0F);
         boolean hunt = in.hunting;
@@ -250,7 +283,7 @@ public final class DwellerMotion {
     /** Replaces the flail arm: the spear arm keyframes, the grip solved through the wrist, fingers wrapped round the shaft. */
     private static void spearArm(In in, Out o) {
         float amt = clamp(in.limbAmount, 0.0F, 1.0F);
-        double[] a = SpearPose.arm(in.spearMove, in.atk, in.age, in.frenzy);
+        double[] a = SpearPose.arm(in.spearMove, in.atk, in.age, in.frenzy, o.crouchArmSet ? o.crouchArm : null);
         boolean held = in.away == 0;
         if (!held) {
             double[] rest = in.away == 2 ? SpearPose.A_REACH : SpearPose.A_LOOSE;
@@ -266,7 +299,7 @@ public final class DwellerMotion {
         o.rElbowX = (float) a[2];
         o.h2Z = 0.0F;
         if (held) {
-            double[] dir = SpearPose.dir(in.spearMove, in.atk, in.age, amt, in.frenzy);
+            double[] dir = SpearPose.dir(in.spearMove, in.atk, in.age, amt, in.frenzy, in.crouch);
             System.arraycopy(dir, 0, o.spearDir, 0, 3);
             o.rHandY = (float) (Math.PI / 2.0);
             double[] w = SpearPose.wrist(foreRotation(o), dir);
@@ -294,7 +327,7 @@ public final class DwellerMotion {
         }
     }
 
-    private static double[] foreRotation(Out o) {
+    static double[] foreRotation(Out o) {
         Node root = Node.root(0.0);
         Node pel = root.child(DwellerRig.PELVIS, o.pelX, o.pelY, o.pelZ);
         Node waist = pel.child(DwellerRig.WAIST, o.waistX, o.waistY, o.waistZ);
@@ -320,13 +353,13 @@ public final class DwellerMotion {
 
     // ---------------------------------------------------------------------------------- kinematics
     /** Forward-kinematics results the animation needs. */
-    private static final class Fk {
+    static final class Fk {
         double lowestFoot;
         Node h2, weapon;
         double[] leftTipLow = new double[3];
     }
 
-    private static Fk fk(Out o) {
+    static Fk fk(Out o) {
         Fk f = new Fk();
         Node root = Node.root(o.rootY);
         Node pel = root.child(DwellerRig.PELVIS, o.pelX, o.pelY, o.pelZ);
@@ -431,6 +464,20 @@ public final class DwellerMotion {
             tx /= len;
             ty /= len;
             tz /= len;
+            if (in.crouch > 0.05F && in.grounded) {
+                // crouched: the chain falls to the floor and trails behind along it instead of hanging through it
+                double posY = parent.point(i == 0 ? DwellerRig.LINK_0[0] : DwellerRig.LINK_N[0], i == 0 ? DwellerRig.LINK_0[1] : DwellerRig.LINK_N[1], 0)[1];
+                boolean lastLink = i == n - 1;
+                double segLen = lastLink ? 6.0 : 3.5, minH = lastLink ? 3.95 : 1.2;
+                double maxTy = Math.max(-1.0, (DwellerRig.GROUND - minH - posY) / segLen);
+                if (ty > maxTy) {
+                    ty = maxTy;
+                    double hx = tx * 0.3, hz = tz * 0.3 + 1.0, hl = Math.sqrt(hx * hx + hz * hz);
+                    double hm = Math.sqrt(Math.max(0.0, 1.0 - ty * ty));
+                    tx = hx / hl * hm;
+                    tz = hz / hl * hm;
+                }
+            }
             double[] v = DwellerRig.applyInv(parent.r, tx, ty, tz);
             double vz = Math.max(-1.0, Math.min(1.0, v[2]));
             float ax = (float) Math.asin(vz);

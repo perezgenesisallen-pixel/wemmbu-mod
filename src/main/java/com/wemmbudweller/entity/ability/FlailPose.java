@@ -157,8 +157,10 @@ public final class FlailPose {
      * World position of the flail head for particle trails. It is computed with the same forward kinematics the
      * client model uses (see {@link DwellerMotion}), so the effect sits exactly on the visible flail head.
      */
-    public static Vec3 ballPosition(LivingEntity e, AttackType type, float t, boolean missed) {
-        double[] m = DwellerMotion.flailHeadModel(e.tickCount, e.getId(), type, t, missed, 0.0F);
+    public static Vec3 ballPosition(LivingEntity e, AttackType type, float t, boolean missed) { return ballPosition(e, type, t, missed, 0.0F); }
+
+    public static Vec3 ballPosition(LivingEntity e, AttackType type, float t, boolean missed, float crouch) {
+        double[] m = DwellerMotion.flailHeadModel(e.tickCount, e.getId(), type, t, missed, 0.0F, crouch);
         double[] f = DwellerRig.toEntityFrame(m);           // left, up, forward in blocks
         float yaw = e.yBodyRot * Mth.DEG_TO_RAD;
         Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));

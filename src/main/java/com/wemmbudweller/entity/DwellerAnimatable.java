@@ -44,6 +44,12 @@ public interface DwellerAnimatable {
     /** 0 = spear in hand, 1 = thrown (hand empty), 2 = being recalled (hand open). */
     default int getSpearAway() { return 0; }
 
+    /** Posture depth for rendering (0 standing .. 3 crawling), interpolated between ticks. */
+    default float getPostureDepth(float partial) { return 0.0F; }
+
+    /** {@link com.wemmbudweller.entity.ai.PostureController} phase: stand, notice, lowering, low, hold, rising. */
+    default int getPosturePhase() { return 0; }
+
     /** Netherite Hunt: the enhanced, more aggressive state. */
     default boolean isFrenzy() { return false; }
 }

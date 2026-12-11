@@ -462,6 +462,8 @@ public final class DwellerBrain {
             if (sees && spear.tryAttack(level, p, dist, true)) return;
         } else if (flail.ready() && sees) {
             AttackType pick = pickAttack(dist);
+            // bent under a low roof he can only use the swings that stay below it (the lunge); overhead ones wait until he stands
+            if (pick != null && !pick.allowedCrouched(mob.getPostureDepth())) pick = mob.getPostureDepth() <= 1.5F && dist < 6 ? AttackType.RUNNING : null;
             if (pick != null) {
                 mob.faceTowards(p);
                 flail.start(mob, pick, false);
@@ -585,12 +587,12 @@ public final class DwellerBrain {
     private boolean useAbility(ServerLevel level, ServerPlayer p, String name, double dist) {
         switch (name) {
             case "orbital" -> {
-                if (!WemmbuConfig.ORBITAL_ENABLED.get() || dist <= 9) return false;
+                if (!WemmbuConfig.ORBITAL_ENABLED.get() || dist <= 9 || !mob.posture().isStanding()) return false;
                 sky.startOrbital(level, mob, p);
                 return true;
             }
             case "bomber" -> {
-                if (!WemmbuConfig.BOMBER_ENABLED.get() || dist <= 12) return false;
+                if (!WemmbuConfig.BOMBER_ENABLED.get() || dist <= 12 || !mob.posture().isStanding()) return false;
                 sky.startBomber(level, mob, p);
                 return true;
             }

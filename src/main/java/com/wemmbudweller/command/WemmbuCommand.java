@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.Comparator;
 import java.util.Optional;
 
-/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|fakedeath|doppelganger> | spear <flail|diamond|netherite> | spearmove <diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash> | hunt | calm | false | vanish | teleport | status : admin/testing tools (permission level 2). */
+/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|fakedeath|doppelganger> | spear <flail|diamond|netherite> | spearmove <diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash> | hunt | calm | false | vanish | teleport | posture <0-3|auto> | status : admin/testing tools (permission level 2). */
 public final class WemmbuCommand {
     private WemmbuCommand() {}
 
@@ -54,6 +54,12 @@ public final class WemmbuCommand {
                     boolean ok = d.getDwellerBrain().teleport.teleportNear(l, d, p, 4, 10, true);
                     return msg(s, ok ? "Teleported." : "Teleport failed or on cooldown.");
                 })))
+                .then(Commands.literal("posture")
+                        .then(Commands.literal("auto").executes(c -> exec(c, (l, p, d, s) -> { d.posture().force(-1, 0); return msg(s, "Posture: automatic (roof detection)."); })))
+                        .then(Commands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 3)).executes(c -> {
+                            final int tier = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "tier");
+                            return exec(c, (l, p, d, s) -> { d.posture().force(tier, 400); return msg(s, "Posture held at tier " + tier + " for 20 s (0 stand, 1 crouch, 2 deep crouch, 3 crawl)."); });
+                        })))
                 .then(Commands.literal("status").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().describe())))));
     }
 

@@ -33,6 +33,12 @@ public enum AttackType {
         this.planted = planted;
     }
 
+    /** Attacks whose body and flail stay below the crouched hit box (the running lunge and the ambush rush); the others swing overhead. */
+    public boolean allowedCrouched(float depth) {
+        if (depth <= 0.02F) return true;
+        return depth <= 1.5F && (this == RUNNING || this == AMBUSH);
+    }
+
     public int firstImpact() { return impacts[0]; }
 
     public int lastImpact() { return impacts[impacts.length - 1]; }

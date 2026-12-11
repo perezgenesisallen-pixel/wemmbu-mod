@@ -284,6 +284,33 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         System.arraycopy(cur, 0, m.last, 0, ARM_VALUES);
     }
 
+    // per-entity smoothing of the posture direction (which body part leads) and of the "looking up at the roof" pose
+    private static final class PostureMemory {
+        float lastDepth = Float.NaN, rise, notice;
+        int tick = Integer.MIN_VALUE;
+    }
+    private static final java.util.Map<Object, PostureMemory> POSTURE = new java.util.WeakHashMap<>();
+
+    private static PostureMemory posture(Object e, DwellerAnimatable a, float depth) {
+        PostureMemory m = POSTURE.computeIfAbsent(e, k -> new PostureMemory());
+        int t = e instanceof net.minecraft.world.entity.Entity ent ? ent.tickCount : 0;
+        if (m.tick != t) {
+            m.tick = t;
+            int ph = a.getPosturePhase();
+            float dd = Float.isNaN(m.lastDepth) ? 0.0F : depth - m.lastDepth;
+            // rising = depth going down; the target is held through pauses so it only turns over when he really changes direction
+            float target = ph == 5 || ph == 4 || dd < -0.001F ? 1.0F : (dd > 0.001F || ph == 2 ? 0.0F : m.rise);
+            m.rise += (target - m.rise) * 0.15F;
+            m.notice += ((ph == 1 ? 1.0F : 0.0F) - m.notice) * 0.25F;
+            m.lastDepth = depth;
+        }
+        return m;
+    }
+
+    private static float postureRise(Object e, float depth) { return e instanceof DwellerAnimatable a ? posture(e, a, depth).rise : 0.0F; }
+
+    private static float postureNotice(Object e) { return e instanceof DwellerAnimatable a ? posture(e, a, a.getPostureDepth(0.0F)).notice : 0.0F; }
+
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         float partial = age - e.tickCount;
@@ -307,6 +334,10 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         in.spearMove = SpearMove.byId(e.getSpearMoveId());
         in.away = e.getSpearAway();
         in.frenzy = e.isFrenzy();
+        float depth = e.getPostureDepth(partial);
+        in.crouch = depth;
+        in.rise = postureRise(e, depth);
+        in.notice = postureNotice(e);
         DwellerMotion.Out o = out;
         DwellerMotion.compute(in, o);
         easeArm(e, in.weapon * 4 + in.away, age, o);
