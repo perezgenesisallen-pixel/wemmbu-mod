@@ -24,6 +24,13 @@ public final class DwellerMotion {
         /** attack time in ticks (with partial tick) or -1 */
         public float atk = -1.0F;
         public boolean missed;
+        /** {@link Weapon}: flail / diamond spear / netherite spear. */
+        public int weapon = Weapon.FLAIL;
+        /** The spear move being performed (its body timeline is {@link #type}), or null. */
+        public SpearMove spearMove;
+        /** 0 = spear in hand, 1 = thrown (hand empty), 2 = being recalled (hand reaching). */
+        public int away;
+        public boolean frenzy;
     }
 
     /** Output angles (radians) and offsets for every part. */
@@ -44,6 +51,9 @@ public final class DwellerMotion {
         // results of the forward kinematics (model px)
         public final double[] ballCenter = new double[3];
         public final double[] handleEnd = new double[3];
+        /** spear: unit tip direction, grip point, tip and butt (model px) */
+        public final double[] spearDir = new double[3], spearGrip = new double[3], spearTip = new double[3], spearButt = new double[3];
+        public float wristBend;
     }
 
     private static final float DEG = (float) (Math.PI / 180.0);
@@ -64,6 +74,7 @@ public final class DwellerMotion {
     // ---------------------------------------------------------------------------------- main entry
     public static void compute(In in, Out o) {
         body(in, in.atk, o);
+        if (in.weapon != Weapon.FLAIL) spearArm(in, o);
         // the legs decide how far the whole model is lowered / raised so a foot always touches the floor
         o.rootY = 0.0F;
         if (in.grounded) {
@@ -71,7 +82,24 @@ public final class DwellerMotion {
             o.rootY = clamp((float) (DwellerRig.GROUND - f.lowestFoot), -10.0F, 7.0F);
         }
         keepHandsOffGround(in, o);
-        chain(in, o);
+        if (in.weapon != Weapon.FLAIL) spearGeometry(in, o);
+        else chain(in, o);
+    }
+
+    /** Server helper: model-space spear geometry (grip, tip) for a spear move at tick t. */
+    public static Out spearPose(float age, int id, SpearMove move, int weapon, float t, float amount) {
+        In in = new In();
+        in.hunting = true;
+        in.age = age;
+        in.id = id;
+        in.type = move == null ? AttackType.FORWARD : move.body;
+        in.atk = t;
+        in.limbAmount = amount;
+        in.weapon = weapon;
+        in.spearMove = move;
+        Out o = new Out();
+        compute(in, o);
+        return o;
     }
 
     /** Server helper: model-space position (px) of the flail head centre for an attack at tick t. */
@@ -218,11 +246,83 @@ public final class DwellerMotion {
         o.cape = lean * 0.3F + sin(age * 0.08F) * 0.1F + amt * 0.55F;
     }
 
+    // ---------------------------------------------------------------------------------- spear
+    /** Replaces the flail arm: the spear arm keyframes, the grip solved through the wrist, fingers wrapped round the shaft. */
+    private static void spearArm(In in, Out o) {
+        float amt = clamp(in.limbAmount, 0.0F, 1.0F);
+        double[] a = SpearPose.arm(in.spearMove, in.atk, in.age, in.frenzy);
+        boolean held = in.away == 0;
+        if (!held) {
+            double[] rest = in.away == 2 ? SpearPose.A_REACH : SpearPose.A_LOOSE;
+            // the follow-through of a throw blends into the empty-hand pose over a few ticks
+            double f = in.spearMove != null && in.atk >= 0 && in.away == 1 ? Math.max(0.0, 1.0 - (in.atk - in.spearMove.impact()) / 10.0) : 0.0;
+            if (in.away == 2) f = 0.0;
+            a = new double[]{rest[0] + (a[0] - rest[0]) * f, rest[1] + (a[1] - rest[1]) * f, rest[2] + (a[2] - rest[2]) * f, rest[3] + (a[3] - rest[3]) * f};
+        }
+        float spinePitch = o.pelX + o.waistX + o.chestX;
+        o.rArmX = (float) a[0] - spinePitch;
+        o.rArmY = (float) a[1];
+        o.rArmZ = (float) a[3];
+        o.rElbowX = (float) a[2];
+        o.h2Z = 0.0F;
+        if (held) {
+            double[] dir = SpearPose.dir(in.spearMove, in.atk, in.age, amt, in.frenzy);
+            System.arraycopy(dir, 0, o.spearDir, 0, 3);
+            o.rHandY = (float) (Math.PI / 2.0);
+            double[] w = SpearPose.wrist(foreRotation(o), dir);
+            o.rWristX = (float) w[0];
+            o.rWristZ = (float) w[1];
+            o.wristBend = (float) w[0];
+            float tight = in.atk >= 0.0F ? 0.07F : 0.0F;
+            for (int i = 0; i < 4; i++) {
+                o.rFingA[i] = -1.25F - tight;
+                o.rFingB[i] = -1.35F - tight;
+            }
+            o.rThumbA = -1.45F;
+            o.rThumbB = -0.5F;
+        } else {
+            boolean reach = in.away == 2;
+            o.rHandY = (float) (Math.PI / 2.0);
+            o.rWristX = reach ? 0.15F : 0.3F;
+            o.rWristZ = 0.0F;
+            for (int i = 0; i < 4; i++) {
+                o.rFingA[i] = reach ? -0.10F - 0.05F * i + sin(in.age * 0.5F + i) * 0.05F : -0.55F - 0.07F * i;
+                o.rFingB[i] = reach ? -0.15F : -0.70F - 0.05F * i;
+            }
+            o.rThumbA = reach ? -0.2F : -0.6F;
+            o.rThumbB = reach ? -0.1F : -0.3F;
+        }
+    }
+
+    private static double[] foreRotation(Out o) {
+        Node root = Node.root(0.0);
+        Node pel = root.child(DwellerRig.PELVIS, o.pelX, o.pelY, o.pelZ);
+        Node waist = pel.child(DwellerRig.WAIST, o.waistX, o.waistY, o.waistZ);
+        Node chest = waist.child(DwellerRig.CHEST, o.chestX, o.chestY, o.chestZ);
+        Node arm = chest.child(DwellerRig.R_ARM, o.rArmX, o.rArmY, o.rArmZ);
+        Node fore = arm.child(DwellerRig.ELBOW, o.rElbowX, 0, 0);
+        return fore.r;
+    }
+
+    /** Grip point, tip and butt of the held spear (model px) for the server (thrown-spear origin, hit shape) and the tests. */
+    private static void spearGeometry(In in, Out o) {
+        Fk f = fk(o);
+        Node w = f.weapon;
+        System.arraycopy(w.p, 0, o.spearGrip, 0, 3);
+        double[] tip = w.point(0, SpearPose.tip(in.weapon), 0);
+        double[] butt = w.point(0, SpearPose.butt(in.weapon), 0);
+        System.arraycopy(tip, 0, o.spearTip, 0, 3);
+        System.arraycopy(butt, 0, o.spearButt, 0, 3);
+        double[] d = apply(w, 0, 1, 0);
+        System.arraycopy(d, 0, o.spearDir, 0, 3);
+        System.arraycopy(tip, 0, o.ballCenter, 0, 3);    // the server's "weapon head" position
+    }
+
     // ---------------------------------------------------------------------------------- kinematics
     /** Forward-kinematics results the animation needs. */
     private static final class Fk {
         double lowestFoot;
-        Node h2;
+        Node h2, weapon;
         double[] leftTipLow = new double[3];
     }
 
@@ -267,6 +367,7 @@ public final class DwellerMotion {
         Node rWrist = rFore.child(DwellerRig.WRIST, o.rWristX, 0, o.rWristZ);
         Node rHand = rWrist.child(new double[]{0, 0, 0}, 0, o.rHandY, 0);
         Node weapon = rHand.child(DwellerRig.WEAPON_HAND, 0, 0, -Math.PI / 2.0);
+        f.weapon = weapon;
         f.h2 = weapon.child(DwellerRig.HANDLE_2, 0, 0, o.h2Z);
         return f;
     }

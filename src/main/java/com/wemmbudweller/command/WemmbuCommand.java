@@ -14,7 +14,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.Comparator;
 import java.util.Optional;
 
-/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|fakedeath|doppelganger> | hunt | calm | false | vanish | teleport | status : admin/testing tools (permission level 2). */
+/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|fakedeath|doppelganger> | spear <flail|diamond|netherite> | spearmove <diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash> | hunt | calm | false | vanish | teleport | status : admin/testing tools (permission level 2). */
 public final class WemmbuCommand {
     private WemmbuCommand() {}
 
@@ -33,7 +33,17 @@ public final class WemmbuCommand {
         for (String n : new String[]{"orbital", "bomber", "timewarp", "cloak", "fakedeath", "doppelganger"}) {
             ability.then(Commands.literal(n).executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceAbility(l, p, n)))));
         }
-        dispatcher.register(root.then(attack).then(ability)); // merged by Brigadier with the registration below
+        var spear = Commands.literal("spear");
+        String[] weaponNames = {"flail", "diamond", "netherite"};
+        for (int i = 0; i < weaponNames.length; i++) {
+            final int w = i;
+            spear.then(Commands.literal(weaponNames[i]).executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceWeapon(l, p, w)))));
+        }
+        var spearMove = Commands.literal("spearmove");
+        for (com.wemmbudweller.entity.ability.SpearMove m : com.wemmbudweller.entity.ability.SpearMove.values()) {
+            spearMove.then(Commands.literal(m.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceSpearMove(l, p, m)))));
+        }
+        dispatcher.register(root.then(attack).then(ability).then(spear).then(spearMove)); // merged by Brigadier with the registration below
         dispatcher.register(Commands.literal("wemmbu").requires(s -> s.hasPermission(2))
                 .then(Commands.literal("hunt").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().forceHunt(l, p); return msg(s, "The hunt begins."); })))
                 .then(Commands.literal("calm").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().calm(l); return msg(s, "He calms down."); })))

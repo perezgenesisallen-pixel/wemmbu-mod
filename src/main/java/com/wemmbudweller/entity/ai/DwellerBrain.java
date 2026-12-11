@@ -9,6 +9,7 @@ import com.wemmbudweller.entity.ability.BlockBreaker;
 import com.wemmbudweller.entity.ability.FlailAttack;
 import com.wemmbudweller.entity.ability.RealityDistortion;
 import com.wemmbudweller.entity.ability.SkyStrikes;
+import com.wemmbudweller.entity.ability.SpearController;
 import com.wemmbudweller.entity.ability.TeleportAbility;
 import com.wemmbudweller.network.GlitchPulsePacket;
 import com.wemmbudweller.network.ModNetwork;
@@ -52,6 +53,7 @@ public final class DwellerBrain {
     public final FalseWemmbuAbility falseWemmbu = new FalseWemmbuAbility();
     public final RealityDistortion distortion = new RealityDistortion();
     public final SkyStrikes sky = new SkyStrikes();
+    public final SpearController spear;
 
     private DwellerState state = DwellerState.STALKING;
     private GoalKind goalKind = GoalKind.NONE;
@@ -72,6 +74,7 @@ public final class DwellerBrain {
     public DwellerBrain(WemmbuDwellerEntity mob) {
         this.mob = mob;
         this.rnd = mob.getRandom();
+        this.spear = new SpearController(mob);
     }
 
     public DwellerState state() { return state; }
@@ -91,6 +94,7 @@ public final class DwellerBrain {
 
         if (target == null) {
             flail.cancel(mob);
+            spear.reset();
             mob.getNavigation().stop();
             if (state == DwellerState.HUNTING) { mob.setHunting(false); setState(DwellerState.STALKING); }
             if (++noTargetTicks > WemmbuConfig.NO_TARGET_DESPAWN_TICKS.get()) {
@@ -117,6 +121,8 @@ public final class DwellerBrain {
         }
 
         flail.tick(level, mob, target);
+        if (flail.consumeCompleted() && state == DwellerState.HUNTING) spear.onActionCompleted();   // an attack finished: the weapon roll is due
+        spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0);
         falseWemmbu.tick(level, mob, target, state == DwellerState.HUNTING);
 
         if (state != DwellerState.HUNTING && state != DwellerState.VANISHED) {
@@ -142,6 +148,7 @@ public final class DwellerBrain {
         state = s;
         stateTicks = 0;
         mob.setDwellerState(s);
+        if (s != DwellerState.HUNTING) spear.reset();
         if (s != DwellerState.HUNTING) {
             cloakTicks = 0;
             mob.setCloaked(false);
@@ -433,9 +440,9 @@ public final class DwellerBrain {
         double dist = mob.distanceTo(p);
         mob.getLookControl().setLookAt(p, 60.0F, 60.0F);
 
-        if (huntTicks > WemmbuConfig.HUNT_DURATION_TICKS.get() && dist > 8 && !flail.isActive()) { endHunt(level, p); return; }
-        if (mob.isCloaked() && (flail.isActive() || --cloakTicks <= 0)) stopCloak();   // he reveals himself the moment he strikes
-        if (flail.isActive()) return;
+        if (huntTicks > WemmbuConfig.HUNT_DURATION_TICKS.get() && dist > 8 && !flail.isActive() && !spear.locked() && mob.getSpearAway() == 0) { endHunt(level, p); return; }
+        if (mob.isCloaked() && !spear.locked() && (flail.isActive() || --cloakTicks <= 0)) stopCloak();   // he reveals himself the moment he strikes
+        if (flail.isActive() || spear.locked()) return;
         BlockBreaker.tick(level, mob, p);
 
         if (stutter > 0) { stutter--; mob.getNavigation().stop(); return; }
@@ -450,7 +457,10 @@ public final class DwellerBrain {
             if (teleport.teleportNear(level, mob, p, 4, 8, true)) return;
         }
         boolean sees = mob.hasLineOfSight(p);
-        if (flail.ready() && sees) {
+        if (spear.holding()) {
+            // a spear is in his hand (or was thrown): the flail stays put, the spear controller chooses the moves
+            if (sees && spear.tryAttack(level, p, dist, true)) return;
+        } else if (flail.ready() && sees) {
             AttackType pick = pickAttack(dist);
             if (pick != null) {
                 mob.faceTowards(p);
@@ -565,7 +575,10 @@ public final class DwellerBrain {
             case 2 -> useAbility(level, p, "timewarp", dist);
             default -> useAbility(level, p, "cloak", dist);
         };
-        if (did) abilityCooldown = WemmbuConfig.ABILITY_INTERVAL.get();
+        if (did) {
+            abilityCooldown = WemmbuConfig.ABILITY_INTERVAL.get();
+            spear.onActionCompleted();   // an ability was used: the weapon roll is due
+        }
         return false;
     }
 
@@ -680,6 +693,21 @@ public final class DwellerBrain {
         }
     }
 
+    /** Command hook: switch weapon now (0 flail, 1 diamond, 2 netherite). */
+    public String forceWeapon(ServerLevel level, ServerPlayer p, int weapon) {
+        if (state != DwellerState.HUNTING) startHunt(level, p);
+        if (weapon == 0) {
+            if (mob.getWeapon() == 0) return "Already holding the flail.";
+            return spear.force(level, 0, p) ? "Back to the flail." : "He is busy right now, try again in a second.";
+        }
+        return spear.force(level, weapon, p) ? "Switching weapon." : "He is busy right now, try again in a second.";
+    }
+
+    public String forceSpearMove(ServerLevel level, ServerPlayer p, com.wemmbudweller.entity.ability.SpearMove m) {
+        if (state != DwellerState.HUNTING) startHunt(level, p);
+        return spear.forceMove(level, p, m);
+    }
+
     public void forceAttack(ServerLevel level, ServerPlayer p, AttackType type) {
         if (state != DwellerState.HUNTING) startHunt(level, p);
         flail.cancel(mob);
@@ -690,7 +718,7 @@ public final class DwellerBrain {
     public boolean forceFalseWemmbu(ServerLevel level, ServerPlayer p) { return falseWemmbu.spawnFor(level, mob, p); }
 
     public String describe() {
-        return "state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
+        return "weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
                 + " lookTicks=" + lookTicks + " target=" + targetId;
     }
 

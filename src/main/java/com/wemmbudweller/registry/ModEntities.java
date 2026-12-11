@@ -2,6 +2,7 @@ package com.wemmbudweller.registry;
 
 import com.wemmbudweller.WemmbuDwellerMod;
 import com.wemmbudweller.entity.DoppelgangerEntity;
+import com.wemmbudweller.entity.DwellerSpearEntity;
 import com.wemmbudweller.entity.FalseWemmbuEntity;
 import com.wemmbudweller.entity.WemmbuDwellerEntity;
 import net.minecraft.core.registries.Registries;
@@ -37,6 +38,15 @@ public final class ModEntities {
                     .noSave()
                     .fireImmune()
                     .build("doppelganger"));
+
+    public static final RegistryObject<EntityType<DwellerSpearEntity>> DWELLER_SPEAR = ENTITIES.register("dweller_spear",
+            () -> EntityType.Builder.<DwellerSpearEntity>of(DwellerSpearEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .noSave()
+                    .fireImmune()
+                    .build("dweller_spear"));
 
     private ModEntities() {}
 }

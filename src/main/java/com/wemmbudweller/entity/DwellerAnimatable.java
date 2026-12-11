@@ -31,4 +31,19 @@ public interface DwellerAnimatable {
 
     /** World game time at which the despawn fade began, or -1 when he is not fading out. */
     default long getFadeSince() { return -1L; }
+
+    /** {@link com.wemmbudweller.entity.ability.Weapon}: 0 flail, 1 diamond spear, 2 netherite spear. */
+    default int getWeapon() { return 0; }
+
+    /** World game time of the start of the last weapon switch (drives the switch animation on every client). */
+    default long getWeaponSince() { return -1000L; }
+
+    /** Id of the spear move being performed, or -1. */
+    default int getSpearMoveId() { return -1; }
+
+    /** 0 = spear in hand, 1 = thrown (hand empty), 2 = being recalled (hand open). */
+    default int getSpearAway() { return 0; }
+
+    /** Netherite Hunt: the enhanced, more aggressive state. */
+    default boolean isFrenzy() { return false; }
 }

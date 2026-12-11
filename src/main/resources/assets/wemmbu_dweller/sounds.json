@@ -219,5 +219,170 @@
         "pitch": 0.6
       }
     ]
+  },
+  "entity.dweller.spear_appear_diamond": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_appear_diamond",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/teleport",
+        "volume": 0.9,
+        "pitch": 1.6
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/echo_1",
+        "volume": 0.6,
+        "pitch": 1.4
+      }
+    ]
+  },
+  "entity.dweller.spear_appear_netherite": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_appear_netherite",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/teleport",
+        "volume": 1.0,
+        "pitch": 0.55
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/echo_2",
+        "volume": 0.9,
+        "pitch": 0.5
+      }
+    ]
+  },
+  "entity.dweller.weapon_switch": {
+    "subtitle": "subtitles.wemmbu_dweller.weapon_switch",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/rattle_1",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/rattle_2",
+        "volume": 1.0,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "entity.dweller.spear_thrust": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_thrust",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/swing",
+        "volume": 1.0,
+        "pitch": 1.5
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/swing",
+        "volume": 0.9,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "entity.dweller.spear_throw": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_throw",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/swing",
+        "volume": 1.0,
+        "pitch": 0.8
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/whisper_1",
+        "volume": 0.7,
+        "pitch": 1.2
+      }
+    ]
+  },
+  "entity.dweller.spear_impact_diamond": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_impact_diamond",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/slam",
+        "volume": 0.8,
+        "pitch": 1.7
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/rattle_1",
+        "volume": 0.7,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "entity.dweller.spear_impact_netherite": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_impact_netherite",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/slam",
+        "volume": 1.0,
+        "pitch": 0.55
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/death",
+        "volume": 0.5,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.dweller.spear_recall": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_recall",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/teleport",
+        "volume": 0.8,
+        "pitch": 1.2
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/rattle_2",
+        "volume": 0.8,
+        "pitch": 1.3
+      }
+    ]
+  },
+  "entity.dweller.spear_ability_diamond": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_ability_diamond",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/echo_3",
+        "volume": 0.9,
+        "pitch": 1.5
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/teleport",
+        "volume": 0.7,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "entity.dweller.spear_ability_netherite": {
+    "subtitle": "subtitles.wemmbu_dweller.spear_ability_netherite",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/echo_2",
+        "volume": 1.0,
+        "pitch": 0.5
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/vanish",
+        "volume": 0.9,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "entity.dweller.netherite_hunt": {
+    "subtitle": "subtitles.wemmbu_dweller.netherite_hunt",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/hunt_start",
+        "volume": 1.0,
+        "pitch": 0.6
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/death",
+        "volume": 0.7,
+        "pitch": 0.5
+      }
+    ]
   }
 }

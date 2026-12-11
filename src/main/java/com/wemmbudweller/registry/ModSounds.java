@@ -32,6 +32,17 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DISTORTED = reg("entity.dweller.distorted");
     public static final RegistryObject<SoundEvent> ATTACK_WARNING = reg("entity.dweller.attack_warning");
     public static final RegistryObject<SoundEvent> DESPAWN = reg("entity.dweller.despawn");
+    public static final RegistryObject<SoundEvent> SPEAR_APPEAR_DIAMOND = reg("entity.dweller.spear_appear_diamond");
+    public static final RegistryObject<SoundEvent> SPEAR_APPEAR_NETHERITE = reg("entity.dweller.spear_appear_netherite");
+    public static final RegistryObject<SoundEvent> WEAPON_SWITCH = reg("entity.dweller.weapon_switch");
+    public static final RegistryObject<SoundEvent> SPEAR_THRUST = reg("entity.dweller.spear_thrust");
+    public static final RegistryObject<SoundEvent> SPEAR_THROW = reg("entity.dweller.spear_throw");
+    public static final RegistryObject<SoundEvent> SPEAR_IMPACT_DIAMOND = reg("entity.dweller.spear_impact_diamond");
+    public static final RegistryObject<SoundEvent> SPEAR_IMPACT_NETHERITE = reg("entity.dweller.spear_impact_netherite");
+    public static final RegistryObject<SoundEvent> SPEAR_RECALL = reg("entity.dweller.spear_recall");
+    public static final RegistryObject<SoundEvent> SPEAR_ABILITY_DIAMOND = reg("entity.dweller.spear_ability_diamond");
+    public static final RegistryObject<SoundEvent> SPEAR_ABILITY_NETHERITE = reg("entity.dweller.spear_ability_netherite");
+    public static final RegistryObject<SoundEvent> NETHERITE_HUNT = reg("entity.dweller.netherite_hunt");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(WemmbuDwellerMod.MODID, name)));

@@ -68,6 +68,10 @@ public final class WemmbuConfig {
     // Reality distortion
     public static final ForgeConfigSpec.IntValue DISTORTION_RADIUS;
     public static final ForgeConfigSpec.BooleanValue HALLUCINATION_SOUNDS;
+    public static final ForgeConfigSpec.BooleanValue SPEARS_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue SPEAR_CHANCE_DIAMOND, SPEAR_CHANCE_NETHERITE, SPEAR_DAMAGE_DIAMOND, SPEAR_DAMAGE_NETHERITE, SPEAR_REACH, NETHERITE_HUNT_SPEED;
+    public static final ForgeConfigSpec.IntValue SPEAR_ROLL_COOLDOWN, SPEAR_USES_MIN, SPEAR_USES_MAX, SPEAR_ATTACK_COOLDOWN, NETHERITE_HUNT_TICKS, SPEAR_RECALL_DELAY;
+    public static final ForgeConfigSpec.DoubleValue SPEAR_COOLDOWN_SCALE;
     public static final ForgeConfigSpec.BooleanValue DARKNESS_AURA;
     public static final ForgeConfigSpec.BooleanValue AURA_PARTICLES;
 
@@ -85,6 +89,28 @@ public final class WemmbuConfig {
                 .defineInRange("spawnChanceNight", 0.25D, 0.0D, 1.0D);
         TARGET_CREATIVE_PLAYERS = b.comment("If true, creative-mode players are also stalked (handy for testing).")
                 .define("targetCreativePlayers", false);
+        b.pop();
+
+        b.comment("Diamond and Netherite spears").push("spears");
+        SPEARS_ENABLED = b.comment("Allow him to switch from the flail to a spear after a completed attack or ability.").define("spearsEnabled", true);
+        SPEAR_CHANCE_DIAMOND = b.comment("One roll after each completed attack/ability: this chance = Diamond Spear.")
+                .defineInRange("diamondSpearChance", 0.10D, 0.0D, 1.0D);
+        SPEAR_CHANCE_NETHERITE = b.comment("Same roll: this chance = Netherite Spear (the rest = no spear). Both together must stay at or below 1.")
+                .defineInRange("netheriteSpearChance", 0.15D, 0.0D, 1.0D);
+        SPEAR_ROLL_COOLDOWN = b.comment("Minimum ticks after a spear is put away before the next weapon roll (stops constant switching).")
+                .defineInRange("spearRollCooldownTicks", 300, 0, 100_000);
+        SPEAR_USES_MIN = b.comment("A spear stays in his hand for this many to ...").defineInRange("spearUsesMin", 3, 1, 50);
+        SPEAR_USES_MAX = b.comment("... this many completed spear attacks, then he goes back to the flail.").defineInRange("spearUsesMax", 5, 1, 50);
+        SPEAR_ATTACK_COOLDOWN = b.comment("Ticks between spear moves.").defineInRange("spearAttackCooldownTicks", 28, 0, 1000);
+        SPEAR_COOLDOWN_SCALE = b.comment("Multiplier on every spear move's own cooldown (1.0 = default, 2.0 = half as often).")
+                .defineInRange("spearCooldownScale", 1.0D, 0.1D, 10.0D);
+        SPEAR_DAMAGE_DIAMOND = b.comment("Damage of a diamond spear hit as a multiple of flailDamage.").defineInRange("diamondSpearDamage", 1.0D, 0.0D, 10.0D);
+        SPEAR_DAMAGE_NETHERITE = b.comment("Damage of a netherite spear hit as a multiple of flailDamage.").defineInRange("netheriteSpearDamage", 1.3D, 0.0D, 10.0D);
+        SPEAR_REACH = b.comment("Blocks in front of him that a spear thrust reaches.").defineInRange("spearReach", 5.5D, 2.0D, 12.0D);
+        SPEAR_RECALL_DELAY = b.comment("Ticks a thrown spear lies where it landed before he recalls it.").defineInRange("spearRecallDelayTicks", 30, 0, 600);
+        NETHERITE_HUNT_TICKS = b.comment("Netherite Hunt: how long the enhanced hunting state lasts after the Netherite Spear appears.")
+                .defineInRange("netheriteHuntTicks", 600, 0, 100_000);
+        NETHERITE_HUNT_SPEED = b.comment("Movement speed multiplier during the Netherite Hunt.").defineInRange("netheriteHuntSpeed", 1.2D, 1.0D, 2.0D);
         b.pop();
 
         b.comment("Stats (applied when the entity spawns)").push("stats");

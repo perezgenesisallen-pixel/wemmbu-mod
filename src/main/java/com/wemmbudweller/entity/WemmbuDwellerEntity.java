@@ -57,6 +57,13 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Long> DATA_HUNT_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> DATA_FADE_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
 
+    private static final EntityDataAccessor<Integer> DATA_WEAPON = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_WEAPON_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> DATA_SPEAR_MOVE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_SPEAR_AWAY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_FRENZY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+
+    private static final UUID FRENZY_SPEED_ID = UUID.fromString("0e6b3f1a-8c77-4f1e-b0a5-62d9a41c7e33");
     private static final UUID HUNT_SPEED_ID = UUID.fromString("5c1a7b0e-3d52-4d0b-9a6f-0d1e3f7a9b21");
 
     private final DwellerBrain dwellerBrain;
@@ -101,6 +108,32 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_STATE_SINCE, 0L);
         this.entityData.define(DATA_HUNT_SINCE, -1L);
         this.entityData.define(DATA_FADE_SINCE, -1L);
+        this.entityData.define(DATA_WEAPON, 0);
+        this.entityData.define(DATA_WEAPON_SINCE, -1000L);
+        this.entityData.define(DATA_SPEAR_MOVE, -1);
+        this.entityData.define(DATA_SPEAR_AWAY, 0);
+        this.entityData.define(DATA_FRENZY, false);
+    }
+
+    // ---------------------------------------------------------------- weapon (flail / diamond spear / netherite spear)
+    @Override public int getWeapon() { return this.entityData.get(DATA_WEAPON); }
+    public void setWeapon(int w) { this.entityData.set(DATA_WEAPON, w); }
+    @Override public long getWeaponSince() { return this.entityData.get(DATA_WEAPON_SINCE); }
+    public void setWeaponSince(long t) { this.entityData.set(DATA_WEAPON_SINCE, t); }
+    @Override public int getSpearMoveId() { return this.entityData.get(DATA_SPEAR_MOVE); }
+    public void setSpearMoveId(int id) { this.entityData.set(DATA_SPEAR_MOVE, id); }
+    @Override public int getSpearAway() { return this.entityData.get(DATA_SPEAR_AWAY); }
+    public void setSpearAway(int a) { this.entityData.set(DATA_SPEAR_AWAY, a); }
+    @Override public boolean isFrenzy() { return this.entityData.get(DATA_FRENZY); }
+    public void setFrenzy(boolean f) {
+        this.entityData.set(DATA_FRENZY, f);
+        AttributeInstance speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) return;
+        speed.removeModifier(FRENZY_SPEED_ID);
+        if (f) {
+            speed.addTransientModifier(new AttributeModifier(FRENZY_SPEED_ID, "wemmbu_netherite_hunt_speed",
+                    WemmbuConfig.NETHERITE_HUNT_SPEED.get() - 1.0D, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
     }
 
     @Override public DwellerState getDwellerState() { return DwellerState.byId(this.entityData.get(DATA_STATE)); }
@@ -319,6 +352,10 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         setCloaked(false);
         setGlowingTag(false);
         setHunting(false);
+        setWeapon(0);
+        setSpearAway(0);
+        setSpearMoveId(-1);
+        setFrenzy(false);
         setDwellerState(DwellerState.STALKING);
     }
 }

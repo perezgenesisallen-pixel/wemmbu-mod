@@ -68,7 +68,7 @@ public final class ModEvents {
 
         @SubscribeEvent
         public static void levelTick(net.minecraftforge.event.TickEvent.LevelTickEvent e) {
-            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END && e.level instanceof ServerLevel sl) DwellerSpawner.tick(sl);
+            if (e.phase == net.minecraftforge.event.TickEvent.Phase.END && e.level instanceof ServerLevel sl) { DwellerSpawner.tick(sl); com.wemmbudweller.entity.ability.SpearFx.tick(sl); }
         }
 
         @SubscribeEvent

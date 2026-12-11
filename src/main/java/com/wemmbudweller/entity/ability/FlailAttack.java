@@ -35,10 +35,17 @@ public final class FlailAttack {
     @Nullable private AttackType type;
     private int tick;
     private int cooldown = 20;
-    private boolean missed, hitAny, forced;
+    private boolean missed, hitAny, forced, completed;
     private double peakY;
 
     public boolean isActive() { return type != null; }
+
+    /** True once after an attack ran to its natural end (not when it was cancelled). Used for the spear roll. */
+    public boolean consumeCompleted() {
+        boolean c = completed;
+        completed = false;
+        return c;
+    }
 
     @Nullable public AttackType current() { return type; }
 
@@ -61,6 +68,7 @@ public final class FlailAttack {
 
     public void cancel(WemmbuDwellerEntity mob) {
         type = null;
+        completed = false;
         tick = 0;
         mob.setAttackTick(-1);
         mob.setAttackMissed(false);
@@ -102,6 +110,7 @@ public final class FlailAttack {
         if (tick >= type.totalFor(missed)) {
             type = null;
             tick = 0;
+            completed = true;
             cooldown = WemmbuConfig.FLAIL_COOLDOWN.get();
             mob.setAttackTick(-1);
             mob.setAttackMissed(false);

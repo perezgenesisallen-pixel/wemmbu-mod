@@ -33,5 +33,17 @@
   "advancements.wemmbu_dweller.slayer.title": "The Unstable King Falls",
   "advancements.wemmbu_dweller.slayer.description": "Defeat the Wemmbu Dweller",
   "advancements.wemmbu_dweller.crown.title": "Sovereign of the Fog",
-  "advancements.wemmbu_dweller.crown.description": "Claim the Sovereign Crown of Wemmbu"
+  "advancements.wemmbu_dweller.crown.description": "Claim the Sovereign Crown of Wemmbu",
+  "subtitles.wemmbu_dweller.spear_appear_diamond": "Crystalline spear forms",
+  "subtitles.wemmbu_dweller.spear_appear_netherite": "Dark spear forms",
+  "subtitles.wemmbu_dweller.weapon_switch": "Weapon changes",
+  "subtitles.wemmbu_dweller.spear_thrust": "Spear thrusts",
+  "subtitles.wemmbu_dweller.spear_throw": "Spear is thrown",
+  "subtitles.wemmbu_dweller.spear_impact_diamond": "Crystal spear strikes",
+  "subtitles.wemmbu_dweller.spear_impact_netherite": "Dark spear strikes",
+  "subtitles.wemmbu_dweller.spear_recall": "Spear is called back",
+  "subtitles.wemmbu_dweller.spear_ability_diamond": "Diamond spear power",
+  "subtitles.wemmbu_dweller.spear_ability_netherite": "Netherite spear power",
+  "subtitles.wemmbu_dweller.netherite_hunt": "Netherite hunt begins",
+  "entity.wemmbu_dweller.dweller_spear": "Dweller Spear"
 }
