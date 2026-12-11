@@ -28,6 +28,7 @@ Use a survival-mode player. Creative and spectator players are ignored by defaul
 /wemmbu attack forward|overhead|running|horizontal|combo|ambush
 /wemmbu spear flail|diamond|netherite                (force the weapon switch)
 /wemmbu spearmove diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash
+/wemmbu posture 0|1|2|3|auto                  (hold standing / crouch / deep crouch / crawl for 20 s, or back to automatic)
 ```
 The spawn egg is in the Spawn Eggs creative tab.
 
@@ -159,3 +160,56 @@ The face keeps Wemmbu's skin (the reference head texture is never replaced). On 
 **Config** (`spears` section): `spearsEnabled`, `diamondSpearChance`, `netheriteSpearChance`, `spearRollCooldownTicks`, `spearUsesMin/Max`, `spearAttackCooldownTicks`, `spearCooldownScale`, `diamondSpearDamage`, `netheriteSpearDamage`, `spearReach`, `spearRecallDelayTicks`, `netheriteHuntTicks`, `netheriteHuntSpeed`.
 
 **What was and was not verified.** Verified offline: the roll distribution over 1,000,000 samples (flail 75.1%, diamond 10.0%, netherite 15.0%), the grip solver and ground clearance (above), the model silhouettes (`tools/spear_preview/preview.py`) and stick-figure poses (`pose_sheet.py`), and that everything compiles in CI. **Not verified:** nothing has been run inside Minecraft or in multiplayer by the tooling that wrote this. The look of the models in game, the timing of the move animations against the hits, the projectile in flight and the multiplayer sync are designed to work (all logic is server side and all visual state is synced entity data or a world-time stamp) but have not been seen. Use `/wemmbu spear diamond|netherite` and `/wemmbu spearmove ...` to test each piece.
+
+## v1.6 Height-adaptive crouching and crawling
+
+He is about 3.9 blocks tall (hit box 0.7 x 3.9; the model reaches about 3.86). When a space is too low he folds his
+body into it instead of being scaled: the posture is one continuous number, the *depth* `D` (0 stand, 1 crouch,
+2 deep crouch, 3 crawl), synced to every client. The hit box height, the speed and every joint angle are functions of `D`.
+
+| Posture | Hit box | Speed | Fits under a roof of |
+|---|---|---|---|
+| Standing | 3.9 | 100 % | 3.95+ blocks |
+| Crouch | 2.6 | 72 % | 2.65+ |
+| Deep crouch | 1.7 | 52 % | 1.75+ |
+| Crawl | 0.95 | 36 % | 1.0+ (a one-block tunnel) |
+
+In between the hit box follows a table measured from the animation itself (`CrouchPose.HIT`), so it always contains the body.
+
+**Server (`PostureController`, `DwellerNavigation`)**
+- Every tick it measures the free height at his feet and 0.9 / 1.8 blocks ahead; every 3 ticks it also measures along the next
+  nodes of his path (or his heading), up to 16 blocks. Walls, steps and carpets are not roofs; slabs, stairs, trapdoors and leaves are.
+- `STAND -> NOTICE` (8 ticks: slows to 45 %, looks up at the roof) `-> LOWERING -> LOW`. Lowering starts early enough, scaled by his
+  speed, and he slows on the way in so the hit box is never wider than the gap. If it still would be, he waits (and keeps looking at you).
+- `LOW -> HOLD -> RISING`: when there is room again he stays bent over for a random 1-2 s (0.4-0.8 s when only stepping up from a crawl to a
+  crouch); the timer restarts if the roof comes back. The hit box only grows when the space really is there, and a 20-40 tick
+  cool-down after every change stops flicker at a ceiling edge.
+- The path finder asks for one block of headroom instead of four, so he routes through tunnels, and never teleports or skips blocks.
+- While bent over only the attacks that stay under the roof are used: the flail running lunge and ambush rush, the diamond
+  spear thrust and the dashes (up to a deep crouch). Overhead swings, throws, the impale and the sky abilities wait until he stands.
+
+**Animation (`CrouchPose`, inside `DwellerMotion`; no new library)**
+- Lowering: head and neck lead (after a look-up at the roof), then the back curves, the shoulders drop, the knees fold and the long arms
+  reach for the floor, with small strain jolts. Rising reverses the order (head, neck, back, arms, knees last).
+- Idle: breathing, uneven shoulders, head drift (the face keeps tracking players). Walk and chase use shorter strides and a
+  diagonal crawl gait, with arm and leg swing limited by the roof.
+- The flail is held forward and low and its chain lies on the floor instead of hanging through it. The spear is carried along the
+  floor with the tip under the roof; arm angles are re-solved so the shaft stays between floor and roof.
+
+**What I checked offline (pure maths, `tools/crouch_preview`, no game)**: over all postures, both transition directions and gait phases,
+every bone box, hand, flail ball and spear end stays inside the hit box (worst case under 1 px over for fingers in transitions, absorbed by
+the table), no part but a knee cap goes below the floor (knee caps up to 0.9 px in crawl steps).
+**Not verified**: I have not run Minecraft. The 10-scenario test below must be played in game.
+
+### Test checklist
+1. Open-field chase: stays at full height, normal speed.
+2. 3-block-high opening: `/wemmbu posture auto`, lure him through; expect a crouch (hit box 2.6).
+3. 2-block-high tunnel: deep crouch (1.7).
+4. One-block tunnel / trapdoor gap: crawl (0.95).
+5. Leaving a tunnel into the open.
+6. After leaving: he stays bent for 1-2 s while still following and facing you.
+7. Then the stand-up animation, then normal chasing; the hit box is only restored once there is room.
+8. Repeat with the flail.
+9. Repeat with `/wemmbu spear diamond` and `netherite`.
+10. Uneven terrain (stairs, slabs): feet stay on the floor, no flicker.
+`/wemmbu posture 1|2|3` forces a posture to inspect the animation (F3+B shows the hit box).

@@ -88,7 +88,7 @@ public final class DwellerMotion {
         if (in.weapon != Weapon.FLAIL) spearArm(in, o);
         // the legs decide how far the whole model is lowered / raised so a foot always touches the floor
         o.rootY = 0.0F;
-        if (in.grounded) {
+        if (in.grounded || low) {     // a bent-over body keeps its feet on the floor even on the tick the entity reports "airborne" (steps, slabs)
             Fk f = fk(o);
             o.rootY = clamp((float) (DwellerRig.GROUND - f.lowestFoot), -10.0F, low ? 30.0F : 7.0F);
         }
@@ -464,7 +464,7 @@ public final class DwellerMotion {
             tx /= len;
             ty /= len;
             tz /= len;
-            if (in.crouch > 0.05F && in.grounded) {
+            if (in.crouch > 0.05F) {
                 // crouched: the chain falls to the floor and trails behind along it instead of hanging through it
                 double posY = parent.point(i == 0 ? DwellerRig.LINK_0[0] : DwellerRig.LINK_N[0], i == 0 ? DwellerRig.LINK_0[1] : DwellerRig.LINK_N[1], 0)[1];
                 boolean lastLink = i == n - 1;
