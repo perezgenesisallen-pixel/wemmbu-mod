@@ -207,6 +207,18 @@ the table), no part but a knee cap goes below the floor (knee caps up to 0.9 px 
 - Flail after crawling: the wrist, the cloth and the chain's floor-fold change smoothly now, the chain velocity uses the crouched body, the
   handle end is kept off the floor, and the shoulders/elbows are speed-capped while he crouches and straightens (client side).
 
+### v1.6.2 low-space movement
+- **Speed**: crouch 86 %, deep crouch 66 %, crawl 48 % of normal (was 72 / 52 / 36 %).
+- **Pathfinding**: low nodes now cost extra in the path finder (crouch +0.45, deep crouch +1.3, crawl +2.6 per node), so he takes an
+  open route when it is not much longer and a tunnel when it is the only or a much shorter way. The ceiling scan looks at every path
+  node for 10 blocks and then every second one, and stays low if another low spot is within 8 blocks (no stand-up/crouch flapping
+  between two close gaps). Being halted while he folds down no longer counts as a path failure (no teleport out of a tunnel).
+- **Moves by posture** (measured offline against the hit box and the floor): flail: crouched FORWARD jab, RUNNING lunge, AMBUSH rush;
+  deep crouch adds OVERHEAD; crawling only the short low FORWARD jab. Spear: thrust at any depth, dashes down to a deep crouch.
+  He only attacks in a steady posture, and the posture is frozen while an attack plays. Flail attacks no longer dig into the floor
+  while he is crouched (the arm limiter now also runs during attacks). Known small overshoots: crouched/crawling jab up to ~3 px
+  above the hit box, crawling spear thrust tip up to ~6 px into the floor.
+
 ### Test checklist
 1. Open-field chase: stays at full height, normal speed.
 2. 3-block-high opening: `/wemmbu posture auto`, lure him through; expect a crouch (hit box 2.6).

@@ -293,11 +293,11 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
      * and elbows may turn (about 6 degrees a frame) during and just after any crouch, so the arms (and the flail on
      * them) glide instead of snapping. Does nothing while he is just standing and walking.
      */
-    private static void limitArmSpeed(Object owner, float age, boolean crouched, DwellerMotion.Out o) {
+    private static void limitArmSpeed(Object owner, float age, boolean crouched, boolean attacking, DwellerMotion.Out o) {
         ArmMemory m = ARMS.computeIfAbsent(owner, k -> new ArmMemory());
         if (crouched) m.activeUntil = age + 30.0F;
         float dt = age - m.shownAge;
-        boolean active = age <= m.activeUntil && !Float.isNaN(m.shownAge) && dt > 0.0F && dt < 6.0F;
+        boolean active = !attacking && age <= m.activeUntil && !Float.isNaN(m.shownAge) && dt > 0.0F && dt < 6.0F;
         float max = 0.1F * dt;
         if (active) {
             o.rArmX = m.shown[0] + clampF(o.rArmX - m.shown[0], max);
@@ -368,7 +368,7 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         DwellerMotion.Out o = out;
         DwellerMotion.compute(in, o);
         easeArm(e, in.weapon * 4 + in.away, age, o);
-        limitArmSpeed(e, age, in.crouch > 0.001F, o);
+        limitArmSpeed(e, age, in.crouch > 0.001F, in.atk >= 0.0F || in.spearMove != null, o);
 
         root.y = o.rootY;
         pelvis.xRot = o.pelX; pelvis.yRot = o.pelY; pelvis.zRot = o.pelZ;

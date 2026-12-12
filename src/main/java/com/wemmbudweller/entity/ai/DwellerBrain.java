@@ -442,6 +442,7 @@ public final class DwellerBrain {
 
         if (huntTicks > WemmbuConfig.HUNT_DURATION_TICKS.get() && dist > 8 && !flail.isActive() && !spear.locked() && mob.getSpearAway() == 0) { endHunt(level, p); return; }
         if (mob.isCloaked() && !spear.locked() && (flail.isActive() || --cloakTicks <= 0)) stopCloak();   // he reveals himself the moment he strikes
+        mob.posture().holdForAttack(flail.isActive() || spear.locked());
         if (flail.isActive() || spear.locked()) return;
         BlockBreaker.tick(level, mob, p);
 
@@ -462,8 +463,6 @@ public final class DwellerBrain {
             if (sees && spear.tryAttack(level, p, dist, true)) return;
         } else if (flail.ready() && sees) {
             AttackType pick = pickAttack(dist);
-            // bent under a low roof he can only use the swings that stay below it (the lunge); overhead ones wait until he stands
-            if (pick != null && !pick.allowedCrouched(mob.getPostureDepth())) pick = mob.getPostureDepth() <= 1.5F && dist < 6 ? AttackType.RUNNING : null;
             if (pick != null) {
                 mob.faceTowards(p);
                 flail.start(mob, pick, false);
@@ -472,7 +471,8 @@ public final class DwellerBrain {
         }
         if (mob.tickCount % 4 == 0 || mob.getNavigation().isDone()) mob.getNavigation().moveTo(p, 1.0D);
 
-        if (mob.getNavigation().isDone() && dist > 6) {
+        if (mob.getNavigation().isDone() && dist > 6 && !mob.posture().busy()) {
+            // (not counted while he is folding down for a low gap: the posture controller halts him on purpose then)
             if (++pathFail > 40 && teleport.ready()) {
                 teleport.teleportNear(level, mob, p, 5, 9, true);
                 pathFail = 0;
@@ -482,22 +482,40 @@ public final class DwellerBrain {
         }
     }
 
-    /** Close range: weighted forward / overhead / horizontal / combo. Mid range: occasional running attack. */
+    /**
+     * Close range: weighted forward / overhead / horizontal / combo. Mid range: occasional running attack. Only moves that
+     * fit his current posture are in the draw (see {@link AttackType#allowedCrouched}): standing he has all of them, crouched he
+     * lunges and jabs, in a deep crouch he adds the shoulder swing, crawling he only has the short low jab; if nothing from
+     * the close-range draw fits he falls back to the lunge.
+     */
     private AttackType pickAttack(double dist) {
+        float depth = mob.getPostureDepth();
+        if (depth > 0.02F && !mob.posture().steady()) return null;   // no attacks while he is folding or unfolding
         if (dist < WemmbuConfig.FLAIL_REACH.get()) {
-            int wf = WemmbuConfig.WEIGHT_FORWARD.get(), wo = WemmbuConfig.WEIGHT_OVERHEAD.get(),
-                    wh = WemmbuConfig.WEIGHT_HORIZONTAL.get(), wc = WemmbuConfig.WEIGHT_COMBO.get();
-            int total = wf + wo + wh + wc;
-            if (total <= 0) return AttackType.FORWARD;
+            AttackType[] types = {AttackType.FORWARD, AttackType.OVERHEAD, AttackType.HORIZONTAL, AttackType.COMBO};
+            int[] weights = {WemmbuConfig.WEIGHT_FORWARD.get(), WemmbuConfig.WEIGHT_OVERHEAD.get(),
+                    WemmbuConfig.WEIGHT_HORIZONTAL.get(), WemmbuConfig.WEIGHT_COMBO.get()};
+            int total = 0;
+            for (int i = 0; i < types.length; i++) {
+                if (!types[i].allowedCrouched(depth)) weights[i] = 0;
+                total += weights[i];
+            }
+            if (total <= 0) {
+                if (depth <= 0.02F) return AttackType.FORWARD;
+                // bent over: the jab if it fits, else the lunge from a little way off
+                if (AttackType.FORWARD.allowedCrouched(depth)) return AttackType.FORWARD;
+                return dist < 6 && AttackType.RUNNING.allowedCrouched(depth) ? AttackType.RUNNING : null;
+            }
             int r = rnd.nextInt(total);
-            if ((r -= wf) < 0) return AttackType.FORWARD;
-            if ((r -= wo) < 0) return AttackType.OVERHEAD;
-            if ((r -= wh) < 0) return AttackType.HORIZONTAL;
-            return AttackType.COMBO;
+            for (int i = 0; i < types.length; i++) {
+                if ((r -= weights[i]) < 0) return types[i];
+            }
+            return AttackType.FORWARD;
         }
-        boolean run = WemmbuConfig.RUNNING_ATTACK_ENABLED.get(), leap = WemmbuConfig.LEAP_ENABLED.get();
+        boolean run = WemmbuConfig.RUNNING_ATTACK_ENABLED.get() && AttackType.RUNNING.allowedCrouched(depth);
+        boolean leap = WemmbuConfig.LEAP_ENABLED.get() && AttackType.LEAP.allowedCrouched(depth);
         if ((run || leap) && dist >= WemmbuConfig.RUNNING_MIN_DISTANCE.get()
-                && dist <= WemmbuConfig.RUNNING_MAX_DISTANCE.get() && rnd.nextFloat() < 0.05F) {
+                && dist <= WemmbuConfig.RUNNING_MAX_DISTANCE.get() && rnd.nextFloat() < (depth > 0.02F ? 0.08F : 0.05F)) {
             if (leap && (!run || rnd.nextBoolean())) return AttackType.LEAP;
             return AttackType.RUNNING;
         }
@@ -507,6 +525,7 @@ public final class DwellerBrain {
     /** Stalking ambush: a hidden/watching Dweller rushes a player whose back is turned. */
     private boolean tryAmbush(ServerLevel level, ServerPlayer p, double dist) {
         if (!WemmbuConfig.AMBUSH_ENABLED.get() || dist > 14 || dist < 6 || huntCooldown > 0) return false;
+        if (!AttackType.AMBUSH.allowedCrouched(mob.getPostureDepth())) return false;   // no rush while he is folding or too low for it
         if (PlayerSight.canSee(p, mob) || rnd.nextDouble() >= WemmbuConfig.AMBUSH_CHANCE.get()) return false;
         startHunt(level, p);
         mob.faceTowards(p);

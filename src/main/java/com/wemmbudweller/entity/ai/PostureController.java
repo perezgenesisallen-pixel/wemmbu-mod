@@ -57,6 +57,16 @@ public final class PostureController {
 
     public boolean isStanding() { return depth < 0.01F && phase == STAND; }
 
+    /** Posture settled (standing, or bent and not changing): the only time he attacks. */
+    public boolean steady() { return phase == STAND || phase == LOW || phase == HOLD; }
+
+    /** Folding, unfolding or waiting to lower: he is halted on purpose, so a standing navigation is not a failure. */
+    public boolean busy() { return phase == NOTICE || phase == LOWERING || phase == RISING; }
+
+    /** While an attack runs the depth is frozen (the animation and the hit box were chosen for the posture it started in). */
+    public void holdForAttack(boolean attacking) { if (attacking) attackHold = 3; }
+    private int attackHold;
+
     // ------------------------------------------------------------------------------------------ tick
     public void tick(ServerLevel level) {
         if (!mob.isAlive() || mob.isVanished()) return;
@@ -88,8 +98,16 @@ public final class PostureController {
         }
 
         // the near-field check (1.8 blocks ahead) also asks for a posture, even without a path or heading history
+        if (attackHold > 0) attackHold--;
         wantEff = Math.max(want, CrouchPose.tierFor(gateClear));
         if (forcedTicks > 0) { forcedTicks--; wantEff = Math.max(wantEff, forcedTier); }
+        // mid-attack the depth stays put (only the emergency lowering above may change it)
+        if (attackHold > 0 && (phase == STAND || phase == LOW || phase == HOLD || phase == RISING)) {
+            mob.setPostureDepth(depth);
+            mob.setPosturePhase(phase);
+            applyMovement();
+            return;
+        }
         switch (phase) {
             case STAND -> {
                 if (wantEff > 0) {
@@ -223,8 +241,8 @@ public final class PostureController {
         Path path = mob.getNavigation().getPath();
         int samples = 0;
         if (path != null && !path.isDone()) {
-            int end = Math.min(path.getNodeCount(), path.getNextNodeIndex() + 18);
-            for (int i = path.getNextNodeIndex(); i < end && samples < 9; i += (i < path.getNextNodeIndex() + 3 ? 1 : 2)) {
+            int end = Math.min(path.getNodeCount(), path.getNextNodeIndex() + 26);
+            for (int i = path.getNextNodeIndex(); i < end && samples < 18; i += (i < path.getNextNodeIndex() + 10 ? 1 : 2)) {
                 Node n = path.getNode(i);
                 double nx = n.x + 0.5, nz = n.z + 0.5;
                 double dist = Math.sqrt((nx - px) * (nx - px) + (nz - pz) * (nz - pz));
@@ -233,17 +251,17 @@ public final class PostureController {
                 samples++;
                 if (t > 0 && t > tierTarget) lowDist = Math.min(lowDist, dist);
                 if (dist <= triggerDist(t, v)) needSoon = Math.max(needSoon, t);
-                if (dist <= 6.0) keep = Math.max(keep, t);
+                if (dist <= 8.0) keep = Math.max(keep, t);
             }
         } else if (heading.lengthSqr() > 1.0E-4) {
             for (double d = 1.5; d <= 9.0; d += 1.5) {
                 int t = CrouchPose.tierFor(clearance(level, px + heading.x * d, py, pz + heading.z * d));
                 if (t > 0 && t > tierTarget) lowDist = Math.min(lowDist, d);
                 if (d <= triggerDist(t, v)) needSoon = Math.max(needSoon, t);
-                if (d <= 6.0) keep = Math.max(keep, t);
+                if (d <= 8.0) keep = Math.max(keep, t);
             }
         }
-        // lowering uses what is needed soon; staying low (not rising yet) also counts what is coming within 6 blocks
+        // lowering uses what is needed soon; staying low (not rising yet) also counts what is coming within 8 blocks, so two low spots with a short gap between them are crawled through as one
         want = (phase == LOW || phase == HOLD || phase == RISING) ? Math.max(needSoon, keep) : needSoon;
     }
 

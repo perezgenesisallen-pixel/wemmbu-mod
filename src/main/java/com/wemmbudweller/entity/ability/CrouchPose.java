@@ -21,7 +21,7 @@ public final class CrouchPose {
     /** Hit box height in blocks for D = 0, 1, 2, 3 (the model is about 3.75 blocks tall). */
     public static final float[] HEIGHT = {3.9F, 2.6F, 1.7F, 0.95F};
     /** Movement speed multiplier for D = 0..3. */
-    public static final float[] SPEED = {1.0F, 0.72F, 0.52F, 0.36F};
+    public static final float[] SPEED = {1.0F, 0.86F, 0.66F, 0.48F};
     /** Clear height (blocks) a space must offer for each posture, with a little margin so he never scrapes. */
     public static final float[] NEEDS = {3.95F, 2.65F, 1.75F, 1.0F};
     public static final float MAX_D = 3.0F;
@@ -328,7 +328,7 @@ public final class CrouchPose {
         double cap = nominalPx(in) - 0.8;
         for (int side = 0; side < 2; side++) {
             boolean right = side == 1;
-            if (right && (in.weapon != Weapon.FLAIL || o.weight > 0.01F)) continue;
+            if (right && in.weapon != Weapon.FLAIL) continue;
             // the correction is proportional to how far the hand is in the floor / roof, so it moves smoothly from frame to frame
             for (int i = 0; i < 24; i++) {
                 double[] e = armExtent(o, right);

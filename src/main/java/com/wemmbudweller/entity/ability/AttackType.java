@@ -33,10 +33,22 @@ public enum AttackType {
         this.planted = planted;
     }
 
-    /** Attacks whose body and flail stay below the crouched hit box (the running lunge and the ambush rush); the others swing overhead. */
+    /**
+     * The moves that fit each posture (measured offline over the whole animation against the hit box and the floor,
+     * see tools/crouch_preview): crouched he lunges and jabs, in a deep crouch he can also swing the flail over his
+     * shoulder, crawling he only has the short low forward jab. The wide swings, the combo and the leap need standing
+     * room. Only the steady postures (0, 1, 2, 3) count: during a transition he does not attack.
+     */
     public boolean allowedCrouched(float depth) {
         if (depth <= 0.02F) return true;
-        return depth <= 1.5F && (this == RUNNING || this == AMBUSH);
+        int tier = Math.round(depth);
+        if (Math.abs(depth - tier) > 0.05F) return false;
+        return switch (tier) {
+            case 1 -> this == FORWARD || this == RUNNING || this == AMBUSH;
+            case 2 -> this == FORWARD || this == OVERHEAD || this == RUNNING || this == AMBUSH;
+            case 3 -> this == FORWARD;
+            default -> false;
+        };
     }
 
     public int firstImpact() { return impacts[0]; }

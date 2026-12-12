@@ -34,12 +34,18 @@ public enum SpearMove {
     public int impact() { return body.firstImpact(); }
 
     /**
-     * Moves that fit under a low roof: only the forward thrust and the dashes (their weapon and body never rise above the
-     * crouched hit box, see the posture tests). Throws and the overhead impale need standing room.
+     * Moves that fit each steady posture (measured offline against the hit box and the floor): the thrust works all the
+     * way down to a crawl, the dashes up to a deep crouch. Throws and the overhead impale need standing room.
      */
     public static boolean allowedCrouched(SpearMove m, float depth) {
         if (depth <= 0.02F) return true;
-        return depth <= 1.5F && (m == DIAMOND_THRUST || m.isDash());
+        int tier = Math.round(depth);
+        if (Math.abs(depth - tier) > 0.05F) return false;
+        return switch (tier) {
+            case 1, 2 -> m == DIAMOND_THRUST || m.isDash();
+            case 3 -> m == DIAMOND_THRUST;
+            default -> false;
+        };
     }
 
     public static SpearMove byId(int id) {
