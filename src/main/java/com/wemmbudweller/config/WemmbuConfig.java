@@ -18,7 +18,7 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue FLAIL_DAMAGE;
     public static final ForgeConfigSpec.DoubleValue FLAIL_REACH;
     public static final ForgeConfigSpec.DoubleValue FLAIL_KNOCKBACK;
-    public static final ForgeConfigSpec.IntValue FLAIL_COOLDOWN;
+    public static final ForgeConfigSpec.IntValue FLAIL_COOLDOWN, BLOCK_BREAK_COOLDOWN;
 
     // Attacks
     public static final ForgeConfigSpec.IntValue WEIGHT_FORWARD, WEIGHT_OVERHEAD, WEIGHT_HORIZONTAL, WEIGHT_COMBO;
@@ -143,6 +143,7 @@ public final class WemmbuConfig {
         INVISIBLE_ENABLED = b.comment("Invisible Knight: he cloaks himself while hunting (only eyes stay visible).").define("invisibleKnight", true);
         BLOCK_BREAKING_ENABLED = b.comment("He smashes soft blocks that hold him up during a hunt.").define("blockBreaking", true);
         BLOCK_BREAK_HARDNESS = b.comment("Maximum block hardness he can smash (dirt 0.5, wood 2.0, stone 1.5-3.0).").defineInRange("blockBreakMaxHardness", 2.0D, 0.0D, 50.0D);
+        BLOCK_BREAK_COOLDOWN = b.comment("Seconds he waits after smashing a block before he may smash another (he only does it when he has been stuck for a few seconds).").defineInRange("blockBreakCooldownSeconds", 25, 2, 3600);
         ORBITAL_ENABLED = b.comment("Orbital strike: a telegraphed light beam that explodes after 3.5 seconds.").define("orbitalStrike", true);
         ORBITAL_BLOCK_DAMAGE = b.comment("Whether the orbital strike destroys blocks (also needs mobGriefing).").define("orbitalBlockDamage", false);
         BOMBER_ENABLED = b.comment("TNT bomber flyover: engine sounds, then a line of delayed blasts.").define("bomberRun", true);

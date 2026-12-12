@@ -204,11 +204,11 @@ public final class CrouchPose {
             o.rArmZ = lerp(w, roll, o.rArmZ);
             o.crouchArmSet = false;
             // the handle is held out forward and low so the chain can trail along the floor instead of through it
-            double[] hd = {0.04, lerp(clamp(d / 3.0F, 0.0F, 1.0F), 0.60F, 0.10F), -0.80};
+            double[] hd = {0.04, lerp(clamp(d / 3.0F, 0.0F, 1.0F), 0.40F, -0.04F), -0.90};
             double hl = Math.sqrt(hd[0] * hd[0] + hd[1] * hd[1] + hd[2] * hd[2]);
             hd[0] /= hl; hd[1] /= hl; hd[2] /= hl;
             double[] wr = SpearPose.wrist(DwellerMotion.foreRotation(o), hd);
-            float keep = pArm * (1.0F - w);
+            float keep = (k == 0 ? pArm : 1.0F) * (1.0F - w);
             o.rWristX = lerp(keep, o.rWristX, (float) wr[0]);
             o.rWristZ = lerp(keep, o.rWristZ, (float) wr[1]);
         } else {
@@ -224,10 +224,12 @@ public final class CrouchPose {
         }
 
         // ---- cloth hangs straight down instead of following the bent spine into the floor
+        // (weighted by the overall depth, not by one step, so it never restarts when D passes a whole number)
+        float cloth = smooth(Math.min(d, 1.0F));
         float tilt = o.pelX;
-        o.ragA = Math.min(o.ragA, -tilt * 1.05F);
-        o.ragB = Math.min(o.ragB, -tilt * 1.05F);
-        o.cape = o.cape * (1.0F - pBack) - (o.pelX + o.waistX) * 0.15F * pBack;
+        o.ragA = lerp(cloth, o.ragA, Math.min(o.ragA, -tilt * 1.05F));
+        o.ragB = lerp(cloth, o.ragB, Math.min(o.ragB, -tilt * 1.05F));
+        o.cape = lerp(cloth, o.cape, -(o.pelX + o.waistX) * 0.15F);
     }
 
     private static float mix(int k, float[][] t, int ch, float p, float standing) {
@@ -235,7 +237,7 @@ public final class CrouchPose {
     }
 
     /** Lowest and highest point (px above the floor) of one arm, hand and fingers; the model must already have its rootY. */
-    private static double[] armExtent(Out o, boolean right) {
+    static double[] armExtent(Out o, boolean right) {
         DwellerRig.Node root = DwellerRig.Node.root(o.rootY);
         DwellerRig.Node pel = root.child(DwellerRig.PELVIS, o.pelX, o.pelY, o.pelZ);
         DwellerRig.Node waist = pel.child(DwellerRig.WAIST, o.waistX, o.waistY, o.waistZ);
@@ -302,8 +304,9 @@ public final class CrouchPose {
             double[] low = bodyLow(o);
             boolean fix = false;
             if (low[1] < -0.3) {
-                o.neckAX -= 0.05F;
-                o.headX -= 0.03F;
+                float st = (float) Math.max(0.004, Math.min(0.06, (-0.3 - low[1]) * 0.03));
+                o.neckAX -= st;
+                o.headX -= st * 0.6F;
                 fix = true;
             }
             if (!fix) return;
@@ -326,14 +329,23 @@ public final class CrouchPose {
         for (int side = 0; side < 2; side++) {
             boolean right = side == 1;
             if (right && (in.weapon != Weapon.FLAIL || o.weight > 0.01F)) continue;
-            for (int i = 0; i < 16; i++) {
+            // the correction is proportional to how far the hand is in the floor / roof, so it moves smoothly from frame to frame
+            for (int i = 0; i < 24; i++) {
                 double[] e = armExtent(o, right);
-                float dir;
-                if (e[0] < 0.4) dir = -1.0F;        // raise: the hand is in the floor
-                else if (e[1] > cap && in.crouch > 1.0F) dir = 1.0F;       // lower: the hand is in the roof
+                if (right) {
+                    // the flail's handle belongs to this arm: its far end must clear the floor and the roof too
+                    DwellerMotion.Fk fk = DwellerMotion.fk(o);
+                    double[] end = fk.h2.point(0, 6, 0), grip = fk.weapon.p;
+                    double he = DwellerRig.GROUND - end[1], gh = DwellerRig.GROUND - grip[1];
+                    e[0] = Math.min(e[0], Math.min(he, gh - 1.5) - 0.6);
+                    e[1] = Math.max(e[1], Math.max(he, gh));
+                }
+                float step;
+                if (e[0] < 0.4) step = -(float) Math.max(0.004, Math.min(0.08, (0.4 - e[0]) * 0.03));       // raise: the hand is in the floor
+                else if (e[1] > cap && in.crouch > 1.0F) step = (float) Math.max(0.004, Math.min(0.08, (e[1] - cap) * 0.03));   // lower: in the roof
                 else break;
-                if (right) { o.rArmX += dir * 0.06F; o.rElbowX += dir * 0.03F; }
-                else { o.lArmX += dir * 0.06F; o.lElbowX += dir * 0.03F; }
+                if (right) { o.rArmX += step; o.rElbowX += step * 0.5F; }
+                else { o.lArmX += step; o.lElbowX += step * 0.5F; }
             }
         }
     }

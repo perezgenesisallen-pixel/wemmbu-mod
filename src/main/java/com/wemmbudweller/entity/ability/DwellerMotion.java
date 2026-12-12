@@ -82,6 +82,7 @@ public final class DwellerMotion {
 
     // ---------------------------------------------------------------------------------- main entry
     public static void compute(In in, Out o) {
+        o.crouchArmSet = false;
         body(in, in.atk, o);
         boolean low = in.crouch > 0.001F;
         if (low) CrouchPose.pose(in, o);
@@ -101,14 +102,16 @@ public final class DwellerMotion {
                     Node wn = f.weapon;
                     double[] tip = wn.point(0, SpearPose.tip(in.weapon), 0), butt = wn.point(0, SpearPose.butt(in.weapon), 0);
                     double top = DwellerRig.GROUND - CrouchPose.height(in.crouch) * 16.0 + 1.0;
-                    if (butt[1] > DwellerRig.GROUND - 0.8 || wn.p[1] > DwellerRig.GROUND - 1.5) o.crouchArm[0] -= 0.05;
-                    else if (tip[1] < top) o.crouchArm[0] += 0.05;
+                    double lowBy = Math.max(butt[1] - (DwellerRig.GROUND - 0.8), wn.p[1] - (DwellerRig.GROUND - 1.5));
+                    double highBy = top - tip[1];
+                    if (lowBy > 0) o.crouchArm[0] -= Math.max(0.004, Math.min(0.06, lowBy * 0.03));
+                    else if (highBy > 0) o.crouchArm[0] += Math.max(0.004, Math.min(0.06, highBy * 0.03));
                     else break;
                     spearArm(in, o);
                 }
             }
         }
-        keepHandsOffGround(in, o);
+        if (in.crouch <= 0.001F) keepHandsOffGround(in, o);   // crouched poses are kept off the floor by CrouchPose.floor
         if (in.weapon != Weapon.FLAIL) spearGeometry(in, o);
         else chain(in, o);
     }
@@ -427,19 +430,28 @@ public final class DwellerMotion {
         if (in.atk >= 0.0F && in.atk >= 2.0F) {
             Out prev = new Out();
             body(in, in.atk - 2.0F, prev);
+            if (in.crouch > 0.001F) CrouchPose.pose(in, prev);      // the same crouched body two ticks ago, or the chain would see a huge fake velocity
             prev.rootY = o.rootY;
             double[] pe = fk(prev).h2.point(0, 6, 0);
             for (int i = 0; i < 3; i++) vel[i] = (end[i] - pe[i]) / 2.0;
         }
         float amt = clamp(in.limbAmount, 0.0F, 1.0F);
 
-        float foldStep = 0.0F;
-        for (int attempt = 0; attempt < 9; attempt++) {
-            o.fold = foldStep;
-            buildLinks(in, o, h2, vel, amt, foldStep);
-            if (!in.grounded) break;
-            if (o.ballCenter[1] + DwellerRig.BALL_RADIUS <= DwellerRig.GROUND - 0.4) break;
-            foldStep += 0.3F;
+        // fold the chain up just enough that the ball clears the floor; found by bisection so the amount of
+        // fold changes smoothly from tick to tick (a stepped search made the chain pop while he stood up)
+        o.fold = 0.0F;
+        buildLinks(in, o, h2, vel, amt, 0.0F);
+        if (in.grounded && o.ballCenter[1] + DwellerRig.BALL_RADIUS > DwellerRig.GROUND - 0.4) {
+            float lo = 0.0F, hi = 2.7F;
+            buildLinks(in, o, h2, vel, amt, hi);
+            if (o.ballCenter[1] + DwellerRig.BALL_RADIUS > DwellerRig.GROUND - 0.4) { o.fold = hi; return; }
+            for (int i = 0; i < 8; i++) {
+                float mid = (lo + hi) * 0.5F;
+                buildLinks(in, o, h2, vel, amt, mid);
+                if (o.ballCenter[1] + DwellerRig.BALL_RADIUS <= DwellerRig.GROUND - 0.4) hi = mid; else lo = mid;
+            }
+            o.fold = hi;
+            buildLinks(in, o, h2, vel, amt, hi);
         }
     }
 
@@ -464,8 +476,10 @@ public final class DwellerMotion {
             tx /= len;
             ty /= len;
             tz /= len;
-            if (in.crouch > 0.05F) {
+            if (in.crouch > 0.001F) {
                 // crouched: the chain falls to the floor and trails behind along it instead of hanging through it
+                // (blended in with the depth so it never pops when he starts to crouch or finishes standing up)
+                double sx = tx, sy = ty, sz = tz;
                 double posY = parent.point(i == 0 ? DwellerRig.LINK_0[0] : DwellerRig.LINK_N[0], i == 0 ? DwellerRig.LINK_0[1] : DwellerRig.LINK_N[1], 0)[1];
                 boolean lastLink = i == n - 1;
                 double segLen = lastLink ? 6.0 : 3.5, minH = lastLink ? 3.95 : 1.2;
@@ -477,6 +491,13 @@ public final class DwellerMotion {
                     tx = hx / hl * hm;
                     tz = hz / hl * hm;
                 }
+                double cl = Math.min(1.0, in.crouch / 0.5);
+                cl = cl * cl * (3.0 - 2.0 * cl);
+                tx = sx + (tx - sx) * cl;
+                ty = sy + (ty - sy) * cl;
+                tz = sz + (tz - sz) * cl;
+                double nl = Math.sqrt(tx * tx + ty * ty + tz * tz);
+                if (nl > 1e-6) { tx /= nl; ty /= nl; tz /= nl; }
             }
             double[] v = DwellerRig.applyInv(parent.r, tx, ty, tz);
             double vz = Math.max(-1.0, Math.min(1.0, v[2]));

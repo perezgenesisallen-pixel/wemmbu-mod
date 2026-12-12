@@ -248,6 +248,9 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         final float[] last = new float[ARM_VALUES], from = new float[ARM_VALUES];
         int key = Integer.MIN_VALUE;
         float since = -1000.0F;
+        // shoulder/elbow angles of both arms as last drawn, for the speed limit while crouching (rArmX, rElbowX, lArmX, lElbowX)
+        final float[] shown = new float[4];
+        float shownAge = Float.NaN, activeUntil = -1000.0F;
     }
     private static final float[] SCRATCH = new float[ARM_VALUES];
     private static final java.util.Map<Object, ArmMemory> ARMS = new java.util.WeakHashMap<>();
@@ -283,6 +286,30 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         }
         System.arraycopy(cur, 0, m.last, 0, ARM_VALUES);
     }
+
+    /**
+     * While he lowers, crawls and stands up the arms are kept off the floor / out of the roof by a limiter, and when
+     * the body pose changes fast that can ask for a big arm swing in a single frame. This caps how fast the shoulders
+     * and elbows may turn (about 6 degrees a frame) during and just after any crouch, so the arms (and the flail on
+     * them) glide instead of snapping. Does nothing while he is just standing and walking.
+     */
+    private static void limitArmSpeed(Object owner, float age, boolean crouched, DwellerMotion.Out o) {
+        ArmMemory m = ARMS.computeIfAbsent(owner, k -> new ArmMemory());
+        if (crouched) m.activeUntil = age + 30.0F;
+        float dt = age - m.shownAge;
+        boolean active = age <= m.activeUntil && !Float.isNaN(m.shownAge) && dt > 0.0F && dt < 6.0F;
+        float max = 0.1F * dt;
+        if (active) {
+            o.rArmX = m.shown[0] + clampF(o.rArmX - m.shown[0], max);
+            o.rElbowX = m.shown[1] + clampF(o.rElbowX - m.shown[1], max);
+            o.lArmX = m.shown[2] + clampF(o.lArmX - m.shown[2], max);
+            o.lElbowX = m.shown[3] + clampF(o.lElbowX - m.shown[3], max);
+        }
+        m.shown[0] = o.rArmX; m.shown[1] = o.rElbowX; m.shown[2] = o.lArmX; m.shown[3] = o.lElbowX;
+        m.shownAge = age;
+    }
+
+    private static float clampF(float v, float max) { return Math.max(-max, Math.min(max, v)); }
 
     // per-entity smoothing of the posture direction (which body part leads) and of the "looking up at the roof" pose
     private static final class PostureMemory {
@@ -341,6 +368,7 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         DwellerMotion.Out o = out;
         DwellerMotion.compute(in, o);
         easeArm(e, in.weapon * 4 + in.away, age, o);
+        limitArmSpeed(e, age, in.crouch > 0.001F, o);
 
         root.y = o.rootY;
         pelvis.xRot = o.pelX; pelvis.yRot = o.pelY; pelvis.zRot = o.pelZ;

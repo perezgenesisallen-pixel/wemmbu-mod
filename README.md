@@ -96,7 +96,7 @@ Every ability can be switched off in `wemmbu_dweller-common.toml` under `[abilit
 |---|---|
 | fake death | once per life, a near-lethal hit becomes a fake death (fake loot, silence), then he rises behind you and ambushes |
 | invisible knight | cloaks while hunting (body about 85% transparent, eyes still glow); reveals when he strikes or is hit |
-| block breaking | smashes soft blocks (hardness up to 2.0 by default) when held up in a hunt; respects mobGriefing |
+| block breaking | now and then (only after ~2.5 s stuck, standing, then a ~25-37 s rest, `blockBreakCooldownSeconds`) smashes the one 4-high soft block column (hardness up to 2.0) that holds him up in a hunt; respects mobGriefing |
 | orbital strike | light beam on your position, explosion after 3.5 s; no block damage unless enabled |
 | bomber run | engine sounds pass overhead, then 9 delayed blasts along a line; no block damage unless enabled |
 | leap slam | mace-style jump attack, damage grows with fall height |
@@ -200,6 +200,12 @@ In between the hit box follows a table measured from the animation itself (`Crou
 every bone box, hand, flail ball and spear end stays inside the hit box (worst case under 1 px over for fingers in transitions, absorbed by
 the table), no part but a knee cap goes below the floor (knee caps up to 0.9 px in crawl steps).
 **Not verified**: I have not run Minecraft. The 10-scenario test below must be played in game.
+
+### v1.6.1 fixes
+- He no longer crouches or crawls in front of a wall: a solid block at foot level used to count as a roof if a ceiling sat above it.
+- Block breaking is occasional (see the abilities table) and leaves a 4-high opening, so he walks through it standing.
+- Flail after crawling: the wrist, the cloth and the chain's floor-fold change smoothly now, the chain velocity uses the crouched body, the
+  handle end is kept off the floor, and the shoulders/elbows are speed-capped while he crouches and straightens (client side).
 
 ### Test checklist
 1. Open-field chase: stays at full height, normal speed.

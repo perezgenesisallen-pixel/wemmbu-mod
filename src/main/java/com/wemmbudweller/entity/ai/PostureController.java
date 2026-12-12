@@ -275,7 +275,10 @@ public final class PostureController {
                     if (shape.isEmpty()) continue;
                     double bottom = pos.getY() + shape.min(Direction.Axis.Y);
                     double top = pos.getY() + shape.max(Direction.Axis.Y);
-                    if (top <= refY + 0.55 || bottom <= refY + 0.55) continue;   // floor, step or wall: not a roof
+                    if (top <= refY + 0.55) continue;                              // floor or low step: not a roof
+                    // a solid block at foot level is a wall (or a block he is stuck against), not a low ceiling:
+                    // whatever sits above it must not make him crouch or crawl in front of it
+                    if (bottom <= refY + 0.55) break;
                     best = Math.min(best, bottom - refY);
                     break;
                 }
