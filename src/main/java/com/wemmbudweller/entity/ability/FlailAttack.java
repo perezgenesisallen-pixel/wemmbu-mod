@@ -238,7 +238,9 @@ public final class FlailAttack {
             if (!in || Math.abs(to.y) > 2.6) continue;
             hits++;
             float dmg = WemmbuConfig.FLAIL_DAMAGE.get().floatValue() * damageMultiplier(idx, mob);
+            boolean blocked = victim.isBlocking();
             victim.hurt(level.damageSources().mobAttack(mob), dmg);
+            ShieldStun.roll(victim, blocked);
             double kb = WemmbuConfig.FLAIL_KNOCKBACK.get() * (heavy ? 1.2 : 1.0) * (type == AttackType.RUNNING ? 1.25 : 1.0);
             victim.knockback(kb, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
             victim.hurtMarked = true;

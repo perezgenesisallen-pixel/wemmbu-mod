@@ -374,7 +374,9 @@ public final class SpearController {
             boolean in = flat <= reach && (flat < 1.2 || dot >= (impale ? 0.25 : 0.55));
             if (!in || Math.abs(to.y) > 2.8) continue;
             hits++;
+            boolean blocked = victim.isBlocking();
             victim.hurt(level.damageSources().mobAttack(mob), WemmbuConfig.FLAIL_DAMAGE.get().floatValue() * multiplier(m));
+            ShieldStun.roll(victim, blocked);
             double kb = WemmbuConfig.FLAIL_KNOCKBACK.get() * (impale ? 1.1 : 1.0) * (m.isDash() ? 1.2 : 1.0);
             victim.knockback(kb, mob.getX() - victim.getX(), mob.getZ() - victim.getZ());
             victim.hurtMarked = true;
