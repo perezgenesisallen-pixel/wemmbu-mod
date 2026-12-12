@@ -85,7 +85,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 150.0D)
+                .add(Attributes.MAX_HEALTH, 400.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.27D)
                 .add(Attributes.ATTACK_DAMAGE, 9.0D)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)

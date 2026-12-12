@@ -114,7 +114,7 @@ public final class WemmbuConfig {
         b.pop();
 
         b.comment("Stats (applied when the entity spawns)").push("stats");
-        MAX_HEALTH = b.defineInRange("maxHealth", 150.0D, 10.0D, 2000.0D);
+        MAX_HEALTH = b.defineInRange("maxHealth", 400.0D, 10.0D, 2000.0D);
         MOVE_SPEED = b.defineInRange("moveSpeed", 0.27D, 0.1D, 0.8D);
         FLAIL_DAMAGE = b.comment("Damage of one flail hit, in half hearts.").defineInRange("flailDamage", 9.0D, 0.0D, 200.0D);
         FLAIL_REACH = b.comment("Distance in blocks at which he starts a flail swing.").defineInRange("flailReach", 4.2D, 2.0D, 8.0D);
