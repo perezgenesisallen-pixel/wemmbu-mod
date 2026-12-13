@@ -6,7 +6,11 @@ package com.wemmbudweller.sound;
  */
 public enum SoundChannel {
     BREATH(true), STALK(true), DISTORT(true), CHAIN(true),
-    VOICE(false), EFFECT(false);
+    VOICE(false), EFFECT(false),
+    /** Berserker chase scream: an engine-looped, gapless loop that the Berserker controller starts and stops explicitly. */
+    RAGE_LOOP(true),
+    /** Berserker one-shot screams (activation scream and rage roar): played untouched, no fades. */
+    SCREAM(false);
 
     public final boolean loop;
 

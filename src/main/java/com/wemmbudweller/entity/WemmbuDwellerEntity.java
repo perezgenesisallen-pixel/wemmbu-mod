@@ -6,6 +6,9 @@ import com.wemmbudweller.entity.ai.PostureController;
 import com.wemmbudweller.entity.ability.CrouchPose;
 import com.wemmbudweller.entity.ai.DwellerNavigation;
 import com.wemmbudweller.entity.ability.AttackType;
+import com.wemmbudweller.entity.berserk.BerserkFlags;
+import com.wemmbudweller.entity.berserk.BerserkMove;
+import com.wemmbudweller.entity.berserk.BerserkState;
 import com.wemmbudweller.registry.ModSounds;
 import com.wemmbudweller.sound.DwellerAudio;
 import net.minecraft.server.level.ServerPlayer;
@@ -66,6 +69,11 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_SPEAR_AWAY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FRENZY = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
 
+    // Berserker Fury Mode: state id (0 = not berserk), the world time at which that state began, and the flag bits (BerserkFlags)
+    private static final EntityDataAccessor<Integer> DATA_BERSERK_STATE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_BERSERK_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> DATA_BERSERK_FLAGS = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+
     private static final EntityDataAccessor<Float> DATA_POSTURE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_POSTURE_PHASE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
 
@@ -122,6 +130,51 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_FRENZY, false);
         this.entityData.define(DATA_POSTURE, 0.0F);
         this.entityData.define(DATA_POSTURE_PHASE, 0);
+        this.entityData.define(DATA_BERSERK_STATE, 0);
+        this.entityData.define(DATA_BERSERK_SINCE, 0L);
+        this.entityData.define(DATA_BERSERK_FLAGS, 0);
+    }
+
+    // ---------------------------------------------------------------- Berserker Fury Mode (synced state)
+    @Override public int getBerserkState() { return this.entityData.get(DATA_BERSERK_STATE); }
+    @Override public long getBerserkSince() { return this.entityData.get(DATA_BERSERK_SINCE); }
+    @Override public int getBerserkFlags() { return this.entityData.get(DATA_BERSERK_FLAGS); }
+    public boolean isBerserk() { return getBerserkState() != BerserkState.NONE.id; }
+
+    /** Server only: switches the Berserker state; the world-time stamp is renewed whenever the state id changes. */
+    public void setBerserk(int stateId, int flags) {
+        if (this.entityData.get(DATA_BERSERK_STATE) != stateId) this.entityData.set(DATA_BERSERK_SINCE, this.level().getGameTime());
+        this.entityData.set(DATA_BERSERK_STATE, stateId);
+        this.entityData.set(DATA_BERSERK_FLAGS, flags);
+    }
+
+    public void setBerserkFlags(int flags) { this.entityData.set(DATA_BERSERK_FLAGS, flags); }
+
+    /** The Berserker head turn limit is far wider while the head tracks the player independently of the body. */
+    @Override
+    public int getMaxHeadYRot() {
+        return isBerserk() && BerserkFlags.has(getBerserkFlags(), BerserkFlags.HEAD_FREE) ? 170 : super.getMaxHeadYRot();
+    }
+
+    /** A grabbed victim is carried in his hands (Grab / Body Slam), not seated on him. */
+    @Override public boolean shouldRiderSit() { return false; }
+
+    /** Places the victim of the Grab / Body Slam from the very same timeline the arms are animated with (server and client agree). */
+    @Override
+    public void positionRider(Entity passenger, Entity.MoveFunction move) {
+        if (!hasPassenger(passenger)) return;
+        if (getBerserkState() != BerserkState.GRAB_SLAM.id) {
+            super.positionRider(passenger, move);
+            return;
+        }
+        float t = (float) (this.level().getGameTime() - getBerserkSince());
+        float[] h = BerserkMove.grabHold(t);
+        int tier = BerserkFlags.liftTier(getBerserkFlags());
+        float base = BerserkMove.GRAB_BASE_HEIGHT;
+        float lift = (BerserkFlags.LIFT_HEIGHT[tier] - base) / (BerserkFlags.LIFT_HEIGHT[3] - base);   // low ceiling: lift less
+        float height = h[1] > base ? base + (h[1] - base) * Math.max(0.0F, lift) : h[1];
+        float yaw = this.yBodyRot * ((float) Math.PI / 180.0F);
+        move.accept(passenger, this.getX() - Math.sin(yaw) * h[0], this.getY() + height, this.getZ() + Math.cos(yaw) * h[0]);
     }
 
     // ---------------------------------------------------------------- posture (standing / crouching / crawling)
@@ -300,6 +353,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && isAlive()) {
             setGlitchTicks(6);
+            dwellerBrain.berserk.onDwellerHurt((ServerLevel) level(), source, amount);   // hidden Berserker hit counter (server side)
             dwellerBrain.onHurt((ServerLevel) level(), source.getEntity());
         }
         return result;
@@ -346,7 +400,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         if (isVanished()) return;
-        boolean heavy = isHuntingMode() || getAttackTick() >= 0;
+        boolean heavy = isHuntingMode() || getAttackTick() >= 0 || isBerserk();
         playSound(heavy ? ModSounds.HEAVY_STEP.get() : ModSounds.STEP.get(), heavy ? 0.9F : 0.55F, 0.8F + random.nextFloat() * 0.3F);
     }
 
@@ -355,6 +409,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         if (!level().isClientSide && !isRemoved()) {
             dwellerBrain.flail.cancel(this);
             dwellerBrain.spear.reset();
+            dwellerBrain.berserk.end((ServerLevel) level());
             posture.reset();
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.VOICE, ModSounds.DEATH.get(), 1.4F, 1.0F);
@@ -364,6 +419,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     @Override
     public void remove(RemovalReason reason) {
+        if (!level().isClientSide && getRemovalReason() == null) dwellerBrain.berserk.onRemoved();   // let go of a victim, drop the speed modifier
         if (!level().isClientSide && getRemovalReason() == null && reason == RemovalReason.DISCARDED && isAlive()) {
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.EFFECT, ModSounds.DESPAWN.get(), 1.0F, 1.0F);
@@ -405,6 +461,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         setSpearMoveId(-1);
         setFrenzy(false);
         posture.reset();
+        setBerserk(BerserkState.NONE.id, 0);
         setDwellerState(DwellerState.STALKING);
     }
 }

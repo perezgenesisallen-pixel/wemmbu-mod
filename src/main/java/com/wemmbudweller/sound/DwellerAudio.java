@@ -17,7 +17,9 @@ import java.util.Map;
  * START/STOP messages only when something changes; the client (DwellerSoundManager) does all fading.
  */
 public final class DwellerAudio {
-    private record Loop(SoundEvent event, float volume, float pitch) {}
+    private record Loop(SoundEvent event, float volume, float pitch, int fade, int flags) {
+        Loop(SoundEvent event, float volume, float pitch) { this(event, volume, pitch, -1, 0); }
+    }
 
     private final WemmbuDwellerEntity mob;
     private final Map<SoundChannel, Loop> active = new EnumMap<>(SoundChannel.class);
@@ -32,7 +34,8 @@ public final class DwellerAudio {
     public void tick(DwellerState state, boolean hunting, boolean attacking) {
         if (mob.tickCount % 10 != 0) return;
         Map<SoundChannel, Loop> want = new EnumMap<>(SoundChannel.class);
-        if (!mob.isVanished() && mob.isAlive()) {
+        // while berserk the controller owns the voice: the normal breathing / stalking / chain loops stay silent
+        if (!mob.isVanished() && mob.isAlive() && !mob.isBerserk()) {
             want.put(SoundChannel.BREATH, new Loop(ModSounds.BREATH.get(), hunting ? 0.9F : 0.6F, hunting ? 1.1F : 1.0F));
             if (hunting) {
                 want.put(SoundChannel.DISTORT, new Loop(ModSounds.DISTORTED.get(), 0.8F, 1.0F));
@@ -46,7 +49,7 @@ public final class DwellerAudio {
             }
         }
         for (SoundChannel ch : SoundChannel.values()) {
-            if (!ch.loop) continue;
+            if (!ch.loop || ch == SoundChannel.RAGE_LOOP) continue;
             Loop have = active.get(ch), need = want.get(ch);
             if (have != null && need == null) {
                 send(DwellerSoundPacket.stop(mob.getId(), ch));
@@ -70,11 +73,45 @@ public final class DwellerAudio {
         send(DwellerSoundPacket.stopAll(mob.getId()));
     }
 
+    /** Like {@link #stopAll()} with an explicit (short) fade, used when the Berserker mode starts or ends. */
+    public void stopAll(int fadeTicks) {
+        active.clear();
+        send(DwellerSoundPacket.stopAllFade(mob.getId(), fadeTicks));
+    }
+
+    // ---- Berserker voice -------------------------------------------------------------------------------------
+
+    /** The activation scream (the provided clip, trimmed to exactly 1.5 s): one-shot, untouched by fades. */
+    public void berserkScream() {
+        send(DwellerSoundPacket.playEx(mob, SoundChannel.SCREAM, ModSounds.BERSERK_SCREAM.get(), 1.0F, 1.0F, 0, SoundFlags.NO_TAIL));
+    }
+
+    /** The short roar of the Rage Roar move (separate file, never the intro). */
+    public void berserkRoar() {
+        send(DwellerSoundPacket.playEx(mob, SoundChannel.SCREAM, ModSounds.BERSERK_ROAR.get(), 1.0F, 1.0F, 2, SoundFlags.NO_TAIL));
+    }
+
+    /** Starts the gapless chase scream (engine loop). Does nothing if it is already running. */
+    public void startRageLoop(float volume, float pitch, int fadeInTicks) {
+        if (active.containsKey(SoundChannel.RAGE_LOOP)) return;
+        Loop l = new Loop(ModSounds.BERSERK_LOOP.get(), volume, pitch, fadeInTicks, SoundFlags.ENGINE_LOOP | SoundFlags.NO_TAIL);
+        active.put(SoundChannel.RAGE_LOOP, l);
+        send(DwellerSoundPacket.playEx(mob, SoundChannel.RAGE_LOOP, l.event, volume, pitch, fadeInTicks, l.flags));
+    }
+
+    /** Fades the chase scream out (attacks, recovery, roar, stare, mode end). Does nothing if it is not running. */
+    public void stopRageLoop(int fadeOutTicks) {
+        if (active.remove(SoundChannel.RAGE_LOOP) == null) return;
+        send(DwellerSoundPacket.stopFade(mob.getId(), SoundChannel.RAGE_LOOP, fadeOutTicks));
+    }
+
+    public boolean rageLoopRunning() { return active.containsKey(SoundChannel.RAGE_LOOP); }
+
     /** A player started tracking the entity: give it the loops that are already running. */
     public void resendTo(ServerPlayer p) {
         for (Map.Entry<SoundChannel, Loop> e : active.entrySet()) {
             Loop l = e.getValue();
-            ModNetwork.sendTo(p, DwellerSoundPacket.play(mob, e.getKey(), l.event, l.volume, l.pitch));
+            ModNetwork.sendTo(p, DwellerSoundPacket.playEx(mob, e.getKey(), l.event, l.volume, l.pitch, l.fade < 0 ? -1 : Math.min(l.fade, 3), l.flags));
         }
     }
 

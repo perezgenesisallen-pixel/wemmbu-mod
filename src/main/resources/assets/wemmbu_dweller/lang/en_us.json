@@ -45,5 +45,8 @@
   "subtitles.wemmbu_dweller.spear_ability_diamond": "Diamond spear power",
   "subtitles.wemmbu_dweller.spear_ability_netherite": "Netherite spear power",
   "subtitles.wemmbu_dweller.netherite_hunt": "Netherite hunt begins",
-  "entity.wemmbu_dweller.dweller_spear": "Dweller Spear"
+  "entity.wemmbu_dweller.dweller_spear": "Dweller Spear",
+  "subtitles.wemmbu_dweller.berserk_scream": "Wemmbu screams at the sky",
+  "subtitles.wemmbu_dweller.berserk_loop": "Wemmbu screams",
+  "subtitles.wemmbu_dweller.berserk_roar": "Wemmbu roars"
 }

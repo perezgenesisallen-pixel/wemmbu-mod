@@ -384,5 +384,38 @@
         "pitch": 0.5
       }
     ]
+  },
+  "entity.dweller.berserk_scream": {
+    "subtitle": "subtitles.wemmbu_dweller.berserk_scream",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/berserk_scream_intro",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "entity.dweller.berserk_loop": {
+    "subtitle": "subtitles.wemmbu_dweller.berserk_loop",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/berserk_scream_loop",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.berserk_roar": {
+    "subtitle": "subtitles.wemmbu_dweller.berserk_roar",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/berserk_roar",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      }
+    ]
   }
 }

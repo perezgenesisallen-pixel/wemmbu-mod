@@ -75,6 +75,14 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.BooleanValue DARKNESS_AURA;
     public static final ForgeConfigSpec.BooleanValue AURA_PARTICLES;
 
+    // Berserker Fury Mode
+    public static final ForgeConfigSpec.BooleanValue BERSERK_ENABLED, BERSERK_ONCE_PER_ENCOUNTER, BERSERK_BLOCK_BREAKING;
+    public static final ForgeConfigSpec.BooleanValue BERSERK_GRAB, BERSERK_GROUND_POUND, BERSERK_LUNGE, BERSERK_FERAL, BERSERK_STARE, BERSERK_ROAR, BERSERK_HEAD_TRACK;
+    public static final ForgeConfigSpec.DoubleValue BERSERK_HEALTH_FRACTION, BERSERK_CHANCE, BERSERK_RED_EYES_CHANCE, BERSERK_HEAD_SHAKE_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue BERSERK_HEAVY_DAMAGE, BERSERK_CRIT_MIN_DAMAGE;
+    public static final ForgeConfigSpec.IntValue BERSERK_HITS_MIN, BERSERK_HITS_MAX, BERSERK_WINDOW_TICKS, BERSERK_GRACE_TICKS, BERSERK_MAX_TICKS;
+    public static final ForgeConfigSpec.DoubleValue BERSERK_SPEED, BERSERK_FERAL_SPEED, BERSERK_DAMAGE, BERSERK_POUND_RADIUS, BERSERK_KNOCKBACK;
+
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
 
@@ -203,6 +211,40 @@ public final class WemmbuConfig {
         HALLUCINATION_SOUNDS = b.comment("Send fake footsteps/doors/chain sounds to the targeted player.").define("hallucinationSounds", true);
         DARKNESS_AURA = b.comment("Apply the vanilla Darkness effect to nearby players.").define("darknessAura", true);
         AURA_PARTICLES = b.define("auraParticles", true);
+        b.pop();
+
+        b.comment("Berserker Fury Mode: a hidden second phase. It can only start below healthFraction of his health, while he is hunting a player he cannot hit,\n"
+                + "after that player lands hitsMin..hitsMax consecutive heavy/critical hits (random per streak) within windowTicks; then ONE roll with 'chance' is made.").push("berserk");
+        BERSERK_ENABLED = b.comment("Master switch of Berserker Fury Mode.").define("enabled", true);
+        BERSERK_HEALTH_FRACTION = b.comment("Berserker Mode can only start while his health is BELOW this fraction of the maximum.")
+                .defineInRange("healthFraction", 0.30D, 0.01D, 1.0D);
+        BERSERK_HITS_MIN = b.comment("Smallest number of consecutive qualifying hits that triggers the roll.").defineInRange("hitsMin", 5, 1, 50);
+        BERSERK_HITS_MAX = b.comment("Largest number of consecutive qualifying hits (each streak draws a whole number between hitsMin and hitsMax).").defineInRange("hitsMax", 7, 1, 50);
+        BERSERK_WINDOW_TICKS = b.comment("The streak must be completed within this many ticks of its first hit, otherwise it starts over (20 ticks = 1 second).")
+                .defineInRange("trackWindowTicks", 400, 20, 24000);
+        BERSERK_GRACE_TICKS = b.comment("If he stops trying to reach the player for longer than this, the streak starts over.").defineInRange("graceTicks", 40, 0, 2400);
+        BERSERK_CHANCE = b.comment("The ONE roll made when the hit threshold is reached. 0.10 = exactly 10%.").defineInRange("chance", 0.10D, 0.0D, 1.0D);
+        BERSERK_HEAVY_DAMAGE = b.comment("A hit of at least this much damage (half hearts, before armour) is a heavy hit and counts.")
+                .defineInRange("heavyHitDamage", 7.0D, 0.5D, 200.0D);
+        BERSERK_CRIT_MIN_DAMAGE = b.comment("A critical hit (falling, not on ground) counts from this damage on. Low-damage hits are ignored.")
+                .defineInRange("critMinDamage", 4.0D, 0.5D, 200.0D);
+        BERSERK_ONCE_PER_ENCOUNTER = b.comment("Berserker Mode starts at most once per Dweller (a failed roll does not use it up).").define("oncePerEncounter", true);
+        BERSERK_RED_EYES_CHANCE = b.comment("Independent roll at activation: both eyes glow red for the whole encounter.").defineInRange("redEyesChance", 0.50D, 0.0D, 1.0D);
+        BERSERK_HEAD_SHAKE_CHANCE = b.comment("Independent roll at activation: the head shakes violently for the whole encounter.").defineInRange("headShakeChance", 0.25D, 0.0D, 1.0D);
+        BERSERK_SPEED = b.comment("Movement speed multiplier of the Berserker chase (on top of the hunt speed).").defineInRange("speedMultiplier", 1.45D, 1.0D, 3.0D);
+        BERSERK_FERAL_SPEED = b.comment("Extra multiplier during the Feral Sprint.").defineInRange("feralSpeedMultiplier", 1.2D, 1.0D, 2.0D);
+        BERSERK_DAMAGE = b.comment("Multiplier of all unarmed Berserker damage (base: the flail damage).").defineInRange("damageMultiplier", 1.0D, 0.0D, 10.0D);
+        BERSERK_KNOCKBACK = b.comment("Multiplier of the Berserker knockback.").defineInRange("knockbackMultiplier", 1.0D, 0.0D, 5.0D);
+        BERSERK_POUND_RADIUS = b.comment("Radius in blocks of the Ground Pound shockwave.").defineInRange("groundPoundRadius", 7.5D, 2.0D, 24.0D);
+        BERSERK_MAX_TICKS = b.comment("Berserker Mode ends by itself after this many ticks. 0 = it lasts until the fight is over.").defineInRange("maxDurationTicks", 0, 0, 1_000_000);
+        BERSERK_BLOCK_BREAKING = b.comment("He may smash a soft block column that holds him up while chasing (uses the normal block breaker rules).").define("blockBreaking", true);
+        BERSERK_GRAB = b.comment("Grab / Body Slam").define("grabSlam", true);
+        BERSERK_GROUND_POUND = b.comment("Ground Pound with knock-back shockwave").define("groundPound", true);
+        BERSERK_LUNGE = b.comment("Rage Lunge").define("rageLunge", true);
+        BERSERK_FERAL = b.comment("Feral Sprint (low four-limbed run)").define("feralSprint", true);
+        BERSERK_STARE = b.comment("Unsettling Stare").define("unsettlingStare", true);
+        BERSERK_ROAR = b.comment("Rage Roar").define("rageRoar", true);
+        BERSERK_HEAD_TRACK = b.comment("Unnatural Head Tracking (the head stays on you while he runs a curved line).").define("headTracking", true);
         b.pop();
 
         SPEC = b.build();

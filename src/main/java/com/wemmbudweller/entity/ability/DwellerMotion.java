@@ -37,6 +37,17 @@ public final class DwellerMotion {
         public float rise;
         /** 0..1: he has just noticed a low ceiling and is looking up at it before he lowers himself. */
         public float notice;
+        /** Berserker Fury Mode: {@link com.wemmbudweller.entity.berserk.BerserkState} id (0 = normal Dweller). */
+        public int berserk;
+        /** ticks since the Berserker state began (partial tick included) */
+        public float bt = -1.0F;
+        /** radians of the run cycle, advanced by the distance actually covered; and the speed in blocks per tick (smoothed) */
+        public float runPhase, runSpeed;
+        /** the 25% roll: the head shakes violently */
+        public boolean headShake;
+        /** parameters of the previous Berserker state to blend from (or null), and how far the blend is (0..1) */
+        public float[] blendFrom;
+        public float blendT = 1.0F;
     }
 
     /** Output angles (radians) and offsets for every part. */
@@ -63,6 +74,9 @@ public final class DwellerMotion {
         /** crouched weapon arm target {shoulder pitch in body space, yaw, elbow, roll}, used by the spear arm as its carry pose */
         public final double[] crouchArm = new double[4];
         public boolean crouchArmSet;
+        /** Berserker: screaming mouth stretch (0 closed .. 1 wide .. 1.35 extreme), rage expression 0..1, tremor strength, and the pose parameters (client keeps them to blend states) */
+        public float mouth, rage, shake;
+        public final float[] bp = new float[BerserkPose.N];
     }
 
     private static final float DEG = (float) (Math.PI / 180.0);
@@ -84,6 +98,9 @@ public final class DwellerMotion {
     public static void compute(In in, Out o) {
         o.crouchArmSet = false;
         body(in, in.atk, o);
+        boolean berserk = in.berserk != 0;
+        o.mouth = 0.0F; o.rage = 0.0F; o.shake = 0.0F;
+        if (berserk) BerserkPose.apply(in, o);     // replaces the standing pose; crouching below still blends on top of it
         boolean low = in.crouch > 0.001F;
         if (low) CrouchPose.pose(in, o);
         if (in.weapon != Weapon.FLAIL) spearArm(in, o);
@@ -111,7 +128,9 @@ public final class DwellerMotion {
                 }
             }
         }
-        if (in.crouch <= 0.001F) keepHandsOffGround(in, o);   // crouched poses are kept off the floor by CrouchPose.floor
+        if (berserk) BerserkPose.finish(in, o);       // run bounce, tremor, head shake, hands kept out of the floor (no weapon is shown)
+        else if (in.crouch <= 0.001F) keepHandsOffGround(in, o);   // crouched poses are kept off the floor by CrouchPose.floor
+        if (berserk) return;
         if (in.weapon != Weapon.FLAIL) spearGeometry(in, o);
         else chain(in, o);
     }

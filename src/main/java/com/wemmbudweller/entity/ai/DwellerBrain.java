@@ -11,6 +11,7 @@ import com.wemmbudweller.entity.ability.RealityDistortion;
 import com.wemmbudweller.entity.ability.SkyStrikes;
 import com.wemmbudweller.entity.ability.SpearController;
 import com.wemmbudweller.entity.ability.TeleportAbility;
+import com.wemmbudweller.entity.berserk.BerserkController;
 import com.wemmbudweller.network.GlitchPulsePacket;
 import com.wemmbudweller.network.ModNetwork;
 import com.wemmbudweller.registry.ModSounds;
@@ -54,6 +55,8 @@ public final class DwellerBrain {
     public final RealityDistortion distortion = new RealityDistortion();
     public final SkyStrikes sky = new SkyStrikes();
     public final SpearController spear;
+    /** Berserker Fury Mode: while it is active it owns the tick; the normal hunt below is only paused. */
+    public final BerserkController berserk;
 
     private DwellerState state = DwellerState.STALKING;
     private GoalKind goalKind = GoalKind.NONE;
@@ -75,11 +78,15 @@ public final class DwellerBrain {
         this.mob = mob;
         this.rnd = mob.getRandom();
         this.spear = new SpearController(mob);
+        this.berserk = new BerserkController(mob, this);
     }
 
     public DwellerState state() { return state; }
 
     public int huntTicks() { return huntTicks; }
+
+    /** He is actively hunting a player right now (trying to reach and hit them): the "attempting" condition of the Berserker activation. */
+    public boolean tryingToReach() { return state == DwellerState.HUNTING && !mob.isVanished() && distractTicks <= 0; }
 
     // =================================================================== tick
     public void tick(ServerLevel level) {
@@ -93,6 +100,7 @@ public final class DwellerBrain {
         distortion.tick(level, mob, target, state);
 
         if (target == null) {
+            berserk.end(level);
             flail.cancel(mob);
             spear.reset();
             mob.getNavigation().stop();
@@ -120,6 +128,9 @@ public final class DwellerBrain {
             mob.audio().oneShot(SoundChannel.VOICE, ModSounds.AWAKEN.get(), 1.2F, 1.0F);
         }
 
+        // Berserker Fury Mode (hit tracking while it is dormant, the whole second phase once it is active)
+        if (berserk.tick(level, target, tryingToReach())) return;
+
         flail.tick(level, mob, target);
         if (flail.consumeCompleted() && state == DwellerState.HUNTING) spear.onActionCompleted();   // an attack finished: the weapon roll is due
         spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0);
@@ -145,6 +156,7 @@ public final class DwellerBrain {
     }
 
     private void setState(DwellerState s) {
+        if (s != DwellerState.HUNTING && berserk.active()) berserk.end((ServerLevel) mob.level());
         state = s;
         stateTicks = 0;
         mob.setDwellerState(s);
@@ -365,6 +377,7 @@ public final class DwellerBrain {
 
     // ================================================================ vanishing
     public void vanish(ServerLevel level, int ticks, boolean fx) {
+        berserk.end(level);
         flail.cancel(mob);
         mob.getNavigation().stop();
         mob.audio().stopAll();   // every looping lane fades out instead of being cut
@@ -534,6 +547,7 @@ public final class DwellerBrain {
     }
 
     public void endHunt(ServerLevel level, ServerPlayer p) {
+        berserk.end(level);
         mob.setHunting(false);
         mob.setTarget(null);
         flail.cancel(mob);
@@ -547,6 +561,7 @@ public final class DwellerBrain {
         if (!(attacker instanceof ServerPlayer p) || !valid(p)) return;
         targetId = p.getUUID();
         if (mob.isCloaked()) stopCloak();
+        if (berserk.active()) return;   // enraged: no teleport flinch, nothing to start
         if (state != DwellerState.HUNTING) {
             if (WemmbuConfig.HUNT_ON_HURT.get()) startHunt(level, p);
         } else if (rnd.nextFloat() < 0.2F && teleport.ready()) {
@@ -558,6 +573,7 @@ public final class DwellerBrain {
     public void forceHunt(ServerLevel level, ServerPlayer p) { startHunt(level, p); }
 
     public void calm(ServerLevel level) {
+        berserk.end(level);
         mob.setHunting(false);
         mob.setTarget(null);
         flail.cancel(mob);
@@ -649,7 +665,7 @@ public final class DwellerBrain {
 
     /** Once per life: a hit that would leave him nearly dead becomes a fake death. */
     public boolean tryFakeDeath(ServerLevel level, DamageSource source, float amount) {
-        if (!WemmbuConfig.FAKE_DEATH_ENABLED.get() || fakeDeathUsed || mob.isVanished() || !mob.isAlive()) return false;
+        if (!WemmbuConfig.FAKE_DEATH_ENABLED.get() || fakeDeathUsed || mob.isVanished() || !mob.isAlive() || berserk.active()) return false;
         if (!(source.getEntity() instanceof ServerPlayer p) || !valid(p)) return false;
         float floor = mob.getMaxHealth() * WemmbuConfig.FAKE_DEATH_HEALTH.get().floatValue();
         if (mob.getHealth() - amount > floor) return false;
@@ -671,7 +687,7 @@ public final class DwellerBrain {
 
     /** Egg bait: he stops hunting and wanders over to inspect the egg. */
     public void distract(ServerLevel level, Vec3 at) {
-        if (mob.isVanished() || !mob.isAlive()) return;
+        if (mob.isVanished() || !mob.isAlive() || berserk.active()) return;   // an enraged Dweller ignores bait
         distractTicks = WemmbuConfig.EGG_BAIT_TICKS.get();
         distractPos = at;
         flail.cancel(mob);
@@ -689,6 +705,7 @@ public final class DwellerBrain {
 
     /** Command hook. @return a message for the caller. */
     public String forceAbility(ServerLevel level, ServerPlayer p, String name) {
+        berserk.end(level);
         double dist = mob.distanceTo(p);
         switch (name) {
             case "fakedeath" -> {
@@ -716,6 +733,7 @@ public final class DwellerBrain {
 
     /** Command hook: switch weapon now (0 flail, 1 diamond, 2 netherite). */
     public String forceWeapon(ServerLevel level, ServerPlayer p, int weapon) {
+        berserk.end(level);
         if (state != DwellerState.HUNTING) startHunt(level, p);
         if (weapon == 0) {
             if (mob.getWeapon() == 0) return "Already holding the flail.";
@@ -725,11 +743,13 @@ public final class DwellerBrain {
     }
 
     public String forceSpearMove(ServerLevel level, ServerPlayer p, com.wemmbudweller.entity.ability.SpearMove m) {
+        berserk.end(level);
         if (state != DwellerState.HUNTING) startHunt(level, p);
         return spear.forceMove(level, p, m);
     }
 
     public void forceAttack(ServerLevel level, ServerPlayer p, AttackType type) {
+        berserk.end(level);
         if (state != DwellerState.HUNTING) startHunt(level, p);
         flail.cancel(mob);
         mob.faceTowards(p);
@@ -740,7 +760,7 @@ public final class DwellerBrain {
 
     public String describe() {
         return "weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
-                + " lookTicks=" + lookTicks + " target=" + targetId;
+                + " lookTicks=" + lookTicks + " target=" + targetId + " | " + berserk.describe();
     }
 
     // ===================================================================== save
@@ -750,6 +770,7 @@ public final class DwellerBrain {
         tag.putBoolean("Awakened", awakened);
         tag.putBoolean("FakeDeathUsed", fakeDeathUsed);
         if (targetId != null) tag.putUUID("DwellerTarget", targetId);
+        berserk.save(tag);
     }
 
     public void load(CompoundTag tag) {
@@ -758,6 +779,7 @@ public final class DwellerBrain {
         awakened = tag.getBoolean("Awakened");
         fakeDeathUsed = tag.getBoolean("FakeDeathUsed");
         targetId = tag.hasUUID("DwellerTarget") ? tag.getUUID("DwellerTarget") : null;
+        berserk.load(tag);
         state = DwellerState.STALKING;
     }
 }

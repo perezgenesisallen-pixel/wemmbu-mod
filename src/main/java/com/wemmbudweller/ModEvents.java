@@ -71,6 +71,13 @@ public final class ModEvents {
             if (e.phase == net.minecraftforge.event.TickEvent.Phase.END && e.level instanceof ServerLevel sl) { DwellerSpawner.tick(sl); com.wemmbudweller.entity.ability.SpearFx.tick(sl); }
         }
 
+        /** Berserker Mode needs him to be unable to hit the player: any damage he deals to the player he hunts resets the hit counter. */
+        @SubscribeEvent
+        public static void dwellerHitPlayer(net.minecraftforge.event.entity.living.LivingDamageEvent e) {
+            if (e.getAmount() <= 0.0F || !(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return;
+            if (e.getSource().getEntity() instanceof WemmbuDwellerEntity d) d.getDwellerBrain().berserk.onDwellerHitPlayer(p.getUUID());
+        }
+
         @SubscribeEvent
         public static void commands(RegisterCommandsEvent e) {
             WemmbuCommand.register(e.getDispatcher());

@@ -16,10 +16,12 @@ import net.minecraft.world.entity.Entity;
  * fade-in at the start, a smooth fade to exactly zero when stopped/replaced/despawned,
  * and a short tail fade over the last ticks of the file so nothing ends on a click.
  * Only the volume is changed; the original .ogg is untouched.
+ * An "engine loop" is looped gaplessly by the sound engine itself (the file is built to loop), so it has no tail fade.
  */
 public class DwellerSoundInstance extends AbstractTickableSoundInstance {
     private final int entityId;
     public final SoundChannel channel;
+    private final boolean engineLoop;
     private float baseVolume;
     private final int fadeIn;
     private int age;
@@ -30,15 +32,16 @@ public class DwellerSoundInstance extends AbstractTickableSoundInstance {
     private int tailTicks;
 
     public DwellerSoundInstance(SoundEvent event, SoundChannel channel, int entityId, float volume, float pitch,
-                                double x, double y, double z, int fadeInTicks, int tailTicks) {
+                                double x, double y, double z, int fadeInTicks, int tailTicks, boolean engineLoop) {
         super(event, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
         this.channel = channel;
         this.entityId = entityId;
+        this.engineLoop = engineLoop;
         this.baseVolume = volume;
         this.fadeIn = Math.max(0, fadeInTicks);
-        this.tailTicks = Math.max(0, tailTicks);
+        this.tailTicks = engineLoop ? 0 : Math.max(0, tailTicks);
         this.pitch = pitch;
-        this.looping = false;
+        this.looping = engineLoop;
         this.delay = 0;
         this.x = x; this.y = y; this.z = z;
         this.envelope = this.fadeIn > 0 ? 0.0F : 1.0F;
@@ -51,6 +54,8 @@ public class DwellerSoundInstance extends AbstractTickableSoundInstance {
     @Override public boolean canStartSilent() { return true; }
 
     public boolean isFading() { return fadeStart >= 0; }
+
+    public int age() { return age; }
 
     public void setBaseVolume(float v) { this.baseVolume = v; }
 
@@ -66,10 +71,11 @@ public class DwellerSoundInstance extends AbstractTickableSoundInstance {
         fadeDuration = dur;
     }
 
-    /** Ticks until the file ends (after pitch), or -1 if unknown / not started yet. */
+    /** Ticks until the file ends (after pitch), or -1 if unknown / not started yet / an engine loop. */
     public int remainingTicks() { return lengthTicks < 0 ? -1 : Math.max(0, lengthTicks - age); }
 
     private void resolveLength() {
+        if (engineLoop) return;
         Sound s = getSound();
         if (lengthTicks >= 0 || s == null || s == net.minecraft.client.sounds.SoundManager.EMPTY_SOUND) return;
         double sec = SoundLengths.seconds(s.getLocation().getPath());

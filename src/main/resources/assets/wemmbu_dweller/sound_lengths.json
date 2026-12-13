@@ -1,4 +1,7 @@
 {
+  "entity/dweller/berserk_roar": 1.476,
+  "entity/dweller/berserk_scream_intro": 1.5,
+  "entity/dweller/berserk_scream_loop": 3.0,
   "entity/dweller/death": 3.0,
   "entity/dweller/echo_1": 1.8,
   "entity/dweller/echo_2": 2.2,

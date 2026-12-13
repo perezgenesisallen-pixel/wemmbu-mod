@@ -17,6 +17,9 @@ public final class WemmbuClientConfig {
     public static final ForgeConfigSpec.IntValue SOUND_FADE_OUT_TICKS;
     public static final ForgeConfigSpec.IntValue SOUND_DESPAWN_FADE_TICKS;
     public static final ForgeConfigSpec.IntValue SOUND_TAIL_FADE_TICKS;
+    // Berserker sonic screen distortion
+    public static final ForgeConfigSpec.BooleanValue BERSERK_DISTORTION, BERSERK_SHADER;
+    public static final ForgeConfigSpec.DoubleValue BERSERK_DISTORTION_RADIUS, BERSERK_DISTORTION_STRENGTH;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -32,6 +35,13 @@ public final class WemmbuClientConfig {
         SOUND_FADE_OUT_TICKS = b.comment("Fade-out when a sound is stopped or replaced by another on the same lane.").defineInRange("fadeOutTicks", 40, 1, 1200);
         SOUND_DESPAWN_FADE_TICKS = b.comment("Fade-out of looping sounds when he despawns, vanishes or leaves tracking range.").defineInRange("despawnFadeTicks", 80, 1, 1200);
         SOUND_TAIL_FADE_TICKS = b.comment("Fade over the last ticks of every file (also the loop crossfade length). 0 disables.").defineInRange("tailFadeTicks", 8, 0, 200);
+        b.pop();
+        b.comment("Berserker Fury Mode: sonic screen distortion (waves, glitches, chromatic split) while a Berserker Dweller screams near you").push("berserkDistortion");
+        BERSERK_DISTORTION = b.comment("Master switch of the whole effect (shader and fallback). Also controlled by screenEffects / effectIntensity above.").define("enabled", true);
+        BERSERK_SHADER = b.comment("Use the post-process shader (full-screen warp). If off, or if the shader fails, only the camera / vignette fallback is used.").define("shader", true);
+        BERSERK_DISTORTION_RADIUS = b.comment("Only players closer than this many blocks to a Berserker Dweller see the effect; it fades smoothly with distance.")
+                .defineInRange("radius", 40.0D, 8.0D, 128.0D);
+        BERSERK_DISTORTION_STRENGTH = b.comment("Strength multiplier of the screen distortion.").defineInRange("strength", 1.0D, 0.0D, 2.0D);
         b.pop();
         SPEC = b.build();
     }

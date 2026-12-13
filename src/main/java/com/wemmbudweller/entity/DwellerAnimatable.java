@@ -52,4 +52,13 @@ public interface DwellerAnimatable {
 
     /** Netherite Hunt: the enhanced, more aggressive state. */
     default boolean isFrenzy() { return false; }
+
+    /** {@link com.wemmbudweller.entity.berserk.BerserkState} id of Berserker Fury Mode, 0 when he is not berserk. */
+    default int getBerserkState() { return 0; }
+
+    /** World game time at which the current Berserker state began (the animation clock). */
+    default long getBerserkSince() { return 0L; }
+
+    /** {@link com.wemmbudweller.entity.berserk.BerserkFlags} bits: red eyes, head shake, screaming, free head, lift tier. */
+    default int getBerserkFlags() { return 0; }
 }

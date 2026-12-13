@@ -43,6 +43,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> SPEAR_ABILITY_DIAMOND = reg("entity.dweller.spear_ability_diamond");
     public static final RegistryObject<SoundEvent> SPEAR_ABILITY_NETHERITE = reg("entity.dweller.spear_ability_netherite");
     public static final RegistryObject<SoundEvent> NETHERITE_HUNT = reg("entity.dweller.netherite_hunt");
+    // Berserker Fury Mode: the 1.5 s activation scream, the separate seamless chase loop and the short extra roar
+    public static final RegistryObject<SoundEvent> BERSERK_SCREAM = reg("entity.dweller.berserk_scream");
+    public static final RegistryObject<SoundEvent> BERSERK_LOOP = reg("entity.dweller.berserk_loop");
+    public static final RegistryObject<SoundEvent> BERSERK_ROAR = reg("entity.dweller.berserk_roar");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(WemmbuDwellerMod.MODID, name)));
