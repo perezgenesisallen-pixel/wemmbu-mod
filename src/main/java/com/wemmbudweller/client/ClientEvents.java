@@ -30,6 +30,7 @@ public final class ClientEvents {
         if (e.phase != TickEvent.Phase.END) return;
         ClientDreadState.tick();
         com.wemmbudweller.client.sound.DwellerSoundManager.tick();
+        com.wemmbudweller.client.fx.BerserkDistortion.tick();
     }
 
     private static float time() {
@@ -40,6 +41,8 @@ public final class ClientEvents {
     @SubscribeEvent
     public static void onFov(ViewportEvent.ComputeFov e) {
         if (!WemmbuClientConfig.CAMERA_EFFECTS.get()) return;
+        float punch = com.wemmbudweller.client.fx.BerserkDistortion.fovScale();         // the Berserker's scream
+        if (punch != 1.0F) e.setFOV(e.getFOV() * punch);
         float i = ClientDreadState.intensity();
         if (i < 0.02F) return;
         float t = time();
@@ -53,6 +56,9 @@ public final class ClientEvents {
         if (!WemmbuClientConfig.CAMERA_EFFECTS.get()) return;
         float i = ClientDreadState.intensity();
         float t = time();
+        com.wemmbudweller.client.fx.BerserkDistortion.update();                          // once per frame, before the world is drawn
+        float roll = com.wemmbudweller.client.fx.BerserkDistortion.cameraRoll(t);        // the Berserker's scream rattles the view
+        if (roll != 0.0F) e.setRoll(e.getRoll() + roll);
         if (i > 0.02F) {
             e.setRoll(e.getRoll() + Mth.sin(t * 0.07F) * 2.0F * i);
             e.setPitch(e.getPitch() + Mth.sin(t * 0.13F + 1.7F) * 0.4F * i);

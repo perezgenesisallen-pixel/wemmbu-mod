@@ -62,14 +62,23 @@ public final class BerserkScream {
     public static float peakTick() { return PEAK_SECONDS * 20.0F; }
 
     /**
+     * The sonic effects (screen warp, camera shake) hold the level of the sustained part of the scream through the last 140 ms of the file, because that
+     * is the baked-in fade-out of the audio: the screaming does not stop there, it carries straight on in the chase loop, so the effect must not collapse
+     * with the tail of the file but fade out gradually afterwards.
+     */
+    public static final float HOLD_SECONDS = 1.36F;
+
+    /**
      * Strength 0..1 of the sonic effects (screen warp, camera shake) {@code ticks} after the activation: it follows the loudness of the
-     * scream, is emphasised around the peak, and afterwards decays smoothly to 0 over {@link #AFTERMATH_TICKS}.
+     * scream, is emphasised around the peak, holds the sustained level through the tail of the file, and afterwards decays smoothly to 0
+     * over {@link #AFTERMATH_TICKS}.
      */
     public static float effectStrength(float ticks) {
         if (ticks < 0.0F) return 0.0F;
+        float sec = ticks / 20.0F;
         if (ticks <= TICKS) {
-            float l = smoothLoudness(ticks / 20.0F);
-            float peak = (float) Math.exp(-Math.pow((ticks / 20.0F - PEAK_SECONDS) / 0.16F, 2.0));
+            float l = smoothLoudness(Math.min(sec, HOLD_SECONDS));
+            float peak = (float) Math.exp(-Math.pow((sec - PEAK_SECONDS) / 0.16F, 2.0));
             return Math.min(1.0F, l * (0.78F + 0.22F * peak));
         }
         float end = effectStrength(TICKS);
