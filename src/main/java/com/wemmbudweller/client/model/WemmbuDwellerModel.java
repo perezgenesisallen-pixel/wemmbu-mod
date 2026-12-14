@@ -5,11 +5,14 @@ import com.wemmbudweller.client.face.FaceCache;
 import com.wemmbudweller.client.face.FaceMotion;
 import com.wemmbudweller.entity.DwellerAnimatable;
 import com.wemmbudweller.entity.DwellerState;
+import com.wemmbudweller.entity.ability.BerserkFace;
+import com.wemmbudweller.entity.ability.BerserkPose;
 import com.wemmbudweller.entity.ability.DwellerMotion;
 import com.wemmbudweller.entity.ability.DwellerRig;
 import com.wemmbudweller.entity.ability.SpearController;
 import com.wemmbudweller.entity.ability.SpearMove;
 import com.wemmbudweller.entity.ability.Weapon;
+import com.wemmbudweller.entity.berserk.BerserkFlags;
 import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -18,6 +21,8 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 
 /**
@@ -311,6 +316,65 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
 
     private static float clampF(float v, float max) { return Math.max(-max, Math.min(max, v)); }
 
+    // Berserker Fury Mode: per-entity memory of the last pose parameters (for blending between states) and of the run cycle
+    /** Blocks covered by one full run cycle (both legs): the legs are driven by the distance really travelled, so they never skate. */
+    private static final float RUN_STRIDE = 4.8F;
+    private static final class BerserkMemory {
+        final float[] last = new float[BerserkPose.N], from = new float[BerserkPose.N];
+        boolean hasLast, hasFrom;
+        int state = -1;
+        long since = Long.MIN_VALUE;
+        float runPhase, speed, lastAge = Float.NaN;
+        double lastX = Double.NaN, lastZ = Double.NaN;
+    }
+    private static final java.util.Map<Object, BerserkMemory> BERSERK = new java.util.WeakHashMap<>();
+
+    /** Feeds the Berserker inputs of {@code in} (animation clock, blend source, run cycle). Returns the memory, or null when he is not berserk. */
+    private BerserkMemory feedBerserk(T e, float partial, float age) {
+        int bs = e.getBerserkState();
+        in.berserk = bs;
+        in.blendFrom = null;
+        in.blendT = 1.0F;
+        in.bt = -1.0F;
+        in.headShake = false;
+        if (bs == 0) {
+            BERSERK.remove(e);   // the next Berserker Mode starts from a clean memory
+            return null;
+        }
+        Entity ent = e;
+        BerserkMemory m = BERSERK.computeIfAbsent(e, k -> new BerserkMemory());
+        long since = e.getBerserkSince();
+        if (m.state != bs || m.since != since) {
+            // a new state began: what was drawn last frame is the start of the blend into it
+            if (m.hasLast) { System.arraycopy(m.last, 0, m.from, 0, BerserkPose.N); m.hasFrom = true; } else m.hasFrom = false;
+            m.state = bs;
+            m.since = since;
+        }
+        float bt = ent.level().getGameTime() + partial - since;
+        in.bt = bt;
+        in.headShake = BerserkFlags.has(e.getBerserkFlags(), BerserkFlags.HEAD_SHAKE);
+        float bl = BerserkPose.blendTicks(bs);
+        float f = bl <= 0.0F ? 1.0F : bt / bl;
+        if (m.hasFrom && f < 1.0F) { in.blendFrom = m.from; in.blendT = Math.max(0.0F, f); }
+
+        // the run cycle follows the distance really covered, and the stride length follows the real speed (blocks per tick)
+        double x = Mth.lerp(partial, ent.xo, ent.getX()), z = Mth.lerp(partial, ent.zo, ent.getZ());
+        if (!Double.isNaN(m.lastX)) {
+            double dd = Math.hypot(x - m.lastX, z - m.lastZ);
+            float dAge = age - m.lastAge;
+            if (dd < 4.0D && dAge > 0.0F) {
+                m.runPhase += (float) dd * (Mth.TWO_PI / RUN_STRIDE);
+                m.speed += ((float) (dd / dAge) - m.speed) * 0.25F;
+            } else if (dAge > 0.0F) {
+                m.speed *= 0.8F;   // teleported or stuck: no stride
+            }
+        }
+        m.lastX = x; m.lastZ = z; m.lastAge = age;
+        in.runPhase = m.runPhase;
+        in.runSpeed = m.speed;
+        return m;
+    }
+
     // per-entity smoothing of the posture direction (which body part leads) and of the "looking up at the roof" pose
     private static final class PostureMemory {
         float lastDepth = Float.NaN, rise, notice;
@@ -366,9 +430,11 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         in.rise = postureRise(e, depth);
         in.notice = postureNotice(e);
         DwellerMotion.Out o = out;
+        BerserkMemory bm = feedBerserk(e, partial, age);
         DwellerMotion.compute(in, o);
+        if (bm != null) { System.arraycopy(o.bp, 0, bm.last, 0, BerserkPose.N); bm.hasLast = true; }
         easeArm(e, in.weapon * 4 + in.away, age, o);
-        limitArmSpeed(e, age, in.crouch > 0.001F, in.atk >= 0.0F || in.spearMove != null, o);
+        limitArmSpeed(e, age, in.crouch > 0.001F, in.atk >= 0.0F || in.spearMove != null || in.berserk != 0, o);
 
         root.y = o.rootY;
         pelvis.xRot = o.pelX; pelvis.yRot = o.pelY; pelvis.zRot = o.pelZ;
@@ -380,6 +446,9 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         // the face system owns the mouth: the jaw follows the animated expression (idle breathing .. hunting grin .. attack roar)
         FaceMotion.Face face = e.hasFaceSystem() ? FaceCache.update(e, age, o) : null;
         jaw.xRot = face != null ? face.jaw : o.jawX;
+        // the Berserker's screaming jaw hangs lower, narrower and tilted open (never into the chest, see BerserkFace); back to the rest pose otherwise
+        jaw.y = BerserkFace.JAW_PIVOT_Y + (face != null ? face.jawDrop : 0.0F);
+        jaw.xScale = face != null ? face.jawWidth : 1.0F;
         ragA.xRot = o.ragA;
         ragB.xRot = o.ragB;
         cape.xRot = o.cape;
@@ -410,7 +479,7 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
 
         // flail bone: hidden while a spear is held, shrunk / grown during the weapon switch
         float ws = weaponScale(e, partial);
-        boolean flailShown = in.weapon == Weapon.FLAIL && ws > 0.01F;
+        boolean flailShown = in.weapon == Weapon.FLAIL && ws > 0.01F && in.berserk == 0;   // the Berserker fights unarmed
         weaponHand.visible = flailShown;
         weaponHand.xScale = weaponHand.yScale = weaponHand.zScale = flailShown ? ws : 1.0F;
 

@@ -22,7 +22,7 @@ public class FaceDump {
             FaceMotion.Face f = fm.update(in);
             if (k == frames[fi]) {
                 geo.build(f, in.now, ID, false);
-                out.println("FRAME " + name + " k=" + k + String.format(" grin=%.2f open=%.2f corrupt=%.2f glow=%.2f black=%.2f var=%d dist=%.2f blinkR=%.2f blinkL=%.2f gl=%.2f dark=%.2f", f.grin, f.open, f.corrupt, f.glow, f.black, f.variant, f.distort, f.blinkR, f.blinkL, f.glitch, f.darken));
+                out.println("FRAME " + name + " k=" + k + String.format(Locale.ROOT, " grin=%.2f open=%.2f corrupt=%.2f glow=%.2f black=%.2f var=%d dist=%.2f blinkR=%.2f blinkL=%.2f gl=%.2f dark=%.2f rage=%.2f red=%.2f mouth=%.2f jd=%.2f jw=%.2f", f.grin, f.open, f.corrupt, f.glow, f.black, f.variant, f.distort, f.blinkR, f.blinkL, f.glitch, f.darken, f.rage, f.red, f.mouthStretch, f.jawDrop, f.jawWidth));
                 for (int i = 0; i < geo.n; i++)
                     out.println(String.format(Locale.ROOT, "R %d %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.5f %.5f %.5f %.5f", geo.kind[i], geo.x0[i], geo.y0[i], geo.x1[i], geo.y1[i], geo.cr[i], geo.cg[i], geo.cb[i], geo.ca[i], geo.u0[i], geo.v0[i], geo.u1[i], geo.v1[i]));
                 out.println("END");
@@ -63,6 +63,44 @@ public class FaceDump {
             run("blink", (k, in) -> { in.state = FaceMotion.WATCHING; in.sinceState = 300; in.now = BASE + K + k; }, new int[]{-6, -2, 0, 2, 6}, 100);
             run("glitch", (k, in) -> { in.state = FaceMotion.HUNTING; in.hunting = true; in.sinceState = 900; in.sinceHunt = 900; in.glitch = true; }, new int[]{0, 2, 4}, 100);
         }
+        berserk();
         out.close();
+    }
+
+    // ---- Berserker Fury Mode: the rage face, red eyes (50% roll) and the screaming mouth over the course of the 1.5 s scream and the chase
+    static float mouthOfTransform(int t) {
+        float sec = t / 20.0F;
+        float loud = com.wemmbudweller.entity.berserk.BerserkScream.smoothLoudness(sec);
+        float peak = (float) Math.exp(-Math.pow((sec - com.wemmbudweller.entity.berserk.BerserkScream.PEAK_SECONDS) / 0.18F, 2.0));
+        return Math.max(0.0F, Math.min(1.35F, 0.10F + 1.0F * loud + 0.30F * peak));
+    }
+
+    static void berserk() {
+        for (boolean red : new boolean[]{false, true}) {
+            String tag = red ? "berserk_red" : "berserk";
+            // normal hunting face first (k < 0), then the scream starts at k = 0
+            run(tag + "_scream", (k, in) -> {
+                in.state = FaceMotion.HUNTING; in.hunting = true; in.sinceState = 900 + k; in.sinceHunt = 900 + k;
+                if (k >= 0) { in.rage = 1.0F; in.mouth = k < 30 ? mouthOfTransform(k) : 1.0F; in.redEyes = red; }
+            }, new int[]{-1, 2, 6, 10, 14, 18, 24, 29, 45}, 300);
+        }
+        // the other mouth sizes in the red-eyed face (full width run, extreme roar, stare slit, recovery pant, no clearance left for the jaw)
+        float[] mouths = {0.12F, 0.55F, 1.0F, 1.35F};
+        for (int i = 0; i < mouths.length; i++) {
+            final float m = mouths[i];
+            run("berserk_mouth" + m, (k, in) -> {
+                in.state = FaceMotion.HUNTING; in.hunting = true; in.sinceState = 900 + k; in.sinceHunt = 900 + k;
+                in.rage = 1.0F; in.mouth = m; in.redEyes = true;
+            }, new int[]{60}, 0);
+        }
+        run("berserk_reach0.4", (k, in) -> {
+            in.state = FaceMotion.HUNTING; in.hunting = true; in.sinceState = 900 + k; in.sinceHunt = 900 + k;
+            in.rage = 1.0F; in.mouth = 1.35F; in.redEyes = false; in.mouthReach = 0.4F; in.jawReach = 0.4F;
+        }, new int[]{60}, 0);
+        // the mode ends: the normal face comes back
+        run("berserk_end", (k, in) -> {
+            in.state = FaceMotion.HUNTING; in.hunting = true; in.sinceState = 900 + k; in.sinceHunt = 900 + k;
+            if (k < 0) { in.rage = 1.0F; in.mouth = 1.0F; in.redEyes = true; }
+        }, new int[]{-1, 3, 8, 14, 24, 40, 70}, 200);
     }
 }

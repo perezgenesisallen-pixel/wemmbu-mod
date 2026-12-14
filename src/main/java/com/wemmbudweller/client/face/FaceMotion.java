@@ -1,5 +1,7 @@
 package com.wemmbudweller.client.face;
 
+import com.wemmbudweller.entity.ability.BerserkFace;
+
 /**
  * The brain of Wemmbu's animated face (pure maths, no Minecraft classes, so it can be tested offline).
  *
@@ -34,6 +36,12 @@ public final class FaceMotion {
         public boolean playerNear;
         /** direction to the nearest player relative to the head: yaw (+ = toward the entity's right) and pitch (+ = down), degrees */
         public float gazeYawDeg, gazePitchDeg;
+        /**
+         * Berserker Fury Mode (from the synced state and the pose): the rage expression 0..1, the mouth stretch (0 closed, 1 wide, 1.35 extreme, it follows the
+         * loudness of the scream), how much of that stretch fits in front of the chest for the painted mouth and for the jaw (0..1), and the 50% red-eye roll.
+         */
+        public float rage, mouth, mouthReach = 1.0F, jawReach = 1.0F;
+        public boolean redEyes;
     }
 
     /** The current facial pose. All 0..1 unless noted. */
@@ -48,11 +56,16 @@ public final class FaceMotion {
         public int variant;
         /** jaw rotation for the 3D model, radians */
         public float jaw;
+        /** Berserker: rage expression 0..1 (smoothed), red-eye blend 0..1, and the stretch (0..1, already limited by the chest) of the painted mouth and of the jaw */
+        public float rage, red, mouthStretch, jawStretch;
+        /** Berserker jaw: how far it hangs below its rest position (px), its x scale and its extra tilt (rad) */
+        public float jawDrop, jawWidth = 1.0F, jawTilt;
     }
 
     private final Face f = new Face();
     private double last = Double.NaN;
     private float sOpen, sBrow, sGlow;   // smoothed values, kept apart from the outputs that get extra layers added on top
+    private float sStretch, sMouthReach = 1.0F, sJawReach = 1.0F;   // Berserker mouth: smoothed stretch and chest clearance
 
     // ------------------------------------------------------------------------------------------ utilities
     public static double hash(long id, long k) {
@@ -187,6 +200,20 @@ public final class FaceMotion {
             if (in.missed) tDistort = 0.8F;
         }
 
+        // ---- Berserker rage: a permanent furious expression, the screaming mouth takes the place of the grin
+        float rageT = clamp(in.rage, 0.0F, 1.0F);
+        if (rageT > 0.0F) {
+            tGrin *= 1.0F - rageT;
+            tOpen *= 1.0F - rageT;
+            tBrow += (1.0F - tBrow) * rageT;
+            tCorr += (0.92F - tCorr) * rageT;
+            tSock += (1.0F - tSock) * rageT;
+            tGlow += (1.0F - tGlow) * rageT;
+            tAggr += (1.0F - tAggr) * rageT;
+            tPupil += (1.30F - tPupil) * rageT;
+            tDistort = Math.max(tDistort, rageT * clamp((in.mouth - 0.7F) / 0.6F, 0.0F, 1.0F));   // the loud parts of a scream twist the whole face
+        }
+
         // ---- rare, short "spasm" expression changes
         long sb = (long) Math.floor(now / 640.0);
         float spasm = 0.0F;
@@ -241,9 +268,13 @@ public final class FaceMotion {
         }
         f.glitch = gl;
 
+        // ---- Berserker: the rage blend and the red eyes (50% roll); while enraged the eyes never black out, change shape or flicker away
+        f.rage = snap ? rageT : approach(f.rage, rageT, 0.30F, 0.09F, dt);                 // in over ~8 ticks, back to the normal face over ~20
+        float redT = in.redEyes && rageT > 0.0F ? 1.0F : 0.0F;
+        f.red = snap ? redT : approach(f.red, redT, 0.30F, 0.06F, dt);
         // ---- eyes: blackout event, variant, blinking, flicker
-        f.black = blackout(now, id);
-        f.variant = variant(now, id);
+        f.black = blackout(now, id) * (1.0F - f.rage);
+        f.variant = f.rage > 0.5F ? 0 : variant(now, id);
         boolean stareWin = false;
         long stb = (long) Math.floor(now / 240.0);
         for (long bb = stb - 1; bb <= stb; bb++) {
@@ -266,7 +297,7 @@ public final class FaceMotion {
             if (l >= 0 && l < 3.0) flick = ((int) l % 2 == 0) ? 0.08F : 0.45F;
         }
         if (in.glitch && ((long) now % 4) < 2) flick = Math.min(flick, 0.15F);
-        f.flicker = flick;
+        f.flicker = flick + (1.0F - flick) * f.red;                                  // red eyes burn steadily
         f.glow = glowNow * (1.0F - f.black) * (1.0F - f.darken) * (staring && !hunting ? 1.2F : 1.0F);
         f.glow = clamp(f.glow, 0.0F, 1.0F);
 
@@ -283,8 +314,22 @@ public final class FaceMotion {
         f.gazeX = snap ? tgx : approach(f.gazeX, tgx, rate, rate, dt);
         f.gazeY = snap ? tgy : approach(f.gazeY, tgy, rate, rate, dt);
 
+        // ---- Berserker: red eyes, rage blend and the screaming mouth
+        float stretchT = clamp(in.mouth / 1.15F, 0.0F, 1.0F);                              // the chase (1.0) is nearly full, a scream peak (1.15+) is full
+        sStretch = snap ? stretchT : approach(sStretch, stretchT, 0.90F, 0.35F, dt);       // follows the loudness closely
+        float mr = clamp(in.mouthReach, 0.0F, 1.0F), jr = clamp(in.jawReach, 0.0F, 1.0F);
+        // what the chest allows is taken at once when the pose needs it and given back gently, so nothing ever clips
+        sMouthReach = snap || mr < sMouthReach ? mr : approach(sMouthReach, mr, 0.25F, 0.25F, dt);
+        sJawReach = snap || jr < sJawReach ? jr : approach(sJawReach, jr, 0.25F, 0.25F, dt);
+        f.mouthStretch = Math.min(sStretch, sMouthReach) * f.rage;
+        f.jawStretch = Math.min(sStretch, sJawReach) * f.rage;
+        f.jawDrop = BerserkFace.jawDrop(f.jawStretch);
+        f.jawWidth = BerserkFace.jawWidth(f.jawStretch);
+        f.jawTilt = BerserkFace.jawTilt(f.jawStretch);
+
         // ---- jaw of the 3D model follows the mouth
-        f.jaw = 0.02F + 0.62F * f.open + 0.015F * breathe;
+        float jawNormal = 0.02F + 0.62F * f.open + 0.015F * breathe;
+        f.jaw = jawNormal + (0.04F + f.jawTilt - jawNormal) * f.rage;
         return f;
     }
 

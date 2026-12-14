@@ -508,6 +508,8 @@ public final class BerserkPose {
             o.neckBX += dx * 0.3F;
         }
         limitHands(o);
+        BerserkFace.limitHead(o);              // the head never sinks into the chest, whatever the pose and the shake ask for
+        BerserkFace.reach(o);                  // last, so it sees the final head and neck angles (how far the jaw and the mouth may stretch)
     }
 
     /** The lowest fingertip of each hand (model px, +y down): {right, left}. */

@@ -76,6 +76,8 @@ public final class DwellerMotion {
         public boolean crouchArmSet;
         /** Berserker: screaming mouth stretch (0 closed .. 1 wide .. 1.35 extreme), rage expression 0..1, tremor strength, and the pose parameters (client keeps them to blend states) */
         public float mouth, rage, shake;
+        /** Berserker: how much of the full jaw/mouth stretch fits in front of the chest for this head pose, 0..1 (see BerserkFace) */
+        public float mouthReach = 1.0F, jawReach = 1.0F;
         public final float[] bp = new float[BerserkPose.N];
     }
 
@@ -99,7 +101,7 @@ public final class DwellerMotion {
         o.crouchArmSet = false;
         body(in, in.atk, o);
         boolean berserk = in.berserk != 0;
-        o.mouth = 0.0F; o.rage = 0.0F; o.shake = 0.0F;
+        o.mouth = 0.0F; o.rage = 0.0F; o.shake = 0.0F; o.mouthReach = 1.0F; o.jawReach = 1.0F;
         if (berserk) BerserkPose.apply(in, o);     // replaces the standing pose; crouching below still blends on top of it
         boolean low = in.crouch > 0.001F;
         if (low) CrouchPose.pose(in, o);

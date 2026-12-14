@@ -4,6 +4,7 @@ import com.wemmbudweller.entity.DwellerAnimatable;
 import com.wemmbudweller.entity.DwellerState;
 import com.wemmbudweller.entity.ability.AttackType;
 import com.wemmbudweller.entity.ability.DwellerMotion;
+import com.wemmbudweller.entity.berserk.BerserkFlags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -66,6 +67,13 @@ public final class FaceCache {
         if (e.getFadeSince() >= 0) fade = Mth.clamp((float) (now - e.getFadeSince()) / 60.0F, 0.0F, 1.0F);
         if (e.deathTime > 0) fade = Math.max(fade, Mth.clamp((e.deathTime + partial) / 16.0F, 0.0F, 1.0F));
         in.fade = fade;
+
+        // Berserker Fury Mode: the rage expression, the screaming mouth (stretch and chest clearance come from the pose) and the red-eye roll
+        in.rage = o.rage;
+        in.mouth = o.mouth;
+        in.mouthReach = o.mouthReach;
+        in.jawReach = o.jawReach;
+        in.redEyes = BerserkFlags.has(e.getBerserkFlags(), BerserkFlags.RED_EYES);
 
         // eyes follow the nearest player (client-local; everything else is deterministic from synced data)
         Player p = e.level().getNearestPlayer(e, GAZE_RANGE);

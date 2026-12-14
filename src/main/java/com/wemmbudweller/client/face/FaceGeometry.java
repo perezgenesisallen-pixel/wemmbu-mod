@@ -1,5 +1,7 @@
 package com.wemmbudweller.client.face;
 
+import com.wemmbudweller.entity.ability.BerserkFace;
+
 /**
  * Turns a {@link FaceMotion.Face} into a short list of flat rectangles on Wemmbu's face plane (pure maths).
  * Coordinates are head-local model pixels: x in [-4, 4] (negative = the entity's right side), y in [-9, 0]
@@ -69,6 +71,18 @@ public final class FaceGeometry {
         n++;
     }
 
+    /** Like {@link #add} but the shape may extend below the chin (the Berserker's screaming mouth); only the sides are kept inside the face. */
+    private void addTall(int k, float ax0, float ay0, float ax1, float ay1, float r, float g, float b, float a) {
+        ax0 = Math.max(-SIDE, ax0);
+        ax1 = Math.min(SIDE, ax1);
+        if (a <= 0.004F || ax1 - ax0 <= 0.001F || ay1 - ay0 <= 0.001F) return;
+        if (n == x0.length) grow();
+        kind[n] = k;
+        x0[n] = ax0; y0[n] = ay0; x1[n] = ax1; y1[n] = ay1;
+        cr[n] = r; cg[n] = g; cb[n] = b; ca[n] = Math.min(1.0F, a);
+        n++;
+    }
+
     private void addStrip(float ax0, float ay0, float ax1, float ay1, float tu0, float tv0, float tu1, float tv1) {
         if (n == x0.length) grow();
         kind[n] = STRIP;
@@ -89,6 +103,7 @@ public final class FaceGeometry {
     public void build(FaceMotion.Face f, double now, long id, boolean emissiveOnly) {
         n = 0;
         float tr = lerp(0.78F, 1.00F, f.aggr), tg = lerp(0.84F, 0.70F, f.aggr), tb = lerp(1.00F, 0.96F, f.aggr);   // cold white -> hot pink-white
+        tr = lerp(tr, 1.00F, f.red); tg = lerp(tg, 0.03F, f.red); tb = lerp(tb, 0.02F, f.red);                    // Berserker red eyes (50% roll)
         float alive = 1.0F - f.darken;
         float sock = f.socket;
 
@@ -155,13 +170,14 @@ public final class FaceGeometry {
             }
 
             // ---- mouth: always drawn over the reference mouth so the grin can grow out of it
-            float g = Math.min(1.25F, f.grin + 0.25F * f.distort);
+            float calm = 1.0F - f.rage;                                              // the screaming mouth replaces the grin while he is enraged
+            float g = Math.min(1.25F, f.grin + 0.25F * f.distort) * calm;
             float halfW = Math.min(3.95F, 2.0F + 1.9F * g);
             float flat = Math.max(0.3F, 1.0F - 0.35F * g);
             float lift = 1.0F + 1.15F * g;
             float p = 6.0F - 4.2F * Math.min(1.0F, g * 2.5F);
             float yb = -2.5F;
-            float gap = Math.max(f.open * 2.3F, g > 0.5F ? 0.8F * clamp01((g - 0.5F) * 3.0F) : 0.0F);
+            float gap = Math.max(f.open * 2.3F * calm, g > 0.5F ? 0.8F * clamp01((g - 0.5F) * 3.0F) : 0.0F);
             float teeth = clamp01((g - 0.45F) * 2.2F) * 0.85F * alive;
             add(DARK, -2.0F, -4.0F, 2.0F, -2.0F, SKIN[0], SKIN[1], SKIN[2], 1.0F);   // covers the reference mouth (identical colour)
             int cols = (int) Math.ceil(halfW * 2.0F);
@@ -182,6 +198,9 @@ public final class FaceGeometry {
                 add(DARK, xl, top - 0.4F, xr, bot + 0.4F, 0.13F, 0.0F, 0.16F, 1.0F);
             }
 
+            // ---- Berserker: the long screaming mouth, over the grin and the reference mouth
+            if (f.mouthStretch > 0.02F) screamMouth(f, now, id, alive);
+
             // ---- dim pupils (visible without glow so the eyes can be seen tracking even when unlit)
             for (int eye = 0; eye < 2; eye++) pupil(f, now, id, eye, false, tr, tg, tb);
 
@@ -197,6 +216,58 @@ public final class FaceGeometry {
             float ya = -9.0F + row;
             add(GLOW, -4.0F, ya, 4.0F, ya + 0.25F, 0.55F, 0.2F, 1.0F, 0.35F * f.glitch);
         }
+    }
+
+    /**
+     * The Berserker's screaming mouth: a tall dark oval painted on the face plane, from just under the eyes down past the chin toward the collarbone
+     * (the long vertical mouth of SCP-096). It is built from 0.5 px bands like the rest of the face; the lip rim, the throat and a row of uneven upper teeth
+     * are separate shapes. {@code f.mouthStretch} (0..1) already includes the rage blend and the clearance from the chest, so it never reaches into the body.
+     */
+    private static final float[] BAND_W = new float[40];   // half width of each 0.5 px band of the screaming mouth (the mouth is at most 19 bands long)
+
+    private void screamMouth(FaceMotion.Face f, double now, long id, float alive) {
+        float s = f.mouthStretch;
+        float top = BerserkFace.MOUTH_TOP;
+        float len = BerserkFace.mouthLength(s);
+        float half = BerserkFace.halfWidth(s);
+        int bands = Math.max(1, Math.min(BAND_W.length, (int) Math.ceil(len / 0.5F)));
+        float[] w = BAND_W;
+        for (int b = 0; b < bands; b++) {
+            float ya = top + b * 0.5F, yb = Math.min(top + len, ya + 0.5F);
+            float u = ((ya + yb) * 0.5F - top) / len;
+            w[b] = q(half * mouthShape(u), 0.25F);
+        }
+        // lip rim first (a dark purple outline), then the throat on top of it, so neighbouring rows never paint over each other
+        for (int b = 0; b < bands; b++) {
+            if (w[b] < 0.2F) continue;
+            float ya = top + b * 0.5F, yb = Math.min(top + len, ya + 0.5F);
+            addTall(DARK, -w[b] - 0.5F, ya - (b == 0 ? 0.4F : 0.0F), w[b] + 0.5F, yb + (b == bands - 1 ? 0.4F : 0.0F), 0.13F, 0.0F, 0.16F, 1.0F);
+        }
+        for (int b = 0; b < bands; b++) {
+            if (w[b] < 0.2F) continue;
+            float ya = top + b * 0.5F, yb = Math.min(top + len, ya + 0.5F);
+            float u = ((ya + yb) * 0.5F - top) / len;
+            addTall(DARK, -w[b], ya, w[b], yb, 0.012F + 0.09F * u * u, 0.0F, 0.03F + 0.01F * u, 0.99F);            // black at the top, a dull wine colour deep down
+        }
+        // upper teeth hanging from the top edge: uneven, some missing
+        float ta = 0.9F * alive * clamp01((s - 0.12F) * 3.0F);
+        if (ta > 0.02F && w[0] > 0.2F) {
+            int cols = (int) Math.floor(w[0] * 2.0F);
+            for (int i = -cols; i < cols; i++) {
+                double hsh = FaceMotion.hash(id, 4000 + i);
+                if (hsh < 0.12) continue;                                      // a missing tooth
+                float th = 0.55F + 0.55F * (float) hsh;
+                float xl = i * 0.5F;
+                addTall(DARK, xl + 0.07F, top, xl + 0.43F, top + th, 0.80F, 0.78F, 0.84F, ta);
+            }
+        }
+    }
+
+    /** Half width of the mouth as a fraction of its widest point, u = 0 at the top edge, 1 at the bottom tip: a wide flat top that swells and tapers into a long rounded drop. */
+    private static float mouthShape(float u) {
+        if (u < 0.30F) return 0.70F + 0.30F * (float) Math.sin(u / 0.30F * Math.PI / 2.0);
+        float v = (u - 0.30F) / 0.70F;
+        return (float) Math.pow(Math.max(0.0F, 1.0F - v * v), 0.6F);
     }
 
     /** y of the mouth line at x. The left half (model -x) rises a little more when asymmetry is high. */
@@ -222,8 +293,8 @@ public final class FaceGeometry {
             default -> { }
         }
         float sc = s > 0 ? f.pupilL : f.pupilR;
-        w = Math.min(Math.min(w * sc, 0.85F), 2 * halfW - 0.1F);
-        h = Math.min(Math.min(h * sc, 1.25F), 2 * halfH - 0.2F);
+        w = Math.min(Math.min(w * sc, 0.85F + 0.35F * f.red), 2 * halfW - 0.1F);
+        h = Math.min(Math.min(h * sc, 1.25F + 0.45F * f.red), 2 * halfH - 0.2F);
         float ax = Math.max(0.0F, halfW - w / 2 - 0.05F), ay = Math.max(0.0F, halfH - h / 2 - 0.1F);
         float jx = 0, jy = 0;
         if (f.aggr > 0.3F) {                                          // distorted: the hunting pupils tremble
@@ -240,6 +311,10 @@ public final class FaceGeometry {
             float a = 0.85F * f.glow * f.flicker * (1.0F - clamp01(blink * 1.6F));
             add(GLOW, px - w / 2 + 0.04F, py - h / 2 + 0.04F, px + w / 2 - 0.04F, py + h / 2 - 0.04F, tr, tg, tb, a);
             if (f.aggr > 0.5F) add(GLOW, px - w / 2 - 0.25F, py - h / 2, px + w / 2 + 0.25F, py + h / 2, tr, tg, tb, 0.25F * a * f.aggr);   // smeared echo
+            if (f.red > 0.05F) {                                      // red eyes: a hot bloom around each eye, the whole socket burns
+                add(GLOW, px - w / 2 - 0.55F, py - h / 2 - 0.35F, px + w / 2 + 0.55F, py + h / 2 + 0.35F, 1.0F, 0.05F, 0.02F, 0.30F * a * f.red);
+                add(GLOW, px - w / 2 - 1.1F, py - h / 2 - 0.7F, px + w / 2 + 1.1F, py + h / 2 + 0.7F, 0.9F, 0.0F, 0.0F, 0.13F * a * f.red);
+            }
         }
     }
 }
