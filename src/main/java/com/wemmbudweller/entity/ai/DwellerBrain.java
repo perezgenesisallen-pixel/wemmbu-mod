@@ -17,12 +17,8 @@ import com.wemmbudweller.network.ModNetwork;
 import com.wemmbudweller.registry.ModSounds;
 import com.wemmbudweller.sound.SoundChannel;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -70,7 +66,6 @@ public final class DwellerBrain {
     private int focusTicks, reappearTries, pathFail;
     private boolean gazeResolved, awakened;
     private int abilityCooldown = 300, cloakTicks, distractTicks;
-    private boolean fakeDeathUsed, fakedReappear;
     private Vec3 distractPos;
     private final List<Vec3> history = new ArrayList<>();
 
@@ -396,20 +391,6 @@ public final class DwellerBrain {
     private void tickVanished(ServerLevel level, ServerPlayer p) {
         mob.getNavigation().stop();
         if (--vanishFor > 0) return;
-        if (fakedReappear) {
-            fakedReappear = false;
-            Vec3 look = p.getLookAngle().multiply(1, 0, 1);
-            look = look.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : look.normalize();
-            Optional<Vec3> behind = DwellerSpots.findStandable(level, dims(), p.getX() - look.x * 5, p.getZ() - look.z * 5, p.getY());
-            if (behind.isPresent()) {
-                teleport.blinkTo(level, mob, behind.get(), true);
-                mob.setVanished(false);
-                mob.faceTowards(p);
-                startHunt(level, p);
-                flail.start(mob, AttackType.AMBUSH, true);   // he rises right behind you and strikes
-                return;
-            }
-        }
         Optional<Vec3> s = Optional.empty();
         if (reappearTries < 3) {
             s = DwellerSpots.findHiddenSpot(level, dims(), mob.position(), p, stalkMin(), stalkMax(), 16);
@@ -663,28 +644,6 @@ public final class DwellerBrain {
         return true;
     }
 
-    /** Once per life: a hit that would leave him nearly dead becomes a fake death. */
-    public boolean tryFakeDeath(ServerLevel level, DamageSource source, float amount) {
-        if (!WemmbuConfig.FAKE_DEATH_ENABLED.get() || fakeDeathUsed || mob.isVanished() || !mob.isAlive() || berserk.active()) return false;
-        if (!(source.getEntity() instanceof ServerPlayer p) || !valid(p)) return false;
-        float floor = mob.getMaxHealth() * WemmbuConfig.FAKE_DEATH_HEALTH.get().floatValue();
-        if (mob.getHealth() - amount > floor) return false;
-        fakeDeathUsed = true;
-        fakedReappear = true;
-        mob.setHealth(Math.max(1.0F, Math.min(mob.getHealth(), floor)));
-        mob.setHunting(false);
-        mob.setTarget(null);
-        flail.cancel(mob);
-        huntCooldown = WemmbuConfig.HUNT_COOLDOWN_TICKS.get();
-        // fake loot where he "fell"
-        level.addFreshEntity(new ItemEntity(level, mob.getX(), mob.getY() + 1.0, mob.getZ(), new ItemStack(Items.CHAIN, 2)));
-        level.addFreshEntity(new ItemEntity(level, mob.getX(), mob.getY() + 1.0, mob.getZ(), new ItemStack(Items.PURPLE_DYE, 3)));
-        level.sendParticles(ParticleTypes.SQUID_INK, mob.getX(), mob.getY() + 1.4, mob.getZ(), 40, 0.3, 1.2, 0.3, 0.04);
-        vanish(level, 600 + rnd.nextInt(600), false);
-        mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.DEATH.get(), 1.4F, 1.0F);
-        return true;
-    }
-
     /** Egg bait: he stops hunting and wanders over to inspect the egg. */
     public void distract(ServerLevel level, Vec3 at) {
         if (mob.isVanished() || !mob.isAlive() || berserk.active()) return;   // an enraged Dweller ignores bait
@@ -708,11 +667,6 @@ public final class DwellerBrain {
         berserk.end(level);
         double dist = mob.distanceTo(p);
         switch (name) {
-            case "fakedeath" -> {
-                fakeDeathUsed = false;
-                boolean ok = tryFakeDeath(level, level.damageSources().playerAttack(p), mob.getMaxHealth() * 2);
-                return ok ? "Fake death!" : "Fake death is disabled in the config.";
-            }
             case "doppelganger" -> {
                 return falseWemmbu.spawnFor(level, mob, p, true) ? "A doppelganger appears." : "No suitable spot (or one already exists).";
             }
@@ -768,7 +722,6 @@ public final class DwellerBrain {
         tag.putInt("StalkTicks", stalkTicks);
         tag.putInt("HuntCooldown", huntCooldown);
         tag.putBoolean("Awakened", awakened);
-        tag.putBoolean("FakeDeathUsed", fakeDeathUsed);
         if (targetId != null) tag.putUUID("DwellerTarget", targetId);
         berserk.save(tag);
     }
@@ -777,7 +730,6 @@ public final class DwellerBrain {
         stalkTicks = tag.getInt("StalkTicks");
         huntCooldown = tag.getInt("HuntCooldown");
         awakened = tag.getBoolean("Awakened");
-        fakeDeathUsed = tag.getBoolean("FakeDeathUsed");
         targetId = tag.hasUUID("DwellerTarget") ? tag.getUUID("DwellerTarget") : null;
         berserk.load(tag);
         state = DwellerState.STALKING;

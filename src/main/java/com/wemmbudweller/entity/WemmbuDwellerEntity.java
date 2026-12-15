@@ -350,7 +350,6 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isVanished()) return false;
-        if (!level().isClientSide && dwellerBrain.tryFakeDeath((ServerLevel) level(), source, amount)) return false;
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && isAlive()) {
             setGlitchTicks(6);

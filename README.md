@@ -104,7 +104,6 @@ If the last impact hits nobody the attack is flagged missed (synced): he overbal
 Every ability can be switched off in `wemmbu_dweller-common.toml` under `[abilities]`; test them with `/wemmbu ability <name>` and `/wemmbu attack leap`.
 | Ability | What it does |
 |---|---|
-| fake death | once per life, a near-lethal hit becomes a fake death (fake loot, silence), then he rises behind you and ambushes |
 | invisible knight | cloaks while hunting (body about 85% transparent, eyes still glow); reveals when he strikes or is hit |
 | block breaking | now and then (only after ~2.5 s stuck, standing, then a ~25-37 s rest, `blockBreakCooldownSeconds`) smashes the one 4-high soft block column (hardness up to 2.0) that holds him up in a hunt; respects mobGriefing |
 | orbital strike | light beam on your position, explosion after 3.5 s; no block damage unless enabled |
@@ -150,7 +149,7 @@ The face keeps Wemmbu's skin (the reference head texture is never replaced). On 
 - **Performance.** At most about 60 small quads per visible Dweller, rebuilt per frame; nothing is drawn beyond 48 blocks, and the Dweller's decoys do not run the system.
 
 ## v1.5 Diamond and Netherite spears
-**Weapon roll.** Every time a flail attack or a special ability *completes* while he is hunting, one roll is made (`Weapon.roll`): 10% Diamond Spear, 15% Netherite Spear, 75% nothing (the three outcomes are mutually exclusive, chances are configurable). The roll waits until nothing is animating, so it never interrupts a pose, and after a spear is put away there is a lockout (`spearRollCooldownTicks`, default 300) so he cannot flip weapons constantly. The flail is always the default and is restored immediately whenever the hunt ends, he vanishes, fakes his death or loses the target.
+**Weapon roll.** Every time a flail attack or a special ability *completes* while he is hunting, one roll is made (`Weapon.roll`): 10% Diamond Spear, 15% Netherite Spear, 75% nothing (the three outcomes are mutually exclusive, chances are configurable). The roll waits until nothing is animating, so it never interrupts a pose, and after a spear is put away there is a lockout (`spearRollCooldownTicks`, default 300) so he cannot flip weapons constantly. The flail is always the default and is restored immediately whenever the hunt ends, he vanishes or loses the target.
 
 **Switching.** 24 ticks, synced by a world-time stamp: the flail shrinks into the hand over 12 ticks (he stands still, particles and a sound), the weapon data flips at the midpoint and the spear grows out of the hand; the arm eases into the new pose. A spear is used for `spearUsesMin`..`spearUsesMax` moves (default 3-5, and for the whole Netherite Hunt), then it shrinks away and the flail returns.
 
@@ -322,5 +321,5 @@ Offline, in `tools/berserk_preview` (pure Java against the real classes, no Mine
 **Not verified: nothing here has been run inside Minecraft.** The tooling that wrote this cannot start the game (no network to the Forge / Mojang servers), so the following are designed to work but unseen:
 the look and feel of the animations, the shader compiling and warping on your GPU (the fallback overlay takes over if it fails), the audio playing in sync in game, the grab riding mechanic (the victim is a passenger positioned from the animation table),
 and multiplayer (state and flags are synced entity data, sound and damage are server side, so it should agree between clients - but I have not seen two clients). Use `/wemmbu berserk start` and `/wemmbu berserk move ...` to look at each piece.
-Known limits: the Feral Sprint keeps the standing hit box; an egg decoy is ignored and a faked death is suppressed while the mode is on; the jaw drop is limited by the chest clearance; a held victim under a low ceiling is lifted less (the hands go up, he does not);
+Known limits: the Feral Sprint keeps the standing hit box; an egg decoy is ignored while the mode is on; the jaw drop is limited by the chest clearance; a held victim under a low ceiling is lifted less (the hands go up, he does not);
 clients that were out of range when the scream started do not see the aftermath fade; the table of the grab hold is built from the standing pose, so a Dweller bent over never starts the grab.

@@ -30,10 +30,10 @@ public final class WemmbuConfig {
 
     // Special abilities
     public static final ForgeConfigSpec.IntValue ABILITY_INTERVAL;
-    public static final ForgeConfigSpec.BooleanValue FAKE_DEATH_ENABLED, INVISIBLE_ENABLED, BLOCK_BREAKING_ENABLED,
+    public static final ForgeConfigSpec.BooleanValue INVISIBLE_ENABLED, BLOCK_BREAKING_ENABLED,
             ORBITAL_ENABLED, ORBITAL_BLOCK_DAMAGE, BOMBER_ENABLED, BOMBER_BLOCK_DAMAGE, LEAP_ENABLED, ESP_ENABLED,
             DOPPELGANGER_ENABLED, TIMEWARP_ENABLED, EGG_BAIT_ENABLED;
-    public static final ForgeConfigSpec.DoubleValue FAKE_DEATH_HEALTH, BLOCK_BREAK_HARDNESS, DOPPELGANGER_CHANCE;
+    public static final ForgeConfigSpec.DoubleValue BLOCK_BREAK_HARDNESS, DOPPELGANGER_CHANCE;
     public static final ForgeConfigSpec.IntValue TIMEWARP_SECONDS, EGG_BAIT_TICKS;
 
     // Stalking
@@ -146,8 +146,6 @@ public final class WemmbuConfig {
         b.comment("Special abilities (all individually switchable)").push("abilities");
         ABILITY_INTERVAL = b.comment("Minimum ticks between his special hunt abilities (orbital strike, bomber, time warp, cloak).")
                 .defineInRange("abilityIntervalTicks", 500, 40, 100_000);
-        FAKE_DEATH_ENABLED = b.comment("Once per life, when badly hurt he fakes his death and later rises behind the player.").define("fakeDeath", true);
-        FAKE_DEATH_HEALTH = b.comment("Health fraction at which the fake death triggers.").defineInRange("fakeDeathHealthFraction", 0.35D, 0.05D, 0.95D);
         INVISIBLE_ENABLED = b.comment("Invisible Knight: he cloaks himself while hunting (only eyes stay visible).").define("invisibleKnight", true);
         BLOCK_BREAKING_ENABLED = b.comment("He smashes soft blocks that hold him up during a hunt.").define("blockBreaking", true);
         BLOCK_BREAK_HARDNESS = b.comment("Maximum block hardness he can smash (dirt 0.5, wood 2.0, stone 1.5-3.0).").defineInRange("blockBreakMaxHardness", 2.0D, 0.0D, 50.0D);
