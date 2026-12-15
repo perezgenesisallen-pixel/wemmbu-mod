@@ -4,11 +4,11 @@ package com.wemmbudweller.entity.berserk;
  * Timeline of the activation scream, shared by the server (when the chase loop is handed over) and the client (mouth,
  * shake, head raise and screen distortion all follow the same curve).
  *
- * The 75 loudness values were measured from the exact 1.500000 s file that is played
+ * The 75 loudness values were measured from the first 1.5 s of the file that is played (the whole 6.3 s scream of the supplied video, played once)
  * (sounds/entity/dweller/berserk_scream_intro.ogg, cut from the supplied video by tools/berserk_audio/make_berserk_audio.py)
  * as the RMS of every 20 ms window, normalised so the loudest window is 1.0:
  * a fast onset in the first 60 ms, a plateau around 0.69 until about 0.62 s, a step up from 0.62 to the peak at 0.76 s,
- * a loud sustained part of 0.82..0.96 and a baked-in 90 ms fade-out so the peak is never cut off abruptly.
+ * and a loud sustained part of 0.82..0.96 (the scream carries on at that level for several more seconds).
  */
 public final class BerserkScream {
     private BerserkScream() {}
@@ -27,14 +27,14 @@ public final class BerserkScream {
     public static final int AFTERMATH_TICKS = 50;
 
     private static final float[] LOUD = {
-            0.079f, 0.305f, 0.519f, 0.585f, 0.614f, 0.661f, 0.684f, 0.689f, 0.675f, 0.665f,
-            0.689f, 0.690f, 0.658f, 0.676f, 0.720f, 0.720f, 0.690f, 0.676f, 0.698f, 0.706f,
-            0.692f, 0.696f, 0.680f, 0.644f, 0.634f, 0.650f, 0.652f, 0.650f, 0.666f, 0.640f,
-            0.631f, 0.709f, 0.772f, 0.777f, 0.818f, 0.895f, 0.944f, 0.987f, 1.000f, 0.974f,
-            0.968f, 0.970f, 0.962f, 0.947f, 0.908f, 0.874f, 0.871f, 0.867f, 0.845f, 0.827f,
-            0.823f, 0.820f, 0.827f, 0.852f, 0.856f, 0.848f, 0.862f, 0.870f, 0.872f, 0.877f,
-            0.871f, 0.875f, 0.901f, 0.913f, 0.912f, 0.925f, 0.937f, 0.949f, 0.962f, 0.949f,
-            0.898f, 0.763f, 0.519f, 0.258f, 0.094f};
+            0.077f, 0.303f, 0.519f, 0.584f, 0.614f, 0.660f, 0.684f, 0.688f, 0.675f, 0.665f,
+            0.689f, 0.690f, 0.657f, 0.676f, 0.719f, 0.720f, 0.690f, 0.675f, 0.698f, 0.705f,
+            0.692f, 0.696f, 0.680f, 0.643f, 0.633f, 0.650f, 0.651f, 0.650f, 0.665f, 0.640f,
+            0.631f, 0.709f, 0.771f, 0.777f, 0.819f, 0.894f, 0.943f, 0.987f, 1.000f, 0.974f,
+            0.968f, 0.970f, 0.962f, 0.947f, 0.908f, 0.874f, 0.871f, 0.866f, 0.844f, 0.827f,
+            0.823f, 0.821f, 0.827f, 0.851f, 0.856f, 0.848f, 0.862f, 0.870f, 0.872f, 0.877f,
+            0.872f, 0.875f, 0.900f, 0.912f, 0.911f, 0.926f, 0.936f, 0.949f, 0.962f, 0.950f,
+            0.926f, 0.906f, 0.885f, 0.868f, 0.865f};
 
     public static int tableSize() { return LOUD.length; }
 

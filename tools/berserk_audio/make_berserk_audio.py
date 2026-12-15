@@ -3,7 +3,7 @@
 
 usage: make_berserk_audio.py <video.mp4> <out_dir> [java_table_out]
 
-  berserk_scream_intro.ogg  exactly 1.500000 s (66150 samples @ 44.1 kHz), the opening of the clip:
+  berserk_scream_intro.ogg  the whole scream of the clip (about 6.3 s), played once at the start:
                             the quieter growling lead-in (0-0.7 s) and the step up to the full scream
                             (0.7-1.4 s) are kept untouched; 10 ms fade-in against a click, 90 ms fade-out so the
                             file never ends on a cut (the chase loop fades in over the same ticks)
@@ -44,11 +44,10 @@ def main():
     m = read_wav(full)
     # stereo -> mono happens in read_wav (Minecraft only attenuates mono sounds with distance)
 
-    # ---- intro: exactly 1.5 s
-    n = int(round(1.5 * SR))
-    intro = m[:n].copy()
+    # ---- intro: the WHOLE scream of the video (about 6.3 s), played once; the animation (1.5 s) and the screen warp follow its first 1.5 s
+    intro = m.copy()
     intro -= intro.mean()
-    fi, fo = int(0.010 * SR), int(0.090 * SR)
+    fi, fo = int(0.010 * SR), int(0.120 * SR)
     intro[:fi] *= np.sin(np.linspace(0, np.pi / 2, fi)) ** 2
     intro[-fo:] *= np.cos(np.linspace(0, np.pi / 2, fo)) ** 2
     intro *= 0.90
@@ -77,6 +76,7 @@ def main():
 
     # ---- envelope table of the intro (20 ms steps)
     hop = int(0.02 * SR)
+    n = int(round(1.5 * SR))   # the first 1.5 s only: that is the length of the animation
     env = np.array([np.sqrt(np.mean(intro[i:i + hop] ** 2)) for i in range(0, n - hop + 1, hop)])
     env = np.convolve(np.pad(env, 1, mode="edge"), [0.25, 0.5, 0.25], mode="valid")
     env /= env.max()

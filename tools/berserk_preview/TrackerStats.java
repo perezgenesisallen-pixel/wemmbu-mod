@@ -380,15 +380,15 @@ public class TrackerStats {
 
     static void duration(String file) {
         System.out.println("== the 1.5 s scream");
-        check(BerserkState.TRANSFORM.duration == 30 && BerserkScream.TICKS == 30, "the transformation lasts exactly 30 ticks = 30 x 50 ms = " + (BerserkState.TRANSFORM.duration * 50) + " ms");
-        check(BerserkState.TRANSFORM.duration == BerserkScream.TICKS, "animation length == scream length (one constant each, equal)");
+        check(BerserkState.TRANSFORM.duration == 30 && BerserkScream.TICKS == 30, "the transformation ANIMATION lasts exactly 30 ticks = 30 x 50 ms = " + (BerserkState.TRANSFORM.duration * 50) + " ms");
+        check(BerserkState.TRANSFORM.duration == BerserkScream.TICKS, "animation length == length of the scream timeline the animation and screen warp follow (one constant each, equal)");
         if (file != null && new File(file).isFile()) {
             try {
                 Process p = new ProcessBuilder("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file).redirectErrorStream(true).start();
                 String out = new String(p.getInputStream().readAllBytes()).trim();
                 p.waitFor();
                 double sec = Double.parseDouble(out);
-                check(Math.abs(sec - 1.5) < 1.0E-6, "audio file " + new File(file).getName() + " lasts " + out + " s (ffprobe)");
+                check(sec >= 1.5, "audio file " + new File(file).getName() + " lasts " + out + " s (ffprobe): the whole scream, longer than the 1.5 s animation, played once");
             } catch (Exception e) {
                 System.out.println("  (ffprobe not available: " + e.getMessage() + ")");
             }

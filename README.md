@@ -258,12 +258,12 @@ server side; clients only receive the state id, the world time it began and a fe
    a successful one starts the mode (`oncePerEncounter`: at most once per Dweller).
 7. When the roll succeeds he begins as soon as his posture is steady (waits at most 2 s) and he is still hunting that player; otherwise the activation is dropped.
 
-### The Skyward Scream (exactly 30 ticks = 1.5 s)
-He stops, the body tenses, the head rises slowly to the sky while the upper body arches back, the jaw drops toward the collarbone and the body shakes in step with the audio; then the
-chase starts at once. `BerserkScream.TICKS = 30` is the length of the animation, of the state and of the audio. The sound is cut from **your video** by `tools/berserk_audio/make_berserk_audio.py`:
-`berserk_scream_intro.ogg` is exactly 1.500000 s (66150 samples; 10 ms fade-in against a click, 90 ms fade-out so the peak is never chopped). Its loudness was measured in 20 ms
-windows (`BerserkScream.LOUD`); the mouth, the shake, the head raise and the screen distortion all follow that table, so the peak of the animation is the peak of the audio (0.76 s).
-`berserk_scream_loop.ogg` (3.0 s seamless) is the optional chase scream (off by default, config `chaseScreamLoop`), `berserk_roar.ogg` the short Rage Roar. The loop starts at tick 28 under the end of the intro and never restarts the intro.
+### The Skyward Scream (animation exactly 30 ticks = 1.5 s)
+He stops, the body tenses, the head rises slowly to the sky while the upper body arches back, the jaw drops toward the collarbone and the body shakes in step with the audio; after exactly 1.5 s
+the chase starts. The sound is the **whole scream of your video** (about 6.3 s, `berserk_scream_intro.ogg`, cut by `tools/berserk_audio/make_berserk_audio.py`), played once in full when the mode starts; it keeps
+playing over the first seconds of the chase and nothing cuts it. The loudness of its first 1.5 s was measured in 20 ms windows (`BerserkScream.LOUD`); the mouth, the shake, the head raise and the screen distortion
+follow that table, so the peak of the animation is the peak of the audio (0.76 s). There is no repeating chase scream by default; `berserk_scream_loop.ogg` (3.0 s seamless) is an optional one (config `chaseScreamLoop`),
+`berserk_roar.ogg` is the short Rage Roar.
 
 ### States (`BerserkState`; the ids and the start tick are what is synced)
 | State | Ticks | Damage tick | Fist reach at impact -> server reach (from his feet) | Notes |
