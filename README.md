@@ -263,7 +263,7 @@ He stops, the body tenses, the head rises slowly to the sky while the upper body
 chase starts at once. `BerserkScream.TICKS = 30` is the length of the animation, of the state and of the audio. The sound is cut from **your video** by `tools/berserk_audio/make_berserk_audio.py`:
 `berserk_scream_intro.ogg` is exactly 1.500000 s (66150 samples; 10 ms fade-in against a click, 90 ms fade-out so the peak is never chopped). Its loudness was measured in 20 ms
 windows (`BerserkScream.LOUD`); the mouth, the shake, the head raise and the screen distortion all follow that table, so the peak of the animation is the peak of the audio (0.76 s).
-`berserk_scream_loop.ogg` (3.0 s seamless) is the separate chase scream, `berserk_roar.ogg` the short Rage Roar. The loop starts at tick 28 under the end of the intro and never restarts the intro.
+`berserk_scream_loop.ogg` (3.0 s seamless) is the optional chase scream (off by default, config `chaseScreamLoop`), `berserk_roar.ogg` the short Rage Roar. The loop starts at tick 28 under the end of the intro and never restarts the intro.
 
 ### States (`BerserkState`; the ids and the start tick are what is synced)
 | State | Ticks | Damage tick | Fist reach at impact -> server reach (from his feet) | Notes |

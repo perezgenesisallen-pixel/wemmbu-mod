@@ -82,6 +82,7 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue BERSERK_HEAVY_DAMAGE, BERSERK_CRIT_MIN_DAMAGE;
     public static final ForgeConfigSpec.IntValue BERSERK_HITS_MIN, BERSERK_HITS_MAX, BERSERK_WINDOW_TICKS, BERSERK_GRACE_TICKS, BERSERK_MAX_TICKS;
     public static final ForgeConfigSpec.DoubleValue BERSERK_SPEED, BERSERK_FERAL_SPEED, BERSERK_DAMAGE, BERSERK_POUND_RADIUS, BERSERK_KNOCKBACK, BERSERK_REACH_BONUS;
+    public static final ForgeConfigSpec.BooleanValue BERSERK_CHASE_SCREAM;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -238,6 +239,7 @@ public final class WemmbuConfig {
                 .defineInRange("reachBonus", 0.0D, -1.0D, 4.0D);
         BERSERK_MAX_TICKS = b.comment("Berserker Mode ends by itself after this many ticks. 0 = it lasts until the fight is over.").defineInRange("maxDurationTicks", 0, 0, 1_000_000);
         BERSERK_BLOCK_BREAKING = b.comment("He may smash a soft block column that holds him up while chasing (uses the normal block breaker rules).").define("blockBreaking", true);
+        BERSERK_CHASE_SCREAM = b.comment("Play the looping scream during the chase. Off by default: the scream from the video plays once, in full, when Berserker Mode starts, and the chase is silent (the mouth still stays open).").define("chaseScreamLoop", false);
         BERSERK_GRAB = b.comment("Grab / Body Slam").define("grabSlam", true);
         BERSERK_GROUND_POUND = b.comment("Ground Pound with knock-back shockwave").define("groundPound", true);
         BERSERK_LUNGE = b.comment("Rage Lunge").define("rageLunge", true);

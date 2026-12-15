@@ -93,6 +93,7 @@ public final class DwellerAudio {
 
     /** Starts the gapless chase scream (engine loop). Does nothing if it is already running. */
     public void startRageLoop(float volume, float pitch, int fadeInTicks) {
+        if (!com.wemmbudweller.config.WemmbuConfig.BERSERK_CHASE_SCREAM.get()) return;
         if (active.containsKey(SoundChannel.RAGE_LOOP)) return;
         Loop l = new Loop(ModSounds.BERSERK_LOOP.get(), volume, pitch, fadeInTicks, SoundFlags.ENGINE_LOOP | SoundFlags.NO_TAIL);
         active.put(SoundChannel.RAGE_LOOP, l);

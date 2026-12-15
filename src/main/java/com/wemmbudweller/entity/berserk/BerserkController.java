@@ -278,7 +278,7 @@ public final class BerserkController {
 
     private int composeFlags() {
         int f = persistentFlags;
-        if (mob.audio().rageLoopRunning()) f |= BerserkFlags.SCREAMING;
+        if (state.chaseScream) f |= BerserkFlags.SCREAMING;   // the mouth stays open in the chase whether or not the loop sound is on
         if (headFree) f |= BerserkFlags.HEAD_FREE;
         return BerserkFlags.withLift(f, liftTier);
     }
