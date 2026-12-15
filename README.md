@@ -29,6 +29,9 @@ Use a survival-mode player. Creative and spectator players are ignored by defaul
 /wemmbu spear flail|diamond|netherite                (force the weapon switch)
 /wemmbu spearmove diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash
 /wemmbu posture 0|1|2|3|auto                  (hold standing / crouch / deep crouch / crawl for 20 s, or back to automatic)
+/wemmbu berserk start [redEyes headShake]     (skip the hidden conditions: Skyward Scream now; the two rolls stay random unless given)
+/wemmbu berserk move heavy_punch|double_smash|rage_swing|grab_slam|ground_pound|rage_lunge|feral_sprint|rage_roar|stare|chase|recovery
+/wemmbu berserk off | reset | status
 ```
 The spawn egg is in the Spawn Eggs creative tab.
 
@@ -53,11 +56,18 @@ src/main/java/com/wemmbudweller/
             DwellerFaceLayer, FaceRenderTypes, DwellerSpearLayer, DwellerSpearRenderer
     model/ SpearModels                 the two custom 3D spears
     face/  FaceMotion, FaceGeometry, FaceCache   animated face system (v1.4)
+    berserk/ BerserkController (server: tracking, the 10 % roll, state machine, damage, grab), BerserkTracker (pure: hit counting and rolls),
+             BerserkState, BerserkMove (timelines, reach, move choice), BerserkScream (the 1.5 s scream timeline), BerserkFlags
+    ability/ BerserkPose (pure: the Berserker poses), BerserkFace (pure: screaming mouth, head clearance), BerserkHold (pure: where the Grab holds the victim)
+  client/fx/ BerserkDistortion, SonicWarpShader, DistortionMath (pure), BerserkFxEvents    sonic screen distortion (v1.7)
   command/WemmbuCommand
 src/main/resources/                    mods.toml, sounds.json, lang, textures, sounds, loot table, biome modifier
 tools/generate_assets.py               regenerates all textures and sounds
 tools/generate_spears.py              paints the spear textures; tools/spear_preview/ draws offline previews of the models and poses
 tools/face_preview/run.sh              renders every facial expression offline (javac + python, no Minecraft)
+tools/berserk_audio/make_berserk_audio.py   cuts the three Berserker sounds out of the supplied video and prints the loudness table
+tools/berserk_preview/                 offline checks of Berserker Mode (see v1.7): TrackerStats, ReachCheck, GrabFit, LimbClearance, DistortionCurves,
+                                       FaceClearance, run.sh (pose contact sheet), shader_preview.py
 ```
 
 ## AI states
@@ -231,3 +241,86 @@ the table), no part but a knee cap goes below the floor (knee caps up to 0.9 px 
 9. Repeat with `/wemmbu spear diamond` and `netherite`.
 10. Uneven terrain (stairs, slabs): feet stay on the floor, no flicker.
 `/wemmbu posture 1|2|3` forces a posture to inspect the animation (F3+B shows the hit box).
+
+## v1.7 Berserker Fury Mode
+
+A hidden second phase of the same entity (no new entity; the flail, spears, crouching, crawling and every normal animation are untouched and come back when the mode
+ends). While it is active the normal hunt logic is paused, not removed. Everything that matters (hit counting, the rolls, the state machine, damage, the grab) is
+server side; clients only receive the state id, the world time it began and a few flag bits, and animate from those.
+
+### Activation (all of these, server side: `BerserkTracker`, pure Java)
+1. His health is **below** 30 % of the maximum (exactly 30 % does not count). Config `healthFraction`.
+2. He is hunting that player and trying to reach or hit them (`DwellerBrain.tryingToReach()`).
+3. The player lands **qualifying** hits: damage of at least `heavyHitDamage` (7) or a critical hit of at least `critMinDamage` (4). Ordinary low-damage hits are ignored completely
+   (they neither count nor reset anything).
+4. A streak needs a whole number of hits drawn between `hitsMin` and `hitsMax` (5..7, a fresh number for every streak) inside `trackWindowTicks` (400) of its first hit.
+5. The counter is emptied when he lands a hit on the player, stops trying for longer than `graceTicks` (40), his health is back above the limit, the target changes or the window runs out.
+6. When the threshold is reached there is **one** roll with `chance` (0.10 = exactly 10 %). Never one per hit. A failed roll empties the counter and does not use the encounter up;
+   a successful one starts the mode (`oncePerEncounter`: at most once per Dweller).
+7. When the roll succeeds he begins as soon as his posture is steady (waits at most 2 s) and he is still hunting that player; otherwise the activation is dropped.
+
+### The Skyward Scream (exactly 30 ticks = 1.5 s)
+He stops, the body tenses, the head rises slowly to the sky while the upper body arches back, the jaw drops toward the collarbone and the body shakes in step with the audio; then the
+chase starts at once. `BerserkScream.TICKS = 30` is the length of the animation, of the state and of the audio. The sound is cut from **your video** by `tools/berserk_audio/make_berserk_audio.py`:
+`berserk_scream_intro.ogg` is exactly 1.500000 s (66150 samples; 10 ms fade-in against a click, 90 ms fade-out so the peak is never chopped). Its loudness was measured in 20 ms
+windows (`BerserkScream.LOUD`); the mouth, the shake, the head raise and the screen distortion all follow that table, so the peak of the animation is the peak of the audio (0.76 s).
+`berserk_scream_loop.ogg` (3.0 s seamless) is the separate chase scream, `berserk_roar.ogg` the short Rage Roar. The loop starts at tick 28 under the end of the intro and never restarts the intro.
+
+### States (`BerserkState`; the ids and the start tick are what is synced)
+| State | Ticks | Damage tick | Fist reach at impact -> server reach (from his feet) | Notes |
+|---|---|---|---|---|
+| Skyward Scream | 30 | - | - | above |
+| Berserker Chase | open | - | - | speed x`speedMultiplier` (1.45); arms straight forward, torso leaning hard, head on the target, leg cycle follows the real speed |
+| Heavy Punch | 16 | 12 | 2.09 -> 2.7 | steps in at 0.28 blocks/tick; 90 % of the flail damage |
+| Double-Arm Smash | 26 | 18 | 1.6 -> 2.5 | steps in at 0.24; 110 %; dust and sparks where the fists land |
+| Rage Swing | 22 | sweep 11-17 | 2.34 -> 3.0 | arms sweep from his right to his left, everybody in the sector crossed since the last tick is hit once; 80 % |
+| Grab / Body Slam | 38 | grab 9, slam 29 | hands 2.0 (fingers 2.55) -> 3.0 | he lunges in, the hands close on the victim, lift him, slam him down: 50 % at the grab, 140 % at the slam. The victim is carried at the point between the two palms of the animation (`BerserkHold`) |
+| Ground Pound | 34 | 22 | shockwave radius `groundPoundRadius` (7.5) | knock-back and a small upward kick; jumping the ring works |
+| Rage Lunge | 24 | 13 | 2.75 -> 3.4 | crouch, then a fast forward burst; starts at 5-11 blocks |
+| Feral Sprint | 50-90 | - | - | low four-limbed run, extra x1.2 speed, ends when he is within 3.6 blocks |
+| Rage Roar / Unsettling Stare | 30 / 40 | - | - | each its own sound / pose; the stare ends in a sudden burst of running |
+| Recovery | 10-24 | - | - | after every move, longer after the heavy ones; a missed grab leaves him open |
+Head tracking (the head stays on you while the body runs a curved line) is a window inside the chase, not a state.
+The server reach is the length of the fists in the animation at the damage tick (measured offline, `ReachCheck`) plus a 0.45-0.9 block allowance; `reachBonus` adds more.
+Moves are chosen by distance with weights; the move used last is cut to 15 % of its weight and the one before to 55 %; each has its own cooldown (punch 1.5 s, swing 3.5 s, smash 6 s, lunge 8.5 s, grab 13 s, pound 17 s, roar 26 s, stare 35 s, feral sprint 21 s).
+He never uses the weapons while the mode is on; bent over in a low passage only the moves that work from a crouch are picked.
+
+### Face
+`redEyesChance` (50 %) and `headShakeChance` (25 %) are two separate rolls made when the mode starts (`BerserkTracker.rollFeatures`), independent of each other and of the 10 % roll.
+Red eyes: both eyes glow red for the whole encounter (otherwise his own eyes stay). Head shake: the head shakes and snaps around unpredictably the whole time, on top of the
+tracking, so he keeps aiming and fighting. The jaw drops far down toward the chest during the scream (limited by how much clearance the head pose leaves in front of the chest,
+`BerserkFace`), a permanent rage expression is held, the mouth stays wide open while he screams in the chase, and everything is back to normal when the mode ends.
+
+### Voice
+The chase scream plays while the state is Chase or Feral Sprint and is stopped (faded) for every attack, recovery, roar and stare, and started again on the way back to the chase.
+One looping instance per Dweller (no overlap), all Berserker sounds are stopped when the mode ends or he is removed, and it is the same sound manager as the other Dweller sounds (synced by the server).
+
+### Sonic screen distortion (client, `client/fx`)
+A vanilla `PostChain` pass (`shaders/post/sonic_warp.json`, `shaders/program/sonic_warp.*`; no extra library) warps the finished picture: horizontal and vertical waves, glitch bands,
+chromatic separation, and a heat-haze ripple around his head and body (his head position is projected to the screen). Without a working shader (or with `shader = false`) a red vignette and glitch-bar overlay is
+drawn instead; camera roll and a small field-of-view punch are separate settings. During the scream the strength follows the audio loudness (peak 0.97 at 0.76 s) and fades out over 2.5 s after it;
+in the chase there is a calm low level with intermittent ripples (about every 3.4 s) and glitches that get stronger when he is closer. Measured offline at radius 40: 30 blocks 0.11 (barely
+noticeable), 20 blocks 0.33 (visible ripples), 10 blocks 0.63, 6 blocks 0.84, 3 blocks 1.17, point blank at most 1.32 - and exactly 0 at the radius and beyond. It exists only while a Berserker Dweller
+within `radius` is in the mode; it is gone the same frame he leaves it, is removed, or you walk out of range. `reduceFlashing` removes the glitch bursts.
+
+### Configuration
+Server (`wemmbu_dweller-common.toml`, section `berserk`): `enabled`, `healthFraction`, `hitsMin`, `hitsMax`, `trackWindowTicks`, `graceTicks`, `chance`, `heavyHitDamage`, `critMinDamage`,
+`oncePerEncounter`, `redEyesChance`, `headShakeChance`, `speedMultiplier`, `feralSpeedMultiplier`, `damageMultiplier`, `knockbackMultiplier`, `groundPoundRadius`, `reachBonus`, `maxDurationTicks`, `blockBreaking`,
+and a switch per special move: `grabSlam`, `groundPound`, `rageLunge`, `feralSprint`, `unsettlingStare`, `rageRoar`, `headTracking`.
+Client (section `berserkDistortion`): `enabled`, `shader`, `radius` (40), `strength`; the global `screenEffects`, `effectIntensity`, `cameraEffects` and `reduceFlashing` apply too.
+
+### What was verified, and what was not
+Offline, in `tools/berserk_preview` (pure Java against the real classes, no Minecraft), plus the CI build (`Build JAR`) that compiles every class:
+- `TrackerStats` (60 checks, exit code 1 on failure): every activation rule on its own; exactly 1000 of 10,000 evenly spaced draws activate; 4,000,000 simulated streaks gave 9.997 % with one roll drawn per streak and none on the hits before it;
+  thresholds uniform over 5/6/7; 300,000 mixed fights (low-damage hits never touch the counter); 59.94 qualifying hits needed on average (10 streaks x 6); red eyes 49.9 % / head shake 25.0 % over 400,000 activations,
+  chi-square 1.19 for independence, no link to the activation roll; the scream is 30 ticks and the audio file 1.500000 s.
+- `ReachCheck`, `GrabFit`: the fists, palms and the held victim measured against the server reach and the hold position (above); the held victim and the forearms do not intersect his body at any tick of the grab (0.00 px).
+- `LimbClearance` over 6,336 poses (every state, standing and crouched, head shake on/off): no pair of body parts overlaps by more than 0.85 px (forearm or fingers into the knee cap when crouched, one fingertip into the head, 0.72 px, in a punch with the head shake).
+- `DistortionCurves`, `shader_preview.py`: the strength tiers above, the scream envelope against the audio, the fade, the ripple timing; a numpy copy of the fragment shader maths shows the warp size per tier. This is **not** a GLSL compile check.
+- `FaceClearance`, `run.sh`: mouth/jaw clearance and a contact sheet of every pose.
+
+**Not verified: nothing here has been run inside Minecraft.** The tooling that wrote this cannot start the game (no network to the Forge / Mojang servers), so the following are designed to work but unseen:
+the look and feel of the animations, the shader compiling and warping on your GPU (the fallback overlay takes over if it fails), the audio playing in sync in game, the grab riding mechanic (the victim is a passenger positioned from the animation table),
+and multiplayer (state and flags are synced entity data, sound and damage are server side, so it should agree between clients - but I have not seen two clients). Use `/wemmbu berserk start` and `/wemmbu berserk move ...` to look at each piece.
+Known limits: the Feral Sprint keeps the standing hit box; an egg decoy is ignored and a faked death is suppressed while the mode is on; the jaw drop is limited by the chest clearance; a held victim under a low ceiling is lifted less (the hands go up, he does not);
+clients that were out of range when the scream started do not see the aftermath fade; the table of the grab hold is built from the standing pose, so a Dweller bent over never starts the grab.
