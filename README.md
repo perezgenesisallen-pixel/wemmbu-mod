@@ -105,7 +105,7 @@ Every ability can be switched off in `wemmbu_dweller-common.toml` under `[abilit
 | Ability | What it does |
 |---|---|
 | invisible knight | cloaks while hunting (body about 85% transparent, eyes still glow); reveals when he strikes or is hit |
-| block breaking | now and then (only after ~2.5 s stuck, standing, then a ~25-37 s rest, `blockBreakCooldownSeconds`) smashes the one 4-high soft block column (hardness up to 2.0) that holds him up in a hunt; respects mobGriefing |
+| block breaking | when blocked on the way to you (about 1.2 s held up in any posture, then a ~4-6 s pause, `blockBreakCooldownSeconds`) smashes the 4-high block column in front of him (hardness up to 5.0: stone, cobblestone, deepslate, planks; not obsidian) to get through; respects mobGriefing |
 | orbital strike | light beam on your position, explosion after 3.5 s; no block damage unless enabled |
 | bomber run | engine sounds pass overhead, then 9 delayed blasts along a line; no block damage unless enabled |
 | leap slam | mace-style jump attack, damage grows with fall height |
