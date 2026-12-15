@@ -248,7 +248,10 @@ public final class BerserkPose {
         v[SHAKE] = 0.15F + 0.3F * sweep * (1.0F - rel);
     }
 
-    // ---- Grab / Body Slam (38 ticks: reach, grab on tick 9, lift, slam on tick 29)
+    // ---- Grab / Body Slam (38 ticks: lunge and reach, the hands close on tick 9, lift, slam on tick 29)
+    // The keyframes were fitted offline (tools/berserk_preview/GrabFit) so that on tick 9 the hands are at the victim's chest in front of him,
+    // at the top of the lift the victim is held in front of and above the head without touching him, and no forearm goes through the head or chest.
+    // BerserkHold tabulates the point between the palms of this very pose: the server holds the victim there.
     private static void grab(In in, float t, float[] v) {
         float reach = seg(t, 0, BerserkMove.GRAB_REACH);
         float close = seg(t, BerserkMove.GRAB_CHECK, BerserkMove.GRAB_CHECK + 2);
@@ -256,14 +259,16 @@ public final class BerserkPose {
         float slam = seg(t, BerserkMove.GRAB_SLAM_START, BerserkMove.GRAB_HIT);
         float rec = seg(t, 32, 38);
         float strain = (t > BerserkMove.GRAB_LIFT_END && t < BerserkMove.GRAB_SLAM_START) ? sin(t * 4.0F) * 0.05F : 0.0F;
-        v[LEAN] = mix(mix(mix(mix(0.66F, 0.98F, reach), -0.40F, lift), 1.15F, slam), 0.75F, rec);
-        v[RP] = v[LP] = mix(mix(mix(mix(-1.50F, -1.38F, reach), -2.85F, lift), -0.48F, slam), -1.2F, rec) + strain;
+        float lunge = reach * (1.0F - lift) * (1.0F - slam);     // deep lunging stance while he reaches, standing up as he lifts
+        v[LEAN] = mix(mix(mix(mix(0.66F, 1.15F, reach), -0.20F, lift), 1.15F, slam), 0.75F, rec);
+        v[RP] = v[LP] = mix(mix(mix(mix(-1.50F, -1.15F, reach), -2.25F, lift), -0.48F, slam), -1.2F, rec) + strain;
         v[RS] = v[LS] = mix(mix(mix(0.07F, 0.30F, reach), 0.06F, close), 0.12F, lift) * (1.0F - slam * 0.6F);
-        v[RE] = v[LE] = mix(mix(-0.07F, -0.12F, reach), -0.30F, close) * (1.0F - slam * 0.8F);
+        v[RE] = v[LE] = mix(mix(mix(-0.05F, 0.0F, reach), -0.12F, close), 0.0F, lift) * (1.0F - slam * 0.8F);
         v[FIST] = mix(0.05F, 0.85F, close) * (1.0F - rec);
-        v[HIPR] = mix(0.35F, -0.20F, slam) * (1.0F - rec) - 0.12F * rec;
-        v[HIPL] = mix(-0.62F, -0.30F, slam) * (1.0F - rec) - 0.06F * rec;
-        v[KNR] = mix(0.55F, 0.80F, slam); v[KNL] = mix(0.75F, 0.85F, slam);
+        v[HIPR] = mix(0.35F, -0.20F, slam) * (1.0F - rec) - 0.12F * rec + 0.30F * lunge;
+        v[HIPL] = mix(-0.62F, -0.30F, slam) * (1.0F - rec) - 0.06F * rec - 0.45F * lunge;
+        v[KNR] = mix(0.55F, 0.80F, slam) + 0.50F * lunge;
+        v[KNL] = mix(0.75F, 0.85F, slam) + 0.70F * lunge;
         v[SPLAY] = 0.20F;
         v[HPITCH] = mix(mix(mix(trackPitch(in) + 0.1F, -0.85F, lift), 0.45F, slam), 0.0F, rec);
         v[HYAW] = trackYaw(in, 2.9F) * (1.0F - lift);

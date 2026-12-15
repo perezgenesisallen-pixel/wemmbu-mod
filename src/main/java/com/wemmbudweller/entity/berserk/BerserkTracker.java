@@ -143,4 +143,19 @@ public final class BerserkTracker {
     }
 
     public int streaksStarted() { return streaksStarted; }
+
+    /** Result bit of {@link #rollFeatures}: both eyes glow red. */
+    public static final int FEATURE_RED_EYES = 1;
+    /** Result bit of {@link #rollFeatures}: the head shakes violently. */
+    public static final int FEATURE_HEAD_SHAKE = 2;
+
+    /**
+     * The two independent rolls made when Berserker Mode starts (red eyes, head shake): two separate draws, one after the other, each
+     * compared with its own chance, and neither of them related to the activation roll. Used by the controller and by the offline statistics test.
+     */
+    public static int rollFeatures(Rng rng, double redEyesChance, double headShakeChance) {
+        boolean red = rng.nextDouble() < redEyesChance;
+        boolean shake = rng.nextDouble() < headShakeChance;
+        return (red ? FEATURE_RED_EYES : 0) | (shake ? FEATURE_HEAD_SHAKE : 0);
+    }
 }

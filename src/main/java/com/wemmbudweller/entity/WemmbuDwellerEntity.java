@@ -3,11 +3,11 @@ package com.wemmbudweller.entity;
 import com.wemmbudweller.config.WemmbuConfig;
 import com.wemmbudweller.entity.ai.DwellerBrain;
 import com.wemmbudweller.entity.ai.PostureController;
+import com.wemmbudweller.entity.ability.BerserkHold;
 import com.wemmbudweller.entity.ability.CrouchPose;
 import com.wemmbudweller.entity.ai.DwellerNavigation;
 import com.wemmbudweller.entity.ability.AttackType;
 import com.wemmbudweller.entity.berserk.BerserkFlags;
-import com.wemmbudweller.entity.berserk.BerserkMove;
 import com.wemmbudweller.entity.berserk.BerserkState;
 import com.wemmbudweller.registry.ModSounds;
 import com.wemmbudweller.sound.DwellerAudio;
@@ -159,7 +159,10 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     /** A grabbed victim is carried in his hands (Grab / Body Slam), not seated on him. */
     @Override public boolean shouldRiderSit() { return false; }
 
-    /** Places the victim of the Grab / Body Slam from the very same timeline the arms are animated with (server and client agree). */
+    /**
+     * Places the victim of the Grab / Body Slam where the hands are: {@link BerserkHold} tabulates the point between the palms of the very pose the
+     * arms are animated with, so server and client agree, and the victim is lifted and slammed together with the arms.
+     */
     @Override
     public void positionRider(Entity passenger, Entity.MoveFunction move) {
         if (!hasPassenger(passenger)) return;
@@ -168,13 +171,11 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
             return;
         }
         float t = (float) (this.level().getGameTime() - getBerserkSince());
-        float[] h = BerserkMove.grabHold(t);
-        int tier = BerserkFlags.liftTier(getBerserkFlags());
-        float base = BerserkMove.GRAB_BASE_HEIGHT;
-        float lift = (BerserkFlags.LIFT_HEIGHT[tier] - base) / (BerserkFlags.LIFT_HEIGHT[3] - base);   // low ceiling: lift less
-        float height = h[1] > base ? base + (h[1] - base) * Math.max(0.0F, lift) : h[1];
+        float fraction = BerserkFlags.LIFT_FRACTION[BerserkFlags.liftTier(getBerserkFlags())];   // low ceiling: lift less
+        float forward = BerserkHold.forward(t);
+        float feet = BerserkHold.scaledFeet(t, passenger.getBbHeight(), fraction);
         float yaw = this.yBodyRot * ((float) Math.PI / 180.0F);
-        move.accept(passenger, this.getX() - Math.sin(yaw) * h[0], this.getY() + height, this.getZ() + Math.cos(yaw) * h[0]);
+        move.accept(passenger, this.getX() - Math.sin(yaw) * forward, this.getY() + feet, this.getZ() + Math.cos(yaw) * forward);
     }
 
     // ---------------------------------------------------------------- posture (standing / crouching / crawling)

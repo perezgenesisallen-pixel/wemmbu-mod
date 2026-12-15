@@ -15,15 +15,29 @@ public final class BerserkMove {
     public static final int PUNCH_WIND = 9;
     /** the fist arrives: damage is dealt on this tick */
     public static final int PUNCH_HIT = 12;
-    public static final double PUNCH_RANGE = 4.4D, PUNCH_ARC = 0.62D;   // arc = half angle in radians
+    /**
+     * Reach (blocks from his feet to the victim's nearest side, measured at the impact tick) and half angle in radians. The reach is the
+     * length the fist really has in the animation at that tick (ReachCheck: 2.09 blocks) plus a small allowance, because he also steps
+     * into the punch.
+     */
+    public static final double PUNCH_RANGE = 2.7D, PUNCH_ARC = 0.62D;
+    /** he steps into the punch with this speed (blocks per tick) from the wind-up to the impact */
+    public static final double PUNCH_STEP = 0.28D;
+    /** where the fist is at the impact (blocks ahead of his feet): the dust of the punch is put here */
+    public static final double PUNCH_IMPACT = 2.1D;
 
     // ------------------------------------------------------------------ Double-Arm Smash (26 ticks)
     public static final int SMASH_RAISE = 15, SMASH_SLAM = 16, SMASH_HIT = 18;
-    public static final double SMASH_RANGE = 4.8D, SMASH_ARC = 0.85D;
+    /** the overhead slam lands about 1.7 blocks ahead of his feet (ReachCheck), he steps into it */
+    public static final double SMASH_RANGE = 2.5D, SMASH_ARC = 0.85D;
+    public static final double SMASH_STEP = 0.24D;
+    /** where the fists hit the ground (blocks ahead of his feet): the dust and sparks of the impact are put here */
+    public static final double SMASH_IMPACT = 1.7D;
 
     // ------------------------------------------------------------------ Rage Swing (22 ticks)
     public static final int SWING_WIND = 9, SWING_END = 18, SWING_FROM = 11, SWING_TO = 17, SWING_HIT = 14;
-    public static final double SWING_RANGE = 4.7D;
+    public static final double SWING_RANGE = 3.0D;
+    public static final double SWING_STEP = 0.12D;
     /** the arms start this far to his right and end as far to his left (radians from straight ahead) */
     public static final float SWING_SPAN = 1.5F;
 
@@ -35,31 +49,9 @@ public final class BerserkMove {
 
     // ------------------------------------------------------------------ Grab / Body Slam (38 ticks)
     public static final int GRAB_REACH = 8, GRAB_CHECK = 9, GRAB_LIFT_END = 24, GRAB_SLAM_START = 26, GRAB_HIT = 29;
-    public static final double GRAB_RANGE = 3.6D, GRAB_ARC = 0.75D;
-
-    /** Height of a victim's feet above his feet at the moment he is grabbed (the hands hold him around the chest). */
-    public static final float GRAB_BASE_HEIGHT = 0.35F;
-
-    /** Where the held victim's feet are relative to his feet (forward blocks, height blocks) while he lifts and slams. Result: {forward, height}. */
-    public static float[] grabHold(float t) {
-        float f, h;
-        if (t <= GRAB_CHECK) {
-            f = 2.0F;
-            h = GRAB_BASE_HEIGHT;
-        } else if (t <= GRAB_LIFT_END) {
-            float e = ease((t - GRAB_CHECK) / (float) (GRAB_LIFT_END - GRAB_CHECK));
-            f = 2.0F - 1.45F * e;
-            h = GRAB_BASE_HEIGHT + (3.7F - GRAB_BASE_HEIGHT) * e;
-        } else if (t <= GRAB_SLAM_START) {
-            f = 0.55F;
-            h = 3.7F;
-        } else {
-            float e = ease((t - GRAB_SLAM_START) / (float) (GRAB_HIT - GRAB_SLAM_START));
-            f = 0.55F + 2.15F * e;
-            h = 3.7F - 3.6F * e;
-        }
-        return new float[]{f, h};
-    }
+    /** he lunges into the grab with this speed from tick 3 to the grab; the hands then hold the victim (see {@code BerserkHold}) */
+    public static final double GRAB_RANGE = 3.0D, GRAB_ARC = 0.75D;
+    public static final double GRAB_STEP = 0.25D;
 
     // ------------------------------------------------------------------ Ground Pound (34 ticks)
     public static final int POUND_RAISE = 20, POUND_HIT = 22;
@@ -109,9 +101,9 @@ public final class BerserkMove {
     public static int weight(BerserkState s, double dist) {
         return switch (s) {
             case GRAB_SLAM -> dist <= 3.4D ? 16 : 0;
-            case HEAVY_PUNCH -> dist <= 4.2D ? 30 : 0;
-            case DOUBLE_SMASH -> dist <= 4.6D ? 22 : 0;
-            case RAGE_SWING -> dist <= 4.5D ? 24 : 0;
+            case HEAVY_PUNCH -> dist <= 3.8D ? 30 : 0;
+            case DOUBLE_SMASH -> dist <= 3.4D ? 22 : 0;
+            case RAGE_SWING -> dist <= 3.6D ? 24 : 0;
             case GROUND_POUND -> dist <= 6.0D ? (dist <= 4.0D ? 12 : 7) : 0;
             case RAGE_LUNGE -> dist >= 5.0D && dist <= 11.0D ? 34 : 0;
             default -> 0;

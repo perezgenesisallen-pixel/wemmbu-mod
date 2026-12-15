@@ -81,7 +81,7 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue BERSERK_HEALTH_FRACTION, BERSERK_CHANCE, BERSERK_RED_EYES_CHANCE, BERSERK_HEAD_SHAKE_CHANCE;
     public static final ForgeConfigSpec.DoubleValue BERSERK_HEAVY_DAMAGE, BERSERK_CRIT_MIN_DAMAGE;
     public static final ForgeConfigSpec.IntValue BERSERK_HITS_MIN, BERSERK_HITS_MAX, BERSERK_WINDOW_TICKS, BERSERK_GRACE_TICKS, BERSERK_MAX_TICKS;
-    public static final ForgeConfigSpec.DoubleValue BERSERK_SPEED, BERSERK_FERAL_SPEED, BERSERK_DAMAGE, BERSERK_POUND_RADIUS, BERSERK_KNOCKBACK;
+    public static final ForgeConfigSpec.DoubleValue BERSERK_SPEED, BERSERK_FERAL_SPEED, BERSERK_DAMAGE, BERSERK_POUND_RADIUS, BERSERK_KNOCKBACK, BERSERK_REACH_BONUS;
 
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
@@ -236,6 +236,8 @@ public final class WemmbuConfig {
         BERSERK_DAMAGE = b.comment("Multiplier of all unarmed Berserker damage (base: the flail damage).").defineInRange("damageMultiplier", 1.0D, 0.0D, 10.0D);
         BERSERK_KNOCKBACK = b.comment("Multiplier of the Berserker knockback.").defineInRange("knockbackMultiplier", 1.0D, 0.0D, 5.0D);
         BERSERK_POUND_RADIUS = b.comment("Radius in blocks of the Ground Pound shockwave.").defineInRange("groundPoundRadius", 7.5D, 2.0D, 24.0D);
+        BERSERK_REACH_BONUS = b.comment("Blocks added to the reach of every unarmed move (punch, smash, swing, grab, lunge). The default reach is the length the fists really have in the animation plus a small allowance; raise this to make him hit from further away.")
+                .defineInRange("reachBonus", 0.0D, -1.0D, 4.0D);
         BERSERK_MAX_TICKS = b.comment("Berserker Mode ends by itself after this many ticks. 0 = it lasts until the fight is over.").defineInRange("maxDurationTicks", 0, 0, 1_000_000);
         BERSERK_BLOCK_BREAKING = b.comment("He may smash a soft block column that holds him up while chasing (uses the normal block breaker rules).").define("blockBreaking", true);
         BERSERK_GRAB = b.comment("Grab / Body Slam").define("grabSlam", true);

@@ -19,8 +19,8 @@ public final class BerserkFlags {
     public static final int LIFT_SHIFT = 4;
     public static final int LIFT_MASK = 0x30;
 
-    /** Highest height (blocks above his feet) of a held victim per lift tier. */
-    public static final float[] LIFT_HEIGHT = {1.6F, 2.2F, 2.9F, 3.7F};
+    /** How much of the full lift a held victim gets per lift tier (0 = he stays at the height he was grabbed, 1 = the hands lift him all the way). */
+    public static final float[] LIFT_FRACTION = {0.0F, 0.35F, 0.7F, 1.0F};
 
     public static int liftTier(int flags) { return (flags & LIFT_MASK) >> LIFT_SHIFT; }
 

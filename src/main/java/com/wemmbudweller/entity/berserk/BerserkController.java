@@ -3,6 +3,7 @@ package com.wemmbudweller.entity.berserk;
 import com.wemmbudweller.WemmbuDwellerMod;
 import com.wemmbudweller.config.WemmbuConfig;
 import com.wemmbudweller.entity.WemmbuDwellerEntity;
+import com.wemmbudweller.entity.ability.BerserkHold;
 import com.wemmbudweller.entity.ability.BlockBreaker;
 import com.wemmbudweller.entity.ability.ShieldStun;
 import com.wemmbudweller.entity.ai.DwellerBrain;
@@ -177,8 +178,9 @@ public final class BerserkController {
         pendingTarget = null;
         tracker.markUsed(true);
         // two independent rolls, neither of them related to the 10 % activation roll
-        boolean red = redEyes != null ? redEyes : mob.getRandom().nextDouble() < WemmbuConfig.BERSERK_RED_EYES_CHANCE.get();
-        boolean shake = headShake != null ? headShake : mob.getRandom().nextDouble() < WemmbuConfig.BERSERK_HEAD_SHAKE_CHANCE.get();
+        int rolled = BerserkTracker.rollFeatures(trackerRng, WemmbuConfig.BERSERK_RED_EYES_CHANCE.get(), WemmbuConfig.BERSERK_HEAD_SHAKE_CHANCE.get());
+        boolean red = redEyes != null ? redEyes : (rolled & BerserkTracker.FEATURE_RED_EYES) != 0;
+        boolean shake = headShake != null ? headShake : (rolled & BerserkTracker.FEATURE_HEAD_SHAKE) != 0;
         persistentFlags = (red ? BerserkFlags.RED_EYES : 0) | (shake ? BerserkFlags.HEAD_SHAKE : 0);
         WemmbuDwellerMod.LOGGER.info("[berserk] transformation: redEyes={} headShake={}", red, shake);
 
@@ -342,6 +344,11 @@ public final class BerserkController {
     private Vec3 forward() {
         float yaw = mob.yBodyRot * Mth.DEG_TO_RAD;
         return new Vec3(-Mth.sin(yaw), 0.0D, Mth.cos(yaw));
+    }
+
+    /** A move's reach in blocks: the reach of the animation (BerserkMove) plus the configured bonus. */
+    private static double reach(double base) {
+        return Math.max(0.5D, base + WemmbuConfig.BERSERK_REACH_BONUS.get());
     }
 
     /** Everybody this move may hit: living, not another Dweller, not already hit by this move, not a spectator. */
@@ -568,11 +575,11 @@ public final class BerserkController {
         anchor();
         aim(p, t, BerserkMove.PUNCH_WIND, 26.0F);
         if (t == BerserkMove.PUNCH_WIND) swingSound(level, 0.75F);
-        if (t >= BerserkMove.PUNCH_WIND && t <= BerserkMove.PUNCH_HIT) drive(0.28D);   // he steps into the punch
+        if (t >= BerserkMove.PUNCH_WIND && t <= BerserkMove.PUNCH_HIT) drive(BerserkMove.PUNCH_STEP);   // he steps into the punch
         if (t == BerserkMove.PUNCH_HIT) {
-            int n = strikeCone(level, BerserkMove.PUNCH_RANGE, BerserkMove.PUNCH_ARC, 0.9F, 1.0D);
+            int n = strikeCone(level, reach(BerserkMove.PUNCH_RANGE), BerserkMove.PUNCH_ARC, 0.9F, 1.0D);
             sound(level, ModSounds.FLAIL_IMPACT.get(), n > 0 ? 1.7F : 1.0F, 0.7F);
-            dust(level, mob.getX() + forward().x * 2.6D, mob.getY() + 0.1D, mob.getZ() + forward().z * 2.6D, 12, 0.6D);
+            dust(level, mob.getX() + forward().x * BerserkMove.PUNCH_IMPACT, mob.getY() + 0.1D, mob.getZ() + forward().z * BerserkMove.PUNCH_IMPACT, 12, 0.6D);
         }
         if (t >= state.duration) finish(level, now);
     }
@@ -582,10 +589,11 @@ public final class BerserkController {
         anchor();
         aim(p, t, BerserkMove.SMASH_RAISE, 22.0F);
         if (t == BerserkMove.SMASH_SLAM) swingSound(level, 0.65F);
+        if (t >= BerserkMove.SMASH_RAISE && t < BerserkMove.SMASH_HIT) drive(BerserkMove.SMASH_STEP);   // he steps into the slam
         if (t == BerserkMove.SMASH_HIT) {
-            int n = strikeCone(level, BerserkMove.SMASH_RANGE, BerserkMove.SMASH_ARC, 1.1F, 1.2D);
+            int n = strikeCone(level, reach(BerserkMove.SMASH_RANGE), BerserkMove.SMASH_ARC, 1.1F, 1.2D);
             Vec3 f = forward();
-            double cx = mob.getX() + f.x * 3.0D, cz = mob.getZ() + f.z * 3.0D;
+            double cx = mob.getX() + f.x * BerserkMove.SMASH_IMPACT, cz = mob.getZ() + f.z * BerserkMove.SMASH_IMPACT;
             sound(level, ModSounds.FLAIL_SLAM.get(), 2.0F, 0.75F);
             sound(level, ModSounds.HEAVY_STEP.get(), 1.2F, 0.6F);
             dust(level, cx, mob.getY() + 0.1D, cz, 55, 1.3D);
@@ -601,16 +609,17 @@ public final class BerserkController {
         aim(p, t, BerserkMove.SWING_WIND, 24.0F);
         if (t == BerserkMove.SWING_WIND) swingSound(level, 0.7F);
         if (t >= BerserkMove.SWING_FROM && t <= BerserkMove.SWING_TO) {
-            drive(0.12D);
+            drive(BerserkMove.SWING_STEP);
             // the arms sweep from his right to his left: everybody in the sector crossed since the last tick is hit
             float prev = swingPrev, cur = BerserkMove.swingAngle(t);
             float lo = Math.min(prev, cur) - 0.22F, hi = Math.max(prev, cur) + 0.22F;
             Vec3 fwd = forward();
             double rx = -Mth.cos(mob.yBodyRot * Mth.DEG_TO_RAD), rz = -Mth.sin(mob.yBodyRot * Mth.DEG_TO_RAD);   // unit vector to his right
-            for (LivingEntity v : candidates(level, BerserkMove.SWING_RANGE, 2.6D)) {
+            double swingRange = reach(BerserkMove.SWING_RANGE);
+            for (LivingEntity v : candidates(level, swingRange, 2.6D)) {
                 Vec3 to = v.position().subtract(mob.position());
                 double flat = Math.sqrt(to.x * to.x + to.z * to.z);
-                if (flat > BerserkMove.SWING_RANGE + v.getBbWidth() * 0.5D || Math.abs(to.y) > 2.6D) continue;
+                if (flat > swingRange + v.getBbWidth() * 0.5D || Math.abs(to.y) > 2.6D) continue;
                 float bearing = flat < 0.8D ? (lo + hi) * 0.5F : (float) Mth.atan2(to.x * rx + to.z * rz, to.x * fwd.x + to.z * fwd.z);
                 if (bearing < lo || bearing > hi) continue;
                 hit(level, v, 0.8F, 1.1D);
@@ -627,7 +636,7 @@ public final class BerserkController {
         mob.posture().holdForAttack(true);
         aim(p, t, BerserkMove.GRAB_REACH, 26.0F);
         if (t < BerserkMove.GRAB_CHECK) {
-            if (t >= 3) drive(0.25D); else drive(0.0D);                    // he lunges for the grab
+            if (t >= 3) drive(BerserkMove.GRAB_STEP); else drive(0.0D);    // he lunges for the grab
             return;
         }
         Vec3 d0 = mob.getDeltaMovement();
@@ -641,6 +650,7 @@ public final class BerserkController {
                 finish(level, now);
                 return;
             }
+            if (!holdFree(level, victim)) { moveHit = false; finish(level, now); return; }   // not into a wall
             liftTier = chooseLiftTier(level, victim);
             if (!victim.startRiding(mob, true)) { moveHit = false; finish(level, now); return; }
             grabbed = victim;
@@ -670,7 +680,8 @@ public final class BerserkController {
             // the slam
             LivingEntity victim = grabbed;
             release();
-            double x = mob.getX() + forward().x * 2.7D, z = mob.getZ() + forward().z * 2.7D;
+            double slamAt = BerserkHold.forward(BerserkMove.GRAB_HIT);   // where the hands bring him down
+            double x = mob.getX() + forward().x * slamAt, z = mob.getZ() + forward().z * slamAt;
             sound(level, ModSounds.FLAIL_SLAM.get(), 2.0F, 0.7F);
             sound(level, ModSounds.HEAVY_STEP.get(), 1.4F, 0.55F);
             dust(level, x, mob.getY() + 0.1D, z, 50, 1.2D);
@@ -687,21 +698,32 @@ public final class BerserkController {
     private LivingEntity findGrabVictim(ServerLevel level, ServerPlayer focus) {
         LivingEntity best = null;
         double bd = Double.MAX_VALUE;
-        for (LivingEntity v : candidates(level, BerserkMove.GRAB_RANGE, 2.2D)) {
-            if (v.isPassenger() || v.isVehicle() || !inCone(v, BerserkMove.GRAB_RANGE, BerserkMove.GRAB_ARC)) continue;
+        double range = reach(BerserkMove.GRAB_RANGE);
+        for (LivingEntity v : candidates(level, range, 2.2D)) {
+            if (v.isPassenger() || v.isVehicle() || !inCone(v, range, BerserkMove.GRAB_ARC)) continue;
             double d = mob.distanceToSqr(v) - (v == focus ? 4.0D : 0.0D);   // the player he is hunting is preferred
             if (d < bd) { bd = d; best = v; }
         }
         return best;
     }
 
-    /** How high the victim can be lifted without his head ending up inside blocks. */
-    private int chooseLiftTier(ServerLevel level, LivingEntity victim) {
+    /** Where the hands hold the victim {@code t} ticks into the move, as his bounding box at that height (fraction of the lift: 0..1). */
+    private AABB heldBox(LivingEntity victim, float t, float fraction) {
         Vec3 f = forward();
-        double x = mob.getX() + f.x * 0.55D, z = mob.getZ() + f.z * 0.55D;
+        double fwd = BerserkHold.forward(t);
+        double feet = BerserkHold.scaledFeet(t, victim.getBbHeight(), fraction);
+        return victim.getDimensions(victim.getPose()).makeBoundingBox(mob.getX() + f.x * fwd, mob.getY() + feet, mob.getZ() + f.z * fwd);
+    }
+
+    /** The place the hands take him to must be free of blocks: he is not pulled into a wall. */
+    private boolean holdFree(ServerLevel level, LivingEntity victim) {
+        return level.noCollision(victim, heldBox(victim, BerserkMove.GRAB_CHECK, 1.0F));
+    }
+
+    /** How much of the lift the victim can get without his head ending up inside blocks (the index into {@link BerserkFlags#LIFT_FRACTION}). */
+    private int chooseLiftTier(ServerLevel level, LivingEntity victim) {
         for (int tier = 3; tier > 0; tier--) {
-            AABB box = victim.getDimensions(victim.getPose()).makeBoundingBox(x, mob.getY() + BerserkFlags.LIFT_HEIGHT[tier], z);
-            if (level.noCollision(victim, box)) return tier;
+            if (level.noCollision(victim, heldBox(victim, BerserkHold.topTick(), BerserkFlags.LIFT_FRACTION[tier]))) return tier;
         }
         return 0;
     }
@@ -766,7 +788,7 @@ public final class BerserkController {
             mob.setDeltaMovement(0.0D, d.y, 0.0D);
         }
         if (t >= BerserkMove.LUNGE_HIT && t <= BerserkMove.LUNGE_TO + 1 && !moveHit) {
-            int n = strikeCone(level, BerserkMove.LUNGE_RANGE, BerserkMove.LUNGE_ARC, 1.0F, 1.2D);
+            int n = strikeCone(level, reach(BerserkMove.LUNGE_RANGE), BerserkMove.LUNGE_ARC, 1.0F, 1.2D);
             if (n > 0) sound(level, ModSounds.FLAIL_IMPACT.get(), 1.8F, 0.65F);
         }
         if (t == BerserkMove.LUNGE_TO + 2 && mob.onGround()) sound(level, ModSounds.HEAVY_STEP.get(), 1.3F, 0.7F);
