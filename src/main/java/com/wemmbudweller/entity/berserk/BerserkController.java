@@ -596,6 +596,7 @@ public final class BerserkController {
             double cx = mob.getX() + f.x * BerserkMove.SMASH_IMPACT, cz = mob.getZ() + f.z * BerserkMove.SMASH_IMPACT;
             sound(level, ModSounds.FLAIL_SLAM.get(), 2.0F, 0.75F);
             sound(level, ModSounds.HEAVY_STEP.get(), 1.2F, 0.6F);
+            com.wemmbudweller.sound.LibrarySounds.impact(mob, 1.1F);
             dust(level, cx, mob.getY() + 0.1D, cz, 55, 1.3D);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, cx, mob.getY() + 0.4D, cz, 18, 0.8D, 0.3D, 0.8D, 0.25D);
             if (n == 0) moveHit = true;   // slamming the ground is not a "miss" worth punishing with a longer recovery
@@ -684,6 +685,7 @@ public final class BerserkController {
             double x = mob.getX() + forward().x * slamAt, z = mob.getZ() + forward().z * slamAt;
             sound(level, ModSounds.FLAIL_SLAM.get(), 2.0F, 0.7F);
             sound(level, ModSounds.HEAVY_STEP.get(), 1.4F, 0.55F);
+            com.wemmbudweller.sound.LibrarySounds.impact(mob, 1.2F);
             dust(level, x, mob.getY() + 0.1D, z, 50, 1.2D);
             if (victim != null && victim.isAlive()) {
                 victim.fallDistance = 0.0F;
@@ -744,6 +746,8 @@ public final class BerserkController {
         if (t == BerserkMove.POUND_HIT) {
             sound(level, ModSounds.FLAIL_SLAM.get(), 2.4F, 0.55F);
             sound(level, ModSounds.HEAVY_STEP.get(), 1.8F, 0.45F);
+            com.wemmbudweller.sound.LibrarySounds.shockwave(mob);
+            com.wemmbudweller.sound.LibrarySounds.impact(mob, 1.3F);
             level.sendParticles(ParticleTypes.EXPLOSION, mob.getX(), mob.getY() + 0.2D, mob.getZ(), 3, 0.8D, 0.1D, 0.8D, 0.0D);
             for (LivingEntity v : candidates(level, radius, 3.0D)) {
                 Vec3 to = v.position().subtract(mob.position());

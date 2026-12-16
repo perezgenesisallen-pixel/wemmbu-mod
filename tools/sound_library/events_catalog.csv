@@ -1,0 +1,303 @@
+id,start_s,end_s,dur_s,peak_dBFS,centroid_Hz,low<200Hz,tonal(flatness),attack_s,measured_class,suggested_mod_use,clip_file
+0,0.02,0.41,0.39,-13.5,450,0.42,0.002,0.12,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev000_0.02s_mid_hit_or_warp.ogg
+1,0.41,0.82,0.41,-12.1,644,0.3,0.002,0.05,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev001_0.41s_mid_hit_or_warp.ogg
+2,0.82,1.92,1.1,-24.2,1248,0.09,0.002,0.01,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev002_0.82s_tonal_voice_or_creak.ogg
+3,1.92,3.47,1.55,-11.5,326,0.66,0.029,0.06,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev003_1.92s_mid_hit_or_warp.ogg
+4,5.02,7.75,2.73,-11.5,399,0.59,0.012,0.11,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev004_5.02s_mid_hit_or_warp.ogg
+5,7.75,8.25,0.5,-11.9,764,0.01,0.02,0.09,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev005_7.75s_mid_hit_or_warp.ogg
+6,8.25,8.92,0.67,-11.3,880,0.02,0.038,0.14,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev006_8.25s_mid_hit_or_warp.ogg
+7,8.92,10.51,1.59,-11.4,751,0.01,0.011,0.98,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev007_8.92s_rising_charge_whoosh.ogg
+8,11.09,16.48,5.39,-10.5,556,0.05,0.001,0.03,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev008_11.09s_tonal_voice_or_creak.ogg
+9,16.89,24.56,7.67,-9.0,1341,0.19,0.114,0.01,bright_burst_laser,Special ability (laser/burst),raw_events/ev009_16.89s_bright_burst_laser.ogg
+10,24.56,25.65,1.09,-11.6,2080,0.01,0.154,0.34,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev010_24.56s_bright_shot_zap.ogg
+11,25.65,26.07,0.42,-9.9,2374,0.0,0.203,0.33,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev011_25.65s_bright_shot_zap.ogg
+12,26.07,27.4,1.33,-10.9,2458,0.0,0.237,0.51,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev012_26.07s_bright_shot_zap.ogg
+13,27.4,27.82,0.42,-11.0,2540,0.0,0.236,0.02,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev013_27.40s_bright_shot_zap.ogg
+14,27.82,28.29,0.47,-13.3,2418,0.0,0.189,0.26,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev014_27.82s_bright_shot_zap.ogg
+15,28.29,28.92,0.63,-15.5,2391,0.0,0.195,0.03,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev015_28.29s_bright_shot_zap.ogg
+16,28.92,29.97,1.05,-24.6,2449,0.01,0.239,0.02,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev016_28.92s_bright_shot_zap.ogg
+17,30.96,33.07,2.11,-12.6,2296,0.33,0.404,0.93,bright_burst_laser,Special ability (laser/burst),raw_events/ev017_30.96s_bright_burst_laser.ogg
+18,34.44,36.81,2.37,-11.8,1170,0.04,0.025,0.23,bright_burst_laser,Special ability (laser/burst),raw_events/ev018_34.44s_bright_burst_laser.ogg
+19,37.6,39.65,2.05,-10.7,172,0.85,0.016,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev019_37.60s_sub_rumble_drone.ogg
+20,39.65,40.18,0.53,-10.0,85,0.91,0.001,0.3,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev020_39.65s_sub_rumble_drone.ogg
+21,40.18,40.57,0.39,-9.4,58,0.96,0.0,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev021_40.18s_sub_rumble_drone.ogg
+22,40.57,41.49,0.92,-11.6,76,0.91,0.0,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev022_40.57s_deep_impact.ogg
+23,42.13,44.57,2.44,-8.2,258,0.52,0.015,0.07,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev023_42.13s_deep_impact.ogg
+24,45.68,54.24,8.56,-11.0,261,0.36,0.003,2.26,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev024_45.68s_sub_rumble_drone.ogg
+25,54.75,56.14,1.39,-10.0,156,0.86,0.015,0.46,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev025_54.75s_sub_rumble_drone.ogg
+26,56.14,56.88,0.74,-10.1,99,0.93,0.013,0.08,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev026_56.14s_deep_impact.ogg
+27,56.88,58.04,1.16,-15.4,122,0.86,0.006,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev027_56.88s_deep_impact.ogg
+28,58.04,60.58,2.54,-22.5,101,0.85,0.001,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev028_58.04s_deep_impact.ogg
+29,61.55,67.67,6.12,-16.9,479,0.01,0.002,0.83,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev029_61.55s_tonal_voice_or_creak.ogg
+30,69.0,74.84,5.84,-16.9,467,0.01,0.002,2.81,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev030_69.00s_tonal_voice_or_creak.ogg
+31,76.37,79.9,3.53,-14.2,729,0.17,0.001,0.61,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev031_76.37s_tonal_voice_or_creak.ogg
+32,80.86,87.52,6.66,-11.3,224,0.85,0.072,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev032_80.86s_sub_rumble_drone.ogg
+33,88.41,90.88,2.47,-10.2,278,0.56,0.025,0.32,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev033_88.41s_sub_rumble_drone.ogg
+34,90.88,91.61,0.73,-10.7,291,0.76,0.043,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev034_90.88s_deep_impact.ogg
+35,92.63,93.57,0.94,-8.0,179,0.85,0.024,0.55,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev035_92.63s_sub_rumble_drone.ogg
+36,93.57,93.99,0.42,-13.4,77,0.96,0.015,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev036_93.57s_deep_impact.ogg
+37,93.99,94.38,0.39,-20.0,31,0.99,0.013,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev037_93.99s_deep_impact.ogg
+38,94.38,94.83,0.45,-26.0,27,0.99,0.013,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev038_94.38s_deep_impact.ogg
+39,94.83,95.25,0.42,-28.6,13,1.0,0.008,0.19,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev039_94.83s_sub_rumble_drone.ogg
+40,95.25,95.73,0.48,-33.5,21,0.99,0.008,0.05,ambience_quiet,Ambient layer only,raw_events/ev040_95.25s_ambience_quiet.ogg
+41,95.73,96.89,1.16,-8.7,165,0.87,0.025,0.58,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev041_95.73s_sub_rumble_drone.ogg
+42,96.89,97.99,1.1,-8.7,147,0.88,0.02,0.51,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev042_96.89s_sub_rumble_drone.ogg
+43,97.99,98.67,0.68,-9.2,319,0.89,0.065,0.64,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev043_97.99s_mid_hit_or_warp.ogg
+44,98.67,99.05,0.38,-10.3,58,0.98,0.035,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev044_98.67s_sub_rumble_drone.ogg
+45,99.05,99.91,0.86,-11.7,85,0.97,0.017,0.6,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev045_99.05s_sub_rumble_drone.ogg
+46,99.91,100.34,0.43,-18.4,44,0.99,0.014,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev046_99.91s_deep_impact.ogg
+47,100.34,101.15,0.81,-25.0,17,1.0,0.014,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev047_100.34s_deep_impact.ogg
+48,101.15,103.51,2.36,-11.4,1175,0.04,0.025,0.21,bright_burst_laser,Special ability (laser/burst),raw_events/ev048_101.15s_bright_burst_laser.ogg
+49,104.56,106.08,1.52,-11.8,109,0.96,0.023,1.12,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev049_104.56s_sub_rumble_drone.ogg
+50,106.08,106.24,0.16,-26.9,50,0.98,0.002,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev050_106.08s_deep_impact.ogg
+51,108.31,109.47,1.16,-8.7,1234,0.03,0.054,0.04,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev051_108.31s_bright_shot_zap.ogg
+52,109.47,115.76,6.29,-8.4,1125,0.01,0.01,5.22,bright_burst_laser,Special ability (laser/burst),raw_events/ev052_109.47s_bright_burst_laser.ogg
+53,115.76,116.91,1.15,-9.8,926,0.03,0.031,0.65,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev053_115.76s_rising_charge_whoosh.ogg
+54,117.28,119.61,2.33,-12.1,1268,0.01,0.08,0.9,bright_burst_laser,Special ability (laser/burst),raw_events/ev054_117.28s_bright_burst_laser.ogg
+55,119.61,120.46,0.85,-15.2,858,0.26,0.08,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev055_119.61s_mid_hit_or_warp.ogg
+56,120.46,121.43,0.97,-12.5,892,0.53,0.126,0.58,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev056_120.46s_mid_hit_or_warp.ogg
+57,121.43,122.96,1.53,-17.3,231,0.8,0.009,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev057_121.43s_deep_impact.ogg
+58,122.96,124.59,1.63,-12.3,5591,0.0,0.384,0.85,bright_burst_laser,Special ability (laser/burst),raw_events/ev058_122.96s_bright_burst_laser.ogg
+59,125.8,127.6,1.8,-12.6,117,0.87,0.026,0.65,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev059_125.80s_sub_rumble_drone.ogg
+60,128.42,134.12,5.7,-11.3,419,0.72,0.047,4.17,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev060_128.42s_rising_charge_whoosh.ogg
+61,134.67,137.25,2.58,-10.2,163,0.84,0.013,0.28,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev061_134.67s_sub_rumble_drone.ogg
+62,137.25,137.64,0.39,-9.4,58,0.96,0.0,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev062_137.25s_sub_rumble_drone.ogg
+63,137.64,138.56,0.92,-11.6,76,0.91,0.0,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev063_137.64s_deep_impact.ogg
+64,139.07,140.73,1.66,-11.6,152,0.89,0.037,1.51,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev064_139.07s_sub_rumble_drone.ogg
+65,140.73,141.15,0.42,-13.0,26,0.99,0.005,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev065_140.73s_sub_rumble_drone.ogg
+66,141.15,141.62,0.47,-14.7,14,1.0,0.003,0.12,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev066_141.15s_sub_rumble_drone.ogg
+67,141.62,142.24,0.62,-28.4,12,0.99,0.009,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev067_141.62s_deep_impact.ogg
+68,143.32,148.97,5.65,-11.4,53,0.97,0.0,4.8,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev068_143.32s_sub_rumble_drone.ogg
+69,149.52,149.95,0.43,-11.1,978,0.0,0.002,0.29,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev069_149.52s_mid_hit_or_warp.ogg
+70,149.95,151.58,1.63,-11.4,758,0.8,0.171,0.49,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev070_149.95s_mid_hit_or_warp.ogg
+71,151.58,153.87,2.29,-9.3,472,0.89,0.142,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev071_151.58s_mid_hit_or_warp.ogg
+72,153.87,154.35,0.48,-15.7,152,0.95,0.019,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev072_153.87s_deep_impact.ogg
+73,154.35,154.87,0.52,-17.1,115,0.97,0.022,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev073_154.35s_deep_impact.ogg
+74,154.87,155.25,0.38,-19.4,82,0.99,0.005,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev074_154.87s_deep_impact.ogg
+75,155.25,155.88,0.63,-20.5,71,1.0,0.0,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev075_155.25s_deep_impact.ogg
+76,156.46,157.37,0.91,-8.6,270,0.82,0.113,0.22,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev076_156.46s_sub_rumble_drone.ogg
+77,157.37,157.85,0.48,-10.5,161,0.92,0.057,0.35,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev077_157.37s_sub_rumble_drone.ogg
+78,157.85,163.24,5.39,-10.6,171,0.88,0.061,0.22,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev078_157.85s_sub_rumble_drone.ogg
+79,163.61,167.8,4.19,-12.5,285,0.54,0.001,1.48,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev079_163.61s_sub_rumble_drone.ogg
+80,168.6,168.98,0.38,-16.4,214,0.71,0.001,0.23,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev080_168.60s_sub_rumble_drone.ogg
+81,168.98,169.69,0.71,-10.7,174,0.82,0.002,0.32,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev081_168.98s_sub_rumble_drone.ogg
+82,169.69,171.54,1.85,-14.5,220,0.65,0.002,0.52,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev082_169.69s_sub_rumble_drone.ogg
+83,171.54,171.96,0.42,-19.0,210,0.72,0.001,0.25,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev083_171.54s_sub_rumble_drone.ogg
+84,171.96,172.6,0.64,-10.6,175,0.82,0.002,0.3,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev084_171.96s_sub_rumble_drone.ogg
+85,172.6,174.5,1.9,-11.3,146,0.81,0.001,0.2,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev085_172.60s_sub_rumble_drone.ogg
+86,176.1,178.81,2.71,-9.8,2159,0.37,0.372,0.01,bright_burst_laser,Special ability (laser/burst),raw_events/ev086_176.10s_bright_burst_laser.ogg
+87,179.14,188.13,8.99,-10.8,108,0.93,0.032,0.62,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev087_179.14s_sub_rumble_drone.ogg
+88,189.2,190.27,1.07,-12.1,530,0.86,0.243,0.42,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev088_189.20s_mid_hit_or_warp.ogg
+89,192.85,193.36,0.51,-9.2,65,0.96,0.012,0.22,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev089_192.85s_sub_rumble_drone.ogg
+90,193.36,193.95,0.59,-11.3,49,0.97,0.011,0.28,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev090_193.36s_sub_rumble_drone.ogg
+91,193.95,194.62,0.67,-10.2,97,0.91,0.013,0.49,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev091_193.95s_sub_rumble_drone.ogg
+92,194.62,195.19,0.57,-9.5,164,0.77,0.01,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev092_194.62s_deep_impact.ogg
+93,195.19,198.93,3.74,-9.6,313,0.45,0.004,0.02,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev093_195.19s_tonal_voice_or_creak.ogg
+94,199.52,202.22,2.7,-8.8,201,0.53,0.011,0.32,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev094_199.52s_sub_rumble_drone.ogg
+95,203.41,205.21,1.8,-8.7,163,0.85,0.022,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev095_203.41s_deep_impact.ogg
+96,205.21,205.68,0.47,-17.6,58,0.96,0.0,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev096_205.21s_deep_impact.ogg
+97,205.68,205.86,0.18,-23.9,45,0.98,0.0,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev097_205.68s_deep_impact.ogg
+98,206.24,208.63,2.39,-11.8,114,0.93,0.004,1.08,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev098_206.24s_sub_rumble_drone.ogg
+99,209.73,211.01,1.28,-9.1,161,0.92,0.077,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev099_209.73s_deep_impact.ogg
+100,211.01,216.52,5.51,-10.4,400,0.72,0.059,0.84,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev100_211.01s_mid_hit_or_warp.ogg
+101,217.27,226.44,9.17,-9.2,442,0.7,0.067,2.12,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev101_217.27s_mid_hit_or_warp.ogg
+102,226.44,227.62,1.18,-16.0,171,0.94,0.044,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev102_226.44s_deep_impact.ogg
+103,227.62,228.45,0.83,-20.9,96,0.98,0.027,0.33,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev103_227.62s_sub_rumble_drone.ogg
+104,228.45,229.08,0.63,-27.4,171,0.94,0.056,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev104_228.45s_deep_impact.ogg
+105,229.08,233.32,4.24,-11.5,182,0.72,0.0,2.36,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev105_229.08s_sub_rumble_drone.ogg
+106,233.32,233.75,0.43,-20.1,196,0.68,0.0,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev106_233.32s_deep_impact.ogg
+107,234.46,235.7,1.24,-10.0,63,0.96,0.006,0.53,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev107_234.46s_sub_rumble_drone.ogg
+108,235.7,238.16,2.46,-10.4,93,0.89,0.005,2.2,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev108_235.70s_sub_rumble_drone.ogg
+109,238.16,239.62,1.46,-10.5,107,0.86,0.005,0.06,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev109_238.16s_deep_impact.ogg
+110,239.62,241.99,2.37,-10.4,181,0.74,0.003,0.97,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev110_239.62s_sub_rumble_drone.ogg
+111,241.99,243.61,1.62,-11.0,125,0.85,0.003,1.58,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev111_241.99s_sub_rumble_drone.ogg
+112,243.61,245.54,1.93,-10.4,101,0.87,0.005,0.06,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev112_243.61s_deep_impact.ogg
+113,245.54,250.4,4.86,-10.5,148,0.8,0.003,3.87,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev113_245.54s_sub_rumble_drone.ogg
+114,250.4,252.59,2.19,-10.0,89,0.9,0.002,0.67,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev114_250.40s_sub_rumble_drone.ogg
+115,252.59,256.46,3.87,-11.9,540,0.49,0.062,1.06,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev115_252.59s_mid_hit_or_warp.ogg
+116,256.46,258.11,1.65,-14.7,312,0.17,0.002,0.59,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev116_256.46s_tonal_voice_or_creak.ogg
+117,258.67,262.58,3.91,-11.7,831,0.26,0.087,0.71,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev117_258.67s_mid_hit_or_warp.ogg
+118,266.12,273.87,7.75,-12.1,818,0.33,0.016,0.14,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev118_266.12s_mid_hit_or_warp.ogg
+119,274.44,278.9,4.46,-11.3,2061,0.13,0.281,0.56,bright_burst_laser,Special ability (laser/burst),raw_events/ev119_274.44s_bright_burst_laser.ogg
+120,278.9,282.17,3.27,-13.0,1318,0.36,0.213,1.75,bright_burst_laser,Special ability (laser/burst),raw_events/ev120_278.90s_bright_burst_laser.ogg
+121,283.08,283.51,0.43,-14.0,1630,0.41,0.214,0.25,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev121_283.08s_bright_shot_zap.ogg
+122,283.51,285.2,1.69,-12.9,2342,0.36,0.399,0.74,bright_burst_laser,Special ability (laser/burst),raw_events/ev122_283.51s_bright_burst_laser.ogg
+123,286.52,288.06,1.54,-10.4,336,0.63,0.018,0.08,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev123_286.52s_mid_hit_or_warp.ogg
+124,291.03,291.58,0.55,-12.2,616,0.53,0.0,0.07,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev124_291.03s_mid_hit_or_warp.ogg
+125,291.58,292.1,0.52,-12.8,763,0.49,0.001,0.03,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev125_291.58s_mid_hit_or_warp.ogg
+126,293.02,293.82,0.8,-10.8,107,0.88,0.003,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev126_293.02s_deep_impact.ogg
+127,293.82,294.26,0.44,-10.5,45,0.93,0.001,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev127_293.82s_deep_impact.ogg
+128,294.26,294.88,0.62,-10.7,59,0.94,0.001,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev128_294.26s_deep_impact.ogg
+129,294.88,295.45,0.57,-10.2,67,0.93,0.002,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev129_294.88s_deep_impact.ogg
+130,295.45,297.12,1.67,-11.0,117,0.84,0.007,0.92,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev130_295.45s_sub_rumble_drone.ogg
+131,298.08,298.93,0.85,-9.7,407,0.9,0.062,0.11,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev131_298.08s_mid_hit_or_warp.ogg
+132,298.93,299.73,0.8,-12.1,3234,0.04,0.008,0.02,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev132_298.93s_bright_shot_zap.ogg
+133,300.28,302.04,1.76,-10.7,1067,0.02,0.035,0.17,bright_burst_laser,Special ability (laser/burst),raw_events/ev133_300.28s_bright_burst_laser.ogg
+134,303.24,304.0,0.76,-10.2,704,0.6,0.161,0.04,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev134_303.24s_mid_hit_or_warp.ogg
+135,304.81,305.66,0.85,-10.7,101,0.91,0.018,0.17,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev135_304.81s_sub_rumble_drone.ogg
+136,305.66,306.51,0.85,-19.5,78,0.95,0.001,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev136_305.66s_deep_impact.ogg
+137,306.98,308.43,1.45,-10.9,524,0.67,0.059,0.05,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev137_306.98s_mid_hit_or_warp.ogg
+138,308.75,312.29,3.54,-14.2,728,0.17,0.001,0.61,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev138_308.75s_tonal_voice_or_creak.ogg
+139,314.0,315.19,1.19,-6.0,176,0.83,0.02,0.16,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev139_314.00s_sub_rumble_drone.ogg
+140,315.19,315.88,0.69,-11.1,94,0.86,0.0,0.11,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev140_315.19s_deep_impact.ogg
+141,315.88,316.31,0.43,-10.0,95,0.89,0.0,0.08,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev141_315.88s_deep_impact.ogg
+142,316.31,316.73,0.42,-12.3,101,0.86,0.0,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev142_316.31s_deep_impact.ogg
+143,316.73,317.2,0.47,-13.1,69,0.93,0.0,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev143_316.73s_deep_impact.ogg
+144,317.2,317.64,0.44,-15.4,49,0.96,0.0,0.35,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev144_317.20s_sub_rumble_drone.ogg
+145,317.64,318.31,0.67,-12.6,97,0.85,0.0,0.48,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev145_317.64s_sub_rumble_drone.ogg
+146,318.31,319.15,0.84,-19.1,57,0.94,0.0,0.18,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev146_318.31s_sub_rumble_drone.ogg
+147,319.15,319.81,0.66,-27.5,86,0.89,0.0,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev147_319.15s_deep_impact.ogg
+148,319.81,322.15,2.34,-11.9,1174,0.04,0.025,0.21,bright_burst_laser,Special ability (laser/burst),raw_events/ev148_319.81s_bright_burst_laser.ogg
+149,322.85,324.21,1.36,-10.4,191,0.86,0.021,0.26,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev149_322.85s_sub_rumble_drone.ogg
+150,324.21,325.52,1.31,-10.8,99,0.87,0.002,0.99,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev150_324.21s_sub_rumble_drone.ogg
+151,325.52,326.68,1.16,-10.7,63,0.94,0.0,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev151_325.52s_deep_impact.ogg
+152,327.47,331.37,3.9,-11.5,915,0.37,0.01,0.1,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev152_327.47s_mid_hit_or_warp.ogg
+153,331.94,332.63,0.69,-12.1,174,0.81,0.004,0.55,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev153_331.94s_sub_rumble_drone.ogg
+154,332.63,334.21,1.58,-10.8,165,0.86,0.023,0.89,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev154_332.63s_sub_rumble_drone.ogg
+155,334.81,337.27,2.46,-10.5,408,0.81,0.115,1.12,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev155_334.81s_rising_charge_whoosh.ogg
+156,337.27,337.96,0.69,-16.5,88,0.96,0.022,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev156_337.27s_deep_impact.ogg
+157,338.43,339.61,1.18,-10.9,425,0.8,0.057,0.08,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev157_338.43s_mid_hit_or_warp.ogg
+158,339.61,340.37,0.76,-23.3,146,0.92,0.0,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev158_339.61s_deep_impact.ogg
+159,341.26,342.6,1.34,-13.3,538,0.66,0.112,0.2,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev159_341.26s_mid_hit_or_warp.ogg
+160,343.57,345.41,1.84,-12.4,73,0.98,0.013,0.08,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev160_343.57s_deep_impact.ogg
+161,345.9,361.26,15.36,-11.3,263,0.64,0.002,0.68,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev161_345.90s_sub_rumble_drone.ogg
+162,361.26,362.44,1.18,-23.9,138,0.89,0.0,0.16,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev162_361.26s_sub_rumble_drone.ogg
+163,362.44,363.1,0.66,-24.3,134,0.92,0.0,0.15,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev163_362.44s_sub_rumble_drone.ogg
+164,363.1,363.67,0.57,-24.9,151,0.96,0.0,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev164_363.10s_sub_rumble_drone.ogg
+165,363.67,364.3,0.63,-28.2,144,0.93,0.0,0.1,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev165_363.67s_deep_impact.ogg
+166,364.3,369.46,5.16,-10.7,455,0.68,0.073,2.47,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev166_364.30s_rising_charge_whoosh.ogg
+167,370.41,372.3,1.89,-10.4,140,0.95,0.038,0.57,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev167_370.41s_sub_rumble_drone.ogg
+168,372.3,372.9,0.6,-18.0,137,0.95,0.028,0.11,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev168_372.30s_deep_impact.ogg
+169,373.82,374.93,1.11,-13.2,600,0.67,0.001,0.67,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev169_373.82s_tonal_voice_or_creak.ogg
+170,374.93,377.93,3.0,-12.4,862,0.41,0.002,1.4,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev170_374.93s_tonal_voice_or_creak.ogg
+171,377.93,379.5,1.57,-14.2,332,0.77,0.001,0.04,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev171_377.93s_tonal_voice_or_creak.ogg
+172,382.63,383.99,1.36,-10.7,192,0.86,0.021,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev172_382.63s_sub_rumble_drone.ogg
+173,383.99,384.43,0.44,-11.1,161,0.79,0.007,0.32,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev173_383.99s_sub_rumble_drone.ogg
+174,384.43,385.3,0.87,-10.8,87,0.9,0.001,0.54,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev174_384.43s_sub_rumble_drone.ogg
+175,385.3,386.45,1.15,-10.8,63,0.94,0.0,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev175_385.30s_deep_impact.ogg
+176,387.28,389.72,2.44,-10.9,1335,0.28,0.155,0.33,bright_burst_laser,Special ability (laser/burst),raw_events/ev176_387.28s_bright_burst_laser.ogg
+177,390.41,391.08,0.67,-13.4,4139,0.0,0.324,0.06,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev177_390.41s_bright_shot_zap.ogg
+178,391.08,391.81,0.73,-14.5,4169,0.0,0.322,0.03,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev178_391.08s_bright_shot_zap.ogg
+179,391.81,392.45,0.64,-12.9,4221,0.0,0.316,0.04,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev179_391.81s_bright_shot_zap.ogg
+180,393.18,398.74,5.56,-10.3,427,0.56,0.071,2.64,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev180_393.18s_rising_charge_whoosh.ogg
+181,399.43,400.28,0.85,-12.0,961,0.63,0.152,0.69,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev181_399.43s_mid_hit_or_warp.ogg
+182,400.28,401.3,1.02,-12.5,945,0.73,0.307,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev182_400.28s_mid_hit_or_warp.ogg
+183,401.3,401.75,0.45,-12.0,480,0.75,0.042,0.3,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev183_401.30s_mid_hit_or_warp.ogg
+184,402.18,403.14,0.96,-9.6,520,0.7,0.14,0.58,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev184_402.18s_mid_hit_or_warp.ogg
+185,403.14,405.78,2.64,-10.9,183,0.93,0.008,0.68,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev185_403.14s_sub_rumble_drone.ogg
+186,406.61,409.25,2.64,-7.7,641,0.65,0.151,0.19,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev186_406.61s_mid_hit_or_warp.ogg
+187,410.61,415.8,5.19,-9.8,196,0.59,0.001,2.85,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev187_410.61s_sub_rumble_drone.ogg
+188,415.8,417.13,1.33,-11.1,233,0.34,0.002,0.15,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev188_415.80s_sub_rumble_drone.ogg
+189,417.13,419.46,2.33,-11.0,243,0.34,0.002,1.1,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev189_417.13s_sub_rumble_drone.ogg
+190,419.46,420.74,1.28,-11.4,203,0.62,0.001,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev190_419.46s_deep_impact.ogg
+191,421.63,424.31,2.68,-10.9,613,0.75,0.137,0.3,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev191_421.63s_mid_hit_or_warp.ogg
+192,425.19,429.09,3.9,-9.7,354,0.39,0.012,2.78,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev192_425.19s_rising_charge_whoosh.ogg
+193,429.09,430.3,1.21,-12.8,1461,0.33,0.21,0.02,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev193_429.09s_bright_shot_zap.ogg
+194,431.18,435.84,4.66,-11.6,632,0.55,0.074,0.08,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev194_431.18s_mid_hit_or_warp.ogg
+195,436.8,439.52,2.72,-12.5,146,0.86,0.018,0.08,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev195_436.80s_deep_impact.ogg
+196,439.52,441.12,1.6,-9.1,217,0.83,0.023,0.39,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev196_439.52s_sub_rumble_drone.ogg
+197,441.12,442.36,1.24,-12.2,108,0.9,0.01,0.08,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev197_441.12s_deep_impact.ogg
+198,442.36,442.85,0.49,-23.4,72,0.94,0.0,0.09,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev198_442.36s_deep_impact.ogg
+199,442.85,445.34,2.49,-9.1,367,0.67,0.046,0.22,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev199_442.85s_mid_hit_or_warp.ogg
+200,446.36,447.5,1.14,-11.6,723,0.77,0.183,0.05,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev200_446.36s_mid_hit_or_warp.ogg
+201,448.67,452.25,3.58,-12.0,2004,0.01,0.171,0.07,bright_burst_laser,Special ability (laser/burst),raw_events/ev201_448.67s_bright_burst_laser.ogg
+202,453.07,457.24,4.17,-11.5,1900,0.01,0.18,0.03,bright_burst_laser,Special ability (laser/burst),raw_events/ev202_453.07s_bright_burst_laser.ogg
+203,458.16,459.35,1.19,-12.3,415,0.81,0.135,0.19,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev203_458.16s_mid_hit_or_warp.ogg
+204,459.35,459.77,0.42,-14.4,70,0.96,0.003,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev204_459.35s_deep_impact.ogg
+205,459.77,460.76,0.99,-19.6,335,0.34,0.0,0.03,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev205_459.77s_mid_hit_or_warp.ogg
+206,460.76,461.77,1.01,-9.1,390,0.83,0.132,0.1,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev206_460.76s_mid_hit_or_warp.ogg
+207,461.77,462.29,0.52,-14.6,79,0.96,0.021,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev207_461.77s_sub_rumble_drone.ogg
+208,462.29,463.19,0.9,-19.5,650,0.32,0.012,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev208_462.29s_mid_hit_or_warp.ogg
+209,464.03,464.72,0.69,-11.7,190,0.87,0.025,0.14,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev209_464.03s_sub_rumble_drone.ogg
+210,464.72,465.65,0.93,-14.3,105,0.94,0.001,0.2,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev210_464.72s_sub_rumble_drone.ogg
+211,466.22,467.13,0.91,-12.2,513,0.35,0.018,0.18,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev211_466.22s_mid_hit_or_warp.ogg
+212,467.13,468.25,1.12,-12.1,122,0.9,0.007,0.28,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev212_467.13s_sub_rumble_drone.ogg
+213,468.92,470.6,1.68,-11.3,961,0.68,0.084,0.04,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev213_468.92s_mid_hit_or_warp.ogg
+214,475.77,476.94,1.17,-7.6,84,0.97,0.061,0.12,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev214_475.77s_sub_rumble_drone.ogg
+215,476.94,479.16,2.22,-11.4,85,0.94,0.004,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev215_476.94s_sub_rumble_drone.ogg
+216,479.16,481.51,2.35,-11.9,1177,0.04,0.025,0.21,bright_burst_laser,Special ability (laser/burst),raw_events/ev216_479.16s_bright_burst_laser.ogg
+217,481.83,483.34,1.51,-10.8,172,0.87,0.018,0.3,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev217_481.83s_sub_rumble_drone.ogg
+218,483.34,484.64,1.3,-9.7,94,0.87,0.002,0.68,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev218_483.34s_sub_rumble_drone.ogg
+219,484.64,485.6,0.96,-9.2,55,0.95,0.0,0.2,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev219_484.64s_sub_rumble_drone.ogg
+220,485.6,486.01,0.41,-16.5,54,0.95,0.0,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev220_485.60s_deep_impact.ogg
+221,486.83,487.29,0.46,-10.4,1130,0.0,0.003,0.33,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev221_486.83s_bright_shot_zap.ogg
+222,487.29,491.67,4.38,-11.2,1111,0.8,0.18,0.43,bright_burst_laser,Special ability (laser/burst),raw_events/ev222_487.29s_bright_burst_laser.ogg
+223,492.2,494.34,2.14,-9.7,220,0.8,0.003,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev223_492.20s_sub_rumble_drone.ogg
+224,494.82,496.04,1.22,-11.2,314,0.48,0.001,0.1,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev224_494.82s_tonal_voice_or_creak.ogg
+225,496.04,496.58,0.54,-17.6,224,0.72,0.0,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev225_496.04s_deep_impact.ogg
+226,497.69,498.86,1.17,-11.5,533,0.64,0.077,0.09,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev226_497.69s_mid_hit_or_warp.ogg
+227,499.6,500.59,0.99,-10.2,485,0.86,0.153,0.3,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev227_499.60s_mid_hit_or_warp.ogg
+228,500.59,500.88,0.29,-18.0,131,0.97,0.068,0.01,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev228_500.59s_deep_impact.ogg
+229,501.19,502.54,1.35,-11.2,166,0.91,0.047,0.07,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev229_501.19s_deep_impact.ogg
+230,503.12,504.57,1.45,-11.5,472,0.72,0.14,0.16,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev230_503.12s_mid_hit_or_warp.ogg
+231,505.02,506.62,1.6,-11.9,244,0.85,0.079,0.69,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev231_505.02s_sub_rumble_drone.ogg
+232,507.36,509.33,1.97,-10.1,185,0.88,0.035,0.26,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev232_507.36s_sub_rumble_drone.ogg
+233,509.74,510.18,0.44,-13.5,318,0.54,0.017,0.43,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev233_509.74s_mid_hit_or_warp.ogg
+234,510.18,511.32,1.14,-9.0,286,0.82,0.069,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev234_510.18s_deep_impact.ogg
+235,511.32,512.23,0.91,-14.9,137,0.9,0.009,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev235_511.32s_deep_impact.ogg
+236,512.78,513.75,0.97,-11.6,265,0.8,0.073,0.14,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev236_512.78s_sub_rumble_drone.ogg
+237,513.75,514.98,1.23,-14.2,144,0.97,0.305,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev237_513.75s_deep_impact.ogg
+238,515.29,517.45,2.16,-14.6,1161,0.47,0.19,0.33,bright_burst_laser,Special ability (laser/burst),raw_events/ev238_515.29s_bright_burst_laser.ogg
+239,517.45,518.75,1.3,-10.2,408,0.83,0.115,1.04,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev239_517.45s_rising_charge_whoosh.ogg
+240,518.75,519.64,0.89,-10.9,183,0.94,0.075,0.17,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev240_518.75s_sub_rumble_drone.ogg
+241,520.16,522.31,2.15,-10.0,384,0.82,0.088,1.2,rising_charge_whoosh,Awakening / transformation rise / charge ability,raw_events/ev241_520.16s_rising_charge_whoosh.ogg
+242,522.31,522.72,0.41,-11.0,149,0.96,0.018,0.09,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev242_522.31s_deep_impact.ogg
+243,522.72,523.29,0.57,-11.8,370,0.89,0.067,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev243_522.72s_mid_hit_or_warp.ogg
+244,523.61,524.29,0.68,-10.7,489,0.88,0.074,0.18,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev244_523.61s_mid_hit_or_warp.ogg
+245,524.29,526.45,2.16,-11.7,416,0.86,0.086,0.05,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev245_524.29s_mid_hit_or_warp.ogg
+246,526.45,528.0,1.55,-9.0,449,0.64,0.104,0.1,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev246_526.45s_mid_hit_or_warp.ogg
+247,528.83,530.37,1.54,-10.3,644,0.44,0.098,0.13,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev247_528.83s_mid_hit_or_warp.ogg
+248,531.15,532.83,1.68,-9.2,101,0.96,0.02,1.21,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev248_531.15s_sub_rumble_drone.ogg
+249,533.81,535.94,2.13,-13.8,73,0.97,0.011,0.91,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev249_533.81s_sub_rumble_drone.ogg
+250,535.94,537.95,2.01,-10.4,312,0.83,0.125,0.02,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev250_535.94s_mid_hit_or_warp.ogg
+251,539.11,540.09,0.98,-11.9,2655,0.03,0.313,0.46,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev251_539.11s_bright_shot_zap.ogg
+252,540.44,541.28,0.84,-13.2,2719,0.02,0.321,0.38,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev252_540.44s_bright_shot_zap.ogg
+253,541.28,544.37,3.09,-10.5,397,0.56,0.032,0.46,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev253_541.28s_mid_hit_or_warp.ogg
+254,544.37,547.32,2.95,-10.5,197,0.76,0.007,0.3,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev254_544.37s_sub_rumble_drone.ogg
+255,547.82,552.38,4.56,-10.3,173,0.82,0.0,0.37,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev255_547.82s_sub_rumble_drone.ogg
+256,553.0,553.49,0.49,-14.6,185,0.96,0.007,0.3,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev256_553.00s_sub_rumble_drone.ogg
+257,553.49,555.12,1.63,-15.2,223,0.95,0.009,0.48,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev257_553.49s_sub_rumble_drone.ogg
+258,555.12,555.95,0.83,-15.8,243,0.96,0.007,0.21,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev258_555.12s_sub_rumble_drone.ogg
+259,555.95,556.95,1.0,-13.4,278,0.94,0.007,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev259_555.95s_deep_impact.ogg
+260,556.95,557.73,0.78,-16.7,306,0.91,0.006,0.06,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev260_556.95s_mid_hit_or_warp.ogg
+261,558.48,559.13,0.65,-12.1,4289,0.04,0.408,0.33,bright_shot_zap,Weapon attack crack / special ability,raw_events/ev261_558.48s_bright_shot_zap.ogg
+262,559.13,562.15,3.02,-13.8,3647,0.39,0.249,0.18,bright_burst_laser,Special ability (laser/burst),raw_events/ev262_559.13s_bright_burst_laser.ogg
+263,564.54,567.29,2.75,-13.5,359,0.66,0.008,2.21,tonal_voice_or_creak,Berserker scream / damage reaction / creak,raw_events/ev263_564.54s_tonal_voice_or_creak.ogg
+264,567.29,568.3,1.01,-13.4,230,0.9,0.085,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev264_567.29s_deep_impact.ogg
+265,568.3,569.43,1.13,-12.3,73,0.98,0.019,0.91,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev265_568.30s_sub_rumble_drone.ogg
+266,569.43,569.82,0.39,-12.3,68,0.96,0.002,0.09,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev266_569.43s_deep_impact.ogg
+267,569.82,570.9,1.08,-13.5,74,0.92,0.0,0.38,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev267_569.82s_sub_rumble_drone.ogg
+268,570.9,571.29,0.39,-15.7,64,0.93,0.0,0.27,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev268_570.90s_sub_rumble_drone.ogg
+269,571.29,572.38,1.09,-16.7,96,0.88,0.0,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev269_571.29s_deep_impact.ogg
+270,573.46,575.01,1.55,-14.4,446,0.49,0.035,0.13,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev270_573.46s_mid_hit_or_warp.ogg
+271,575.01,577.65,2.64,-14.7,196,0.75,0.022,0.24,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev271_575.01s_sub_rumble_drone.ogg
+272,577.65,582.64,4.99,-14.9,284,0.79,0.098,0.06,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev272_577.65s_deep_impact.ogg
+273,583.08,594.51,11.43,-15.9,139,0.85,0.014,0.19,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev273_583.08s_sub_rumble_drone.ogg
+274,594.51,596.31,1.8,-9.8,221,0.86,0.058,0.56,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev274_594.51s_sub_rumble_drone.ogg
+275,596.31,598.9,2.59,-9.9,132,0.92,0.064,1.47,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev275_596.31s_sub_rumble_drone.ogg
+276,602.4,603.92,1.52,-10.6,167,0.84,0.016,0.15,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev276_602.40s_sub_rumble_drone.ogg
+277,603.92,604.66,0.74,-12.0,96,0.94,0.012,0.09,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev277_603.92s_deep_impact.ogg
+278,604.66,605.82,1.16,-14.4,119,0.86,0.005,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev278_604.66s_deep_impact.ogg
+279,605.82,606.47,0.65,-22.0,131,0.82,0.001,0.05,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev279_605.82s_deep_impact.ogg
+280,607.18,608.97,1.79,-11.9,120,0.92,0.014,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev280_607.18s_deep_impact.ogg
+281,610.26,613.78,3.52,-13.7,2214,0.1,0.197,0.95,bright_burst_laser,Special ability (laser/burst),raw_events/ev281_610.26s_bright_burst_laser.ogg
+282,614.62,618.33,3.71,-12.7,270,0.57,0.0,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev282_614.62s_sub_rumble_drone.ogg
+283,618.91,620.15,1.24,-13.1,328,0.8,0.06,0.2,mid_hit_or_warp,Warp/teleport ability / damage reaction,raw_events/ev283_618.91s_mid_hit_or_warp.ogg
+284,620.15,620.69,0.54,-20.4,161,0.89,0.091,0.13,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev284_620.15s_sub_rumble_drone.ogg
+285,620.69,621.19,0.5,-20.3,97,0.95,0.142,0.14,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev285_620.69s_sub_rumble_drone.ogg
+286,621.19,621.58,0.39,-25.8,186,0.94,0.193,0.02,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev286_621.19s_deep_impact.ogg
+287,621.58,621.82,0.24,-34.6,223,0.94,0.157,0.04,ambience_quiet,Ambient layer only,raw_events/ev287_621.58s_ambience_quiet.ogg
+288,622.82,623.31,0.49,-14.1,259,0.13,0.0,0.14,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev288_622.82s_sub_rumble_drone.ogg
+289,623.31,624.13,0.82,-15.8,256,0.12,0.0,0.12,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev289_623.31s_sub_rumble_drone.ogg
+290,624.13,625.68,1.55,-14.4,244,0.33,0.0,0.09,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev290_624.13s_deep_impact.ogg
+291,625.68,626.1,0.42,-14.8,241,0.4,0.0,0.16,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev291_625.68s_sub_rumble_drone.ogg
+292,626.1,626.69,0.59,-18.5,265,0.19,0.0,0.03,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev292_626.10s_deep_impact.ogg
+293,627.88,629.89,2.01,-10.5,81,0.96,0.021,1.31,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev293_627.88s_sub_rumble_drone.ogg
+294,629.89,631.56,1.67,-11.9,64,0.99,0.001,0.38,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev294_629.89s_sub_rumble_drone.ogg
+295,631.56,632.18,0.62,-12.7,44,1.0,0.0,0.42,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev295_631.56s_sub_rumble_drone.ogg
+296,632.18,632.95,0.77,-12.2,39,1.0,0.0,0.58,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev296_632.18s_sub_rumble_drone.ogg
+297,632.95,633.38,0.43,-11.5,33,1.0,0.0,0.11,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev297_632.95s_deep_impact.ogg
+298,633.38,633.99,0.61,-14.2,36,1.0,0.0,0.38,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev298_633.38s_sub_rumble_drone.ogg
+299,633.99,634.54,0.55,-13.7,34,1.0,0.0,0.34,sub_rumble_drone,Idle / awakening bed / chase bed,raw_events/ev299_633.99s_sub_rumble_drone.ogg
+300,634.54,634.93,0.39,-19.2,34,1.0,0.0,0.04,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev300_634.54s_deep_impact.ogg
+301,634.93,635.59,0.66,-21.4,33,1.0,0.0,0.0,deep_impact,Heavy impacts / footsteps / flail slam,raw_events/ev301_634.93s_deep_impact.ogg

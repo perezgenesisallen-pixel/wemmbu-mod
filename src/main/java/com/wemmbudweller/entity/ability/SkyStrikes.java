@@ -58,6 +58,7 @@ public final class SkyStrikes {
     public void startOrbital(ServerLevel level, WemmbuDwellerEntity mob, ServerPlayer target) {
         strikes.add(new Strike(target.getX(), target.getY(), target.getZ(), 70, 3.2F, true));
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 3.0F, 0.6F);
+        com.wemmbudweller.sound.LibrarySounds.chargeAt(level, target.getX(), target.getY(), target.getZ());   // library layer: the charge-up
         ModNetwork.sendTo(target, new GlitchPulsePacket(12, 0.6F));
     }
 
@@ -116,6 +117,7 @@ public final class SkyStrikes {
                 boolean blocks = s.orbital ? WemmbuConfig.ORBITAL_BLOCK_DAMAGE.get() : WemmbuConfig.BOMBER_BLOCK_DAMAGE.get();
                 level.explode(null, s.x, s.y, s.z, s.power, blocks ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
                 if (s.orbital) {
+                    com.wemmbudweller.sound.LibrarySounds.laserAt(level, s.x, s.y, s.z);   // library layer: the beam lands
                     LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
                     if (bolt != null) {
                         bolt.moveTo(s.x, s.y, s.z);

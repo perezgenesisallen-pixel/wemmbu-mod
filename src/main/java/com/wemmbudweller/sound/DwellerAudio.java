@@ -23,6 +23,7 @@ public final class DwellerAudio {
 
     private final WemmbuDwellerEntity mob;
     private final Map<SoundChannel, Loop> active = new EnumMap<>(SoundChannel.class);
+    private int growlWait = 10;
 
     public DwellerAudio(WemmbuDwellerEntity mob) { this.mob = mob; }
 
@@ -47,6 +48,18 @@ public final class DwellerAudio {
                     want.put(SoundChannel.DISTORT, new Loop(ModSounds.DISTORTED.get(), 0.55F, 1.0F));
                 }
             }
+            // sound library loops, on their own lanes and ON TOP of the original loops: a quiet idle bed while he is not hunting, the pounding chase loop while he hunts on the move
+            if (LibrarySounds.loopsOn()) {
+                float v = LibrarySounds.volume();
+                boolean moving = mob.getDeltaMovement().horizontalDistanceSqr() > 0.0006;
+                if (!hunting) {
+                    want.put(SoundChannel.LIB_IDLE, new Loop(ModSounds.LIB_IDLE.get(), 0.55F * v, 1.0F, 30, SoundFlags.ENGINE_LOOP | SoundFlags.NO_TAIL));
+                } else if (moving) {
+                    want.put(SoundChannel.LIB_CHASE, new Loop(ModSounds.LIB_CHASE_LOOP.get(), 0.8F * v, 1.0F, 12, SoundFlags.ENGINE_LOOP | SoundFlags.NO_TAIL));
+                    if (growlWait > 0) growlWait--;
+                    else if (mob.getRandom().nextInt(30) == 0) { LibrarySounds.growl(mob); growlWait = 30; }   // a growl every ~30 s on average, never closer than 15 s
+                }
+            }
         }
         for (SoundChannel ch : SoundChannel.values()) {
             if (!ch.loop || ch == SoundChannel.RAGE_LOOP) continue;
@@ -55,7 +68,7 @@ public final class DwellerAudio {
                 send(DwellerSoundPacket.stop(mob.getId(), ch));
                 active.remove(ch);
             } else if (need != null && (have == null || have.event != need.event)) {
-                send(DwellerSoundPacket.play(mob, ch, need.event, need.volume, need.pitch));
+                send(DwellerSoundPacket.playEx(mob, ch, need.event, need.volume, need.pitch, need.fade, need.flags));
                 active.put(ch, need);
             }
         }
@@ -84,11 +97,13 @@ public final class DwellerAudio {
     /** The activation scream (the provided clip, trimmed to exactly 1.5 s): one-shot, untouched by fades. */
     public void berserkScream() {
         send(DwellerSoundPacket.playEx(mob, SoundChannel.SCREAM, ModSounds.BERSERK_SCREAM.get(), 1.0F, 1.0F, 0, SoundFlags.NO_TAIL));
+        LibrarySounds.transform(mob);   // library layer under the scream (the scream itself is untouched and plays in full)
     }
 
     /** The short roar of the Rage Roar move (separate file, never the intro). */
     public void berserkRoar() {
         send(DwellerSoundPacket.playEx(mob, SoundChannel.SCREAM, ModSounds.BERSERK_ROAR.get(), 1.0F, 1.0F, 2, SoundFlags.NO_TAIL));
+        LibrarySounds.scream(mob);
     }
 
     /** Starts the gapless chase scream (engine loop). Does nothing if it is already running. */

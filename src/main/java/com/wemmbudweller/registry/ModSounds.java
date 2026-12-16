@@ -47,6 +47,24 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> BERSERK_SCREAM = reg("entity.dweller.berserk_scream");
     public static final RegistryObject<SoundEvent> BERSERK_LOOP = reg("entity.dweller.berserk_loop");
     public static final RegistryObject<SoundEvent> BERSERK_ROAR = reg("entity.dweller.berserk_roar");
+    // Sound library layers (see LibrarySounds): played on top of the original sounds
+    public static final RegistryObject<SoundEvent> LIB_IDLE = reg("entity.dweller.lib_idle");
+    public static final RegistryObject<SoundEvent> LIB_CHASE_LOOP = reg("entity.dweller.lib_chase_loop");
+    public static final RegistryObject<SoundEvent> LIB_GROWL = reg("entity.dweller.lib_growl");
+    public static final RegistryObject<SoundEvent> LIB_STEP = reg("entity.dweller.lib_step");
+    public static final RegistryObject<SoundEvent> LIB_SWING = reg("entity.dweller.lib_swing");
+    public static final RegistryObject<SoundEvent> LIB_CRACK = reg("entity.dweller.lib_crack");
+    public static final RegistryObject<SoundEvent> LIB_IMPACT = reg("entity.dweller.lib_impact");
+    public static final RegistryObject<SoundEvent> LIB_HURT = reg("entity.dweller.lib_hurt");
+    public static final RegistryObject<SoundEvent> LIB_AWAKEN = reg("entity.dweller.lib_awaken");
+    public static final RegistryObject<SoundEvent> LIB_TRANSFORM = reg("entity.dweller.lib_transform");
+    public static final RegistryObject<SoundEvent> LIB_SCREAM = reg("entity.dweller.lib_scream");
+    public static final RegistryObject<SoundEvent> LIB_WARP = reg("entity.dweller.lib_warp");
+    public static final RegistryObject<SoundEvent> LIB_TELEPORT = reg("entity.dweller.lib_teleport");
+    public static final RegistryObject<SoundEvent> LIB_CHARGE = reg("entity.dweller.lib_charge");
+    public static final RegistryObject<SoundEvent> LIB_LASER = reg("entity.dweller.lib_laser");
+    public static final RegistryObject<SoundEvent> LIB_SHOCKWAVE = reg("entity.dweller.lib_shockwave");
+    public static final RegistryObject<SoundEvent> LIB_ORB = reg("entity.dweller.lib_orb");
 
     private static RegistryObject<SoundEvent> reg(String name) {
         return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(WemmbuDwellerMod.MODID, name)));

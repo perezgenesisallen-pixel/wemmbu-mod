@@ -121,6 +121,29 @@ Dropped by the Dweller (guaranteed). Right-click to wear it on your head: Resist
 ## Sounds and fades (v1.1)
 Looping lanes (breath, stalk, distorted, chain) and voice/effect one-shots are driven by `DwellerAudio` (server) over `DwellerSoundPacket`, and played by `DwellerSoundInstance`/`DwellerSoundManager` (client). Fade-in, fade-out on stop/replace, longer despawn fade, and a tail fade using `sound_lengths.json` (also used to crossfade loops). Flail swings, impacts and footsteps are short vanilla sounds and are not fade-managed. Original .ogg files are unchanged; variants are made in `sounds.json` with pitch/volume entries.
 
+## v1.8 Sound library (mixed in from the sound-effect video)
+
+48 layered sounds were built from the 10-minute sound-effect video (`tools/sound_library`: the 302 raw clips with timestamps in
+`events_catalog.csv`, how each library sound was layered in `library_catalog.csv`, and the scripts). They are bundled in
+`assets/wemmbu_dweller/sounds/entity/dweller/library/` and registered as `entity.dweller.lib_*` sound events. They are **layers**: each one is
+played on top of the original sound that already plays at that moment, **no original sound was removed or changed**.
+
+| Where | Library layer |
+|---|---|
+| every footstep | `lib_step` (6 variants; louder while hunting / attacking / berserk) |
+| idle (not hunting) | `lib_idle` quiet looping bed (4 variants, engine loop) |
+| chase (hunting and moving) | `lib_chase_loop` pounding loop (3 variants) + `lib_growl` at the start of the hunt and now and then |
+| flail attacks | `lib_swing` (whoosh + hit, started 9 ticks before the impact so the hit lands on it), `lib_crack` on light impacts |
+| heavy impacts (slams, leap, Berserker smash / body slam / ground pound) | `lib_impact` (6 variants), `lib_shockwave` on the leap and the ground pound |
+| getting hit | `lib_hurt` (5 variants) |
+| awakening (first time he notices a player) | `lib_awaken` |
+| Berserker | `lib_transform` under the (untouched, fully played) intro scream; `lib_scream` with the Rage Roar |
+| abilities | `lib_teleport` (blink), `lib_warp` (vanish, time warp), `lib_charge` + `lib_laser` (orbital strike), `lib_orb` (spear throw) |
+
+Config (`config/wemmbu_dweller-common.toml`, section `soundLibrary`): `layers` (one-shots), `loops` (idle / chase loops), `volume` (0 to 2, default 0.7).
+Set `layers = false` to get exactly the original soundscape back. The two loops use their own sound lanes (`LIB_IDLE`, `LIB_CHASE`) so they never cut an original loop.
+Not tested in game: the sounds were classified and mixed from measurements, not by ear, so the levels and which clip suits which moment need a listen.
+
 ## Skin
 `tools/generate_skin.py` rebuilds the textures from the reference; `tools/verify_skin.py` compares them back to it. Reference images are in `reference/`.
 

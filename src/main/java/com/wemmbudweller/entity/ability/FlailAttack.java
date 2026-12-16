@@ -94,6 +94,10 @@ public final class FlailAttack {
         for (int s : type.swingTicks) {
             if (tick == s) play(level, mob, type.heavy ? ModSounds.FLAIL_SWING_HEAVY.get() : ModSounds.FLAIL_SWING.get(), 1.5F, 0.9F + level.random.nextFloat() * 0.15F);
         }
+        for (int imp : type.impacts) {
+            // sound library layer: whoosh + hit, started so that the hit inside the sample lands on the impact tick (the very short wind-ups get only the crack at the impact)
+            if (imp >= 10 && tick == imp - 9) com.wemmbudweller.sound.LibrarySounds.swing(mob, type.heavy);
+        }
         trail(level, mob);
 
         for (int i = 0; i < type.impacts.length; i++) {
@@ -217,6 +221,9 @@ public final class FlailAttack {
         // impact feedback
         play(level, mob, heavy ? ModSounds.FLAIL_SLAM.get() : ModSounds.FLAIL_IMPACT.get(), heavy ? 2.0F : 1.6F, 0.85F + level.random.nextFloat() * 0.2F);
         if (heavy) play(level, mob, ModSounds.HEAVY_STEP.get(), 1.2F, 0.6F);
+        if (heavy) com.wemmbudweller.sound.LibrarySounds.impact(mob, type == AttackType.LEAP ? 1.4F : 1.1F);
+        else com.wemmbudweller.sound.LibrarySounds.crack(mob);
+        if (type == AttackType.LEAP) com.wemmbudweller.sound.LibrarySounds.shockwave(mob);
         BlockPos below = BlockPos.containing(center).below();
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(below)), center.x, center.y + 0.1, center.z,
                 heavy ? 60 : 25, heavy ? 1.4 : 0.8, 0.1, heavy ? 1.4 : 0.8, 0.25);

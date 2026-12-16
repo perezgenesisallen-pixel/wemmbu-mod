@@ -121,6 +121,7 @@ public final class DwellerBrain {
         if (!awakened) {
             awakened = true;
             mob.audio().oneShot(SoundChannel.VOICE, ModSounds.AWAKEN.get(), 1.2F, 1.0F);
+            com.wemmbudweller.sound.LibrarySounds.awaken(mob);
         }
 
         // Berserker Fury Mode (hit tracking while it is dormant, the whole second phase once it is active)
@@ -378,6 +379,7 @@ public final class DwellerBrain {
         mob.audio().stopAll();   // every looping lane fades out instead of being cut
         if (fx) {
             mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.VANISH.get(), 1.0F, 0.8F + rnd.nextFloat() * 0.4F);
+            com.wemmbudweller.sound.LibrarySounds.warp(mob);
             level.sendParticles(ParticleTypes.SQUID_INK, mob.getX(), mob.getY() + 1.4, mob.getZ(), 30, 0.3, 1.2, 0.3, 0.03);
         }
         mob.setVanished(true);
@@ -426,6 +428,7 @@ public final class DwellerBrain {
         mob.setGlitchTicks(24);
         setState(DwellerState.HUNTING);
         mob.audio().oneShot(SoundChannel.VOICE, ModSounds.HUNT_START.get(), 2.0F, 1.0F);
+        com.wemmbudweller.sound.LibrarySounds.growl(mob);
         ModNetwork.sendTo(p, new GlitchPulsePacket(30, 1.0F));
     }
 
@@ -575,6 +578,7 @@ public final class DwellerBrain {
         cloakTicks = 200 + rnd.nextInt(200);
         updateEsp();
         mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.VANISH.get(), 0.6F, 1.3F);
+        com.wemmbudweller.sound.LibrarySounds.warp(mob);
     }
 
     private void stopCloak() {
@@ -634,6 +638,7 @@ public final class DwellerBrain {
         if (!level.noCollision(p, p.getBoundingBox().move(old.subtract(now)))) return false;
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, now.x, now.y + 1.0, now.z, 50, 0.4, 0.8, 0.4, 0.1);
         level.playSound(null, now.x, now.y, now.z, ModSounds.TELEPORT.get(), SoundSource.HOSTILE, 1.5F, 0.5F);
+        com.wemmbudweller.sound.LibrarySounds.warpAt(level, now.x, now.y, now.z);
         p.teleportTo(level, old.x, old.y, old.z, p.getYRot(), p.getXRot());
         p.fallDistance = 0;
         p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false));

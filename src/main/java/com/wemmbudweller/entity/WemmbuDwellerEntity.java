@@ -353,6 +353,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         boolean result = super.hurt(source, amount);
         if (result && !level().isClientSide && isAlive()) {
             setGlitchTicks(6);
+            com.wemmbudweller.sound.LibrarySounds.hurt(this);   // library layer on top of the original hurt sound
             dwellerBrain.berserk.onDwellerHurt((ServerLevel) level(), source, amount);   // hidden Berserker hit counter (server side)
             dwellerBrain.onHurt((ServerLevel) level(), source.getEntity());
         }
@@ -402,6 +403,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         if (isVanished()) return;
         boolean heavy = isHuntingMode() || getAttackTick() >= 0 || isBerserk();
         playSound(heavy ? ModSounds.HEAVY_STEP.get() : ModSounds.STEP.get(), heavy ? 0.9F : 0.55F, 0.8F + random.nextFloat() * 0.3F);
+        if (!level().isClientSide) com.wemmbudweller.sound.LibrarySounds.step(this, heavy);   // library layer on top of the original step
     }
 
     @Override

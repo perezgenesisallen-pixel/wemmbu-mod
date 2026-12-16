@@ -10,7 +10,9 @@ public enum SoundChannel {
     /** Berserker chase scream: an engine-looped, gapless loop that the Berserker controller starts and stops explicitly. */
     RAGE_LOOP(true),
     /** Berserker one-shot screams (activation scream and rage roar): played untouched, no fades. */
-    SCREAM(false);
+    SCREAM(false),
+    /** Sound library loops (idle bed, chase pounding): engine loops, on their own lanes so they never cut the original loops. Appended last so the ids of the other lanes do not change. */
+    LIB_IDLE(true), LIB_CHASE(true);
 
     public final boolean loop;
 

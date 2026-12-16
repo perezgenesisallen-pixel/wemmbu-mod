@@ -75,6 +75,10 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.BooleanValue DARKNESS_AURA;
     public static final ForgeConfigSpec.BooleanValue AURA_PARTICLES;
 
+    // Sound library layers (sounds mixed from the sound-effect video, played on top of the original sounds)
+    public static final ForgeConfigSpec.BooleanValue LIBRARY_SOUNDS, LIBRARY_LOOPS;
+    public static final ForgeConfigSpec.DoubleValue LIBRARY_VOLUME;
+
     // Berserker Fury Mode
     public static final ForgeConfigSpec.BooleanValue BERSERK_ENABLED, BERSERK_ONCE_PER_ENCOUNTER, BERSERK_BLOCK_BREAKING;
     public static final ForgeConfigSpec.BooleanValue BERSERK_GRAB, BERSERK_GROUND_POUND, BERSERK_LUNGE, BERSERK_FERAL, BERSERK_STARE, BERSERK_ROAR, BERSERK_HEAD_TRACK;
@@ -247,6 +251,12 @@ public final class WemmbuConfig {
         BERSERK_STARE = b.comment("Unsettling Stare").define("unsettlingStare", true);
         BERSERK_ROAR = b.comment("Rage Roar").define("rageRoar", true);
         BERSERK_HEAD_TRACK = b.comment("Unnatural Head Tracking (the head stays on you while he runs a curved line).").define("headTracking", true);
+        b.pop();
+
+        b.comment("Sound library: layered sounds built from the sound-effect video (idle, steps, chase, attacks, impacts, hurt, awakening, Berserker, abilities). They are played ON TOP of the original sounds; nothing is replaced.").push("soundLibrary");
+        LIBRARY_SOUNDS = b.comment("Play the library layers (one-shots: steps, swings, impacts, hurt, awakening, transformation, abilities).").define("layers", true);
+        LIBRARY_LOOPS = b.comment("Play the library's idle bed and chase loop (needs 'layers').").define("loops", true);
+        LIBRARY_VOLUME = b.comment("Volume multiplier of every library layer (the originals are not changed).").defineInRange("volume", 0.7D, 0.0D, 2.0D);
         b.pop();
 
         SPEC = b.build();

@@ -1,0 +1,49 @@
+file,category,duration_s,peak_dBFS,rms_dBFS,type,recipe (source event ids = events_catalog.csv)
+idle_1.ogg,Idle,7.4,-10.5,-21.1,loop,low-passed sub bed #24(45.68-54.24s) + creak/tone #2(0.82-1.92s) pitch 0.75
+idle_2.ogg,Idle,7.25,-10.5,-20.7,loop,low-passed sub bed #78(157.85-163.24s) + creak/tone #8(11.09-16.48s) pitch 0.75
+idle_3.ogg,Idle,7.06,-10.5,-24.6,loop,low-passed sub bed #105(229.08-233.32s) + creak/tone #29(61.55-67.67s) pitch 0.75
+idle_4.ogg,Idle,6.24,-10.5,-23.1,loop,low-passed sub bed #187(410.61-415.80s) + creak/tone #30(69.00-74.84s) pitch 0.75
+step_1.ogg,Walking,1.15,-1.0,-10.7,one-shot,"impact #234(510.18-511.32s) pitch 0.78, lowpass 400 Hz + debris top + sub thud"
+step_2.ogg,Walking,0.62,-1.0,-11.3,one-shot,"impact #92(194.62-195.19s) pitch 0.92, lowpass 400 Hz + debris top + sub thud"
+step_3.ogg,Walking,1.05,-1.0,-11.9,one-shot,"impact #26(56.14-56.88s) pitch 0.70, lowpass 400 Hz + debris top + sub thud"
+step_4.ogg,Walking,0.99,-1.0,-8.0,one-shot,"impact #109(238.16-239.62s) pitch 0.91, lowpass 400 Hz + debris top + sub thud"
+step_5.ogg,Walking,0.77,-1.0,-12.4,one-shot,"impact #34(90.88-91.61s) pitch 0.90, lowpass 400 Hz + debris top + sub thud"
+step_6.ogg,Walking,1.09,-1.0,-12.9,one-shot,"impact #151(325.52-326.68s) pitch 0.82, lowpass 400 Hz + debris top + sub thud"
+chase_loop_1.ogg,Chasing,5.46,-1.9,-13.2,loop,stomp cadence 0.72 s from 8 impacts over sub bed #32(80.86-87.52s)
+chase_loop_2.ogg,Chasing,5.46,-1.9,-12.4,loop,stomp cadence 0.72 s from 8 impacts over sub bed #68(143.32-148.97s)
+chase_loop_3.ogg,Chasing,5.46,-1.9,-14.0,loop,stomp cadence 0.72 s from 8 impacts over sub bed #78(157.85-163.24s)
+chase_growl_1.ogg,Chasing,4.99,-1.0,-10.9,one-shot,"tonal source #29(61.55-67.67s) pitch 0.8, saturated"
+chase_growl_2.ogg,Chasing,4.99,-1.0,-12.0,one-shot,"tonal source #30(69.00-74.84s) pitch 0.8, saturated"
+chase_growl_3.ogg,Chasing,4.37,-1.0,-12.9,one-shot,"tonal source #31(76.37-79.90s) pitch 0.8, saturated"
+weapon_swing_hit_1.ogg,Weapon attacks,1.45,-1.0,-11.7,one-shot,whoosh #7(8.92-10.51s) + hit #99(209.73-211.01s) at 0.45 s
+weapon_swing_hit_2.ogg,Weapon attacks,1.02,-1.0,-13.2,one-shot,whoosh #53(115.76-116.91s) + hit #92(194.62-195.19s) at 0.45 s
+weapon_swing_hit_3.ogg,Weapon attacks,1.06,-1.0,-14.7,one-shot,whoosh #60(128.42-134.12s) + hit #141(315.88-316.31s) at 0.45 s
+weapon_swing_hit_4.ogg,Weapon attacks,1.18,-1.0,-14.8,one-shot,whoosh #155(334.81-337.27s) + hit #26(56.14-56.88s) at 0.45 s
+weapon_swing_hit_5.ogg,Weapon attacks,1.03,-1.0,-12.8,one-shot,whoosh #166(364.30-369.46s) + hit #129(294.88-295.45s) at 0.45 s
+weapon_flail_crack_1.ogg,Weapon attacks,0.61,-1.0,-11.6,one-shot,impact #128(294.26-294.88s) + bright crack #10(24.56-25.65s)
+weapon_flail_crack_2.ogg,Weapon attacks,1.06,-1.0,-15.1,one-shot,impact #151(325.52-326.68s) + bright crack #11(25.65-26.07s)
+weapon_flail_crack_3.ogg,Weapon attacks,0.79,-1.0,-13.8,one-shot,impact #126(293.02-293.82s) + bright crack #12(26.07-27.40s)
+impact_heavy_1.ogg,Heavy impacts,1.67,-1.0,-11.4,one-shot,impact #234(510.18-511.32s) pitch 0.68 + sub layer + debris top
+impact_heavy_2.ogg,Heavy impacts,2.67,-1.0,-12.3,one-shot,impact #95(203.41-205.21s) pitch 0.67 + sub layer + debris top
+impact_heavy_3.ogg,Heavy impacts,0.85,-1.0,-12.1,one-shot,impact #92(194.62-195.19s) pitch 0.66 + sub layer + debris top
+impact_heavy_4.ogg,Heavy impacts,2.43,-1.0,-10.5,one-shot,impact #280(607.18-608.97s) pitch 0.71 + sub layer + debris top
+impact_heavy_5.ogg,Heavy impacts,1.01,-1.0,-12.0,one-shot,impact #26(56.14-56.88s) pitch 0.73 + sub layer + debris top
+impact_heavy_6.ogg,Heavy impacts,3.65,-1.0,-11.4,one-shot,impact #195(436.80-439.52s) pitch 0.74 + sub layer + debris top
+hurt_1.ogg,Damage reactions,0.49,-1.0,-13.4,one-shot,voice/mid #0(0.02-0.41s) pitch 0.9 + thump
+hurt_2.ogg,Damage reactions,1.76,-1.0,-12.7,one-shot,voice/mid #3(1.92-3.47s) pitch 0.8 + thump
+hurt_3.ogg,Damage reactions,0.81,-1.0,-15.7,one-shot,voice/mid #6(8.25-8.92s) pitch 0.85 + thump
+hurt_4.ogg,Damage reactions,0.9,-1.0,-15.1,one-shot,voice/mid #55(119.61-120.46s) pitch 0.95 + thump
+hurt_5.ogg,Damage reactions,0.56,-1.0,-14.3,one-shot,voice/mid #69(149.52-149.95s) pitch 0.75 + thump
+awaken_1.ogg,Awakening,8.95,-1.0,-14.6,one-shot,sub bed #68(143.32-148.97s) + rise #7(8.92-10.51s) + creak #8(11.09-16.48s) + impact #23(42.13-44.57s) @5.5 s
+awaken_2.ogg,Awakening,8.96,-1.0,-15.6,one-shot,sub bed #78(157.85-163.24s) + rise #53(115.76-116.91s) + creak #29(61.55-67.67s) + impact #95(203.41-205.21s) @5.5 s
+berserker_transform_1.ogg,Berserker transformation,6.95,-1.0,-13.7,one-shot,rumble #79(163.61-167.80s) + charge #60(128.42-134.12s) + growl #30(69.00-74.84s) + 2 impacts
+berserker_transform_2.ogg,Berserker transformation,6.98,-1.0,-12.9,one-shot,rumble #87(179.14-188.13s) + charge #155(334.81-337.27s) + growl #31(76.37-79.90s) + 2 impacts
+berserker_scream_1.ogg,Berserker screaming,8.55,-1.0,-7.2,one-shot,"source #101(217.27-226.44s) pitch 0.7, heavy saturation + octave-down layer"
+berserker_scream_2.ogg,Berserker screaming,6.87,-1.0,-6.7,one-shot,"source #100(211.01-216.52s) pitch 0.8, heavy saturation + octave-down layer"
+berserker_scream_3.ogg,Berserker screaming,9.97,-1.0,-10.7,one-shot,"source #29(61.55-67.67s) pitch 0.6, heavy saturation + octave-down layer"
+ability_warp.ogg,Special abilities,1.46,-1.0,-15.7,one-shot,#7(8.92-10.51s) + #53(115.76-116.91s) (pitch 1.2)
+ability_teleport.ogg,Special abilities,2.98,-1.0,-12.6,one-shot,#60(128.42-134.12s) + #155(334.81-337.27s) (pitch 1.2)
+ability_charge_blaster.ogg,Special abilities,2.94,-1.0,-10.1,one-shot,#166(364.30-369.46s) + #180(393.18-398.74s) (pitch 1.2)
+ability_laser_burst.ogg,Special abilities,2.27,-1.0,-16.5,one-shot,#48(101.15-103.51s) + #13(27.40-27.82s)
+ability_shockwave.ogg,Special abilities,4.02,-1.0,-13.2,one-shot,#195(436.80-439.52s) + #7(8.92-10.51s)
+ability_orb_throw.ogg,Special abilities,2.31,-1.0,-14.4,one-shot,#54(117.28-119.61s) + #15(28.29-28.92s)

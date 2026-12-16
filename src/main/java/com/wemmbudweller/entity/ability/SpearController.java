@@ -411,6 +411,7 @@ public final class SpearController {
         missingTicks = 0;
         mob.setSpearAway(1);
         mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.SPEAR_THROW.get(), 1.8F, w == Weapon.NETHERITE ? 0.7F : 1.0F);
+        com.wemmbudweller.sound.LibrarySounds.orb(mob);
         level.sendParticles(w == Weapon.NETHERITE ? SpearFx.VIOLET : SpearFx.CYAN, from.x, from.y, from.z, 14, 0.25, 0.25, 0.25, 0.0);
     }
 

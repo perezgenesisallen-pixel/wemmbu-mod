@@ -53,6 +53,7 @@ public final class TeleportAbility {
         if (fx) {
             puff(level, dest, mob.getBbHeight());
             mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.TELEPORT.get(), 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
+            com.wemmbudweller.sound.LibrarySounds.teleport(mob);
             mob.setGlitchTicks(8 + level.random.nextInt(8));
         }
     }

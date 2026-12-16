@@ -417,5 +417,361 @@
         "attenuation_distance": 56
       }
     ]
+  },
+  "entity.dweller.lib_idle": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/idle_1",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/idle_2",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/idle_3",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 24
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/idle_4",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "entity.dweller.lib_chase_loop": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_loop_1",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_loop_2",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_loop_3",
+        "volume": 0.9,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.dweller.lib_growl": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_growl_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_growl_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/chase_growl_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.lib_step": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_4",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_5",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/step_6",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "entity.dweller.lib_swing": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_swing_hit_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_swing_hit_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_swing_hit_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_swing_hit_4",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_swing_hit_5",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.dweller.lib_crack": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_flail_crack_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_flail_crack_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/weapon_flail_crack_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "entity.dweller.lib_impact": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_4",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_5",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/impact_heavy_6",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_hurt": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/hurt_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/hurt_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/hurt_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/hurt_4",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/hurt_5",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "entity.dweller.lib_awaken": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/awaken_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/awaken_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_transform": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/berserker_transform_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/berserker_transform_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "entity.dweller.lib_scream": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/berserker_scream_1",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/berserker_scream_2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      },
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/berserker_scream_3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "entity.dweller.lib_warp": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_warp",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.lib_teleport": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_teleport",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.lib_charge": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_charge_blaster",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_laser": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_laser_burst",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_shockwave": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_shockwave",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 56
+      }
+    ]
+  },
+  "entity.dweller.lib_orb": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/ability_orb_throw",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
   }
 }
