@@ -503,11 +503,18 @@ public final class DwellerBrain {
                 if (AttackType.FORWARD.allowedCrouched(depth)) return AttackType.FORWARD;
                 return dist < 6 && AttackType.RUNNING.allowedCrouched(depth) ? AttackType.RUNNING : null;
             }
+            AttackType v = pickVariantAttack(depth);
+            if (v != null) return remember(v);
             int r = rnd.nextInt(total);
             for (int i = 0; i < types.length; i++) {
-                if ((r -= weights[i]) < 0) return types[i];
+                if ((r -= weights[i]) < 0) return remember(types[i]);
             }
-            return AttackType.FORWARD;
+            return remember(AttackType.FORWARD);
+        }
+        // mid range: the lunging stab closes the gap in one sudden move
+        if (WemmbuConfig.ANIM_VARIANTS.get() && depth <= 0.02F && dist >= WemmbuConfig.FLAIL_REACH.get() + 0.3D
+                && dist <= WemmbuConfig.FLAIL_REACH.get() + 3.2D && lastAttackA != AttackType.LUNGE_STAB.id && rnd.nextFloat() < 0.04F) {
+            return remember(AttackType.LUNGE_STAB);
         }
         boolean run = WemmbuConfig.RUNNING_ATTACK_ENABLED.get() && AttackType.RUNNING.allowedCrouched(depth);
         boolean leap = WemmbuConfig.LEAP_ENABLED.get() && AttackType.LEAP.allowedCrouched(depth);
@@ -516,6 +523,38 @@ public final class DwellerBrain {
             if (leap && (!run || rnd.nextBoolean())) return AttackType.LEAP;
             return AttackType.RUNNING;
         }
+        return null;
+    }
+
+    private int lastAttackA = -1, lastAttackB = -1;
+
+    private AttackType remember(AttackType t) {
+        lastAttackB = lastAttackA;
+        lastAttackA = t.id;
+        return t;
+    }
+
+    private static final AttackType[] VARIANT_ATTACKS = {AttackType.OVERHEAD_WHIRL, AttackType.REAPER_SWEEP, AttackType.HAMMER_DROP, AttackType.CROOKED_SWING,
+            AttackType.TWO_HAND_SMASH, AttackType.DELAYED_WINDUP, AttackType.SNAP_STRIKE};
+    private static final int[] VARIANT_WEIGHTS = {18, 14, 10, 14, 12, 12, 16};
+
+    /**
+     * The added attack variants (standing only): with the configured chance one of them is drawn, by weight, never the same as either of the
+     * last two attacks. Returns null for "use the classic draw", which is also what happens when the feature is off.
+     */
+    private AttackType pickVariantAttack(float depth) {
+        if (!WemmbuConfig.ANIM_VARIANTS.get() || depth > 0.02F) return null;
+        if (rnd.nextInt(100) >= WemmbuConfig.VARIANT_ATTACK_CHANCE.get()) return null;
+        int total = 0;
+        int[] w = new int[VARIANT_ATTACKS.length];
+        for (int i = 0; i < w.length; i++) {
+            int id = VARIANT_ATTACKS[i].id;
+            w[i] = id == lastAttackA || id == lastAttackB ? 0 : VARIANT_WEIGHTS[i];
+            total += w[i];
+        }
+        if (total <= 0) return null;
+        int r = rnd.nextInt(total);
+        for (int i = 0; i < w.length; i++) if ((r -= w[i]) < 0) return VARIANT_ATTACKS[i];
         return null;
     }
 

@@ -48,6 +48,13 @@ public final class DwellerMotion {
         /** parameters of the previous Berserker state to blend from (or null), and how far the blend is (0..1) */
         public float[] blendFrom;
         public float blendT = 1.0F;
+        /**
+         * Animation variant layer ({@link com.wemmbudweller.entity.anim.VariantPose}): the variant id (0 = none), ticks since it started
+         * (partial tick included), a per-activation seed, the head aim in radians relative to the body (toward the nearest player / the
+         * attacker), and the variant that was just replaced, which fades out (its weight goes 1 to 0 over a few ticks).
+         */
+        public int variant, variantSeed, variantPrev, variantPrevSeed;
+        public float variantT, variantAim, variantPrevT, variantPrevW;
     }
 
     /** Output angles (radians) and offsets for every part. */
@@ -99,7 +106,12 @@ public final class DwellerMotion {
     // ---------------------------------------------------------------------------------- main entry
     public static void compute(In in, Out o) {
         o.crouchArmSet = false;
+        // an idle variant may freeze the small idle motion for a while (the age the base pose is evaluated at), then let it run again
+        float realAge = in.age;
+        in.age = com.wemmbudweller.entity.anim.VariantPose.bodyAge(in);
         body(in, in.atk, o);
+        in.age = realAge;
+        com.wemmbudweller.entity.anim.VariantPose.apply(in, o);     // idle / walk / chase / hurt variants (additive; nothing while berserk, attacking or crouched)
         boolean berserk = in.berserk != 0;
         o.mouth = 0.0F; o.rage = 0.0F; o.shake = 0.0F; o.mouthReach = 1.0F; o.jawReach = 1.0F;
         if (berserk) BerserkPose.apply(in, o);     // replaces the standing pose; crouching below still blends on top of it
@@ -230,6 +242,8 @@ public final class DwellerMotion {
         o.chestZ = 0.06F + sin(age * 0.07F) * 0.03F;      // uneven shoulders
         o.neckAX = 0.18F * lean + 0.20F;
         o.neckBX = 0.06F + 0.08F * lean;
+        o.neckAY = 0.0F;
+        o.neckBY = 0.0F;
         o.neckAZ = 0.05F + sin(age * 0.04F) * 0.04F;
         o.neckBZ = 0.04F;
         float spineSum = o.pelX + o.waistX + o.chestX + o.neckAX + o.neckBX;
@@ -301,6 +315,9 @@ public final class DwellerMotion {
         o.ragA = -lean * 0.5F + sin(age * 0.09F) * 0.08F + s * 0.3F * amt;
         o.ragB = -lean * 0.5F + sin(age * 0.11F + 2.0F) * 0.1F - s * 0.25F * amt;
         o.cape = lean * 0.3F + sin(age * 0.08F) * 0.1F + amt * 0.55F;
+
+        // the extra channels of the added attack variants (roll, knees, left arm, two-handed grip); nothing for the original attacks
+        if (attacking && type.extras) AttackExtras.apply(in, atk, type, o);
     }
 
     // ---------------------------------------------------------------------------------- spear

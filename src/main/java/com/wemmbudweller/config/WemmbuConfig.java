@@ -78,6 +78,8 @@ public final class WemmbuConfig {
     // Sound library layers (sounds mixed from the sound-effect video, played on top of the original sounds)
     public static final ForgeConfigSpec.BooleanValue LIBRARY_SOUNDS, LIBRARY_LOOPS;
     public static final ForgeConfigSpec.DoubleValue LIBRARY_VOLUME;
+    public static final ForgeConfigSpec.BooleanValue ANIM_VARIANTS;
+    public static final ForgeConfigSpec.IntValue VARIANT_ATTACK_CHANCE;
 
     // Berserker Fury Mode
     public static final ForgeConfigSpec.BooleanValue BERSERK_ENABLED, BERSERK_ONCE_PER_ENCOUNTER, BERSERK_BLOCK_BREAKING;
@@ -257,6 +259,11 @@ public final class WemmbuConfig {
         LIBRARY_SOUNDS = b.comment("Play the library layers (one-shots: steps, swings, impacts, hurt, awakening, transformation, abilities).").define("layers", true);
         LIBRARY_LOOPS = b.comment("Play the library's idle bed and chase loop (needs 'layers').").define("loops", true);
         LIBRARY_VOLUME = b.comment("Volume multiplier of every library layer (the originals are not changed).").defineInRange("volume", 0.7D, 0.0D, 2.0D);
+        b.pop();
+
+        b.comment("Animation variants: extra idle / walk / chase / damage-reaction animations and 8 more weapon attacks, all chosen on the server and synced to every client. The base animations are untouched.").push("animationVariants");
+        ANIM_VARIANTS = b.comment("Master switch. Off = only the original animations and the 4 original close-range attacks.").define("enabled", true);
+        VARIANT_ATTACK_CHANCE = b.comment("Percent of close-range attacks that use one of the 8 added attack variants (the rest use the classic weights above).").defineInRange("attackChance", 45, 0, 100);
         b.pop();
 
         SPEC = b.build();

@@ -12,7 +12,25 @@ public enum AttackType {
     HORIZONTAL(3, 38, new int[]{18}, new int[]{14}, false, true),
     COMBO(4, 62, new int[]{9, 20, 38}, new int[]{7, 16, 34}, true, true),
     AMBUSH(5, 46, new int[]{25}, new int[]{22}, true, false),
-    LEAP(6, 46, new int[]{26}, new int[]{22}, true, false);
+    LEAP(6, 46, new int[]{26}, new int[]{22}, true, false),
+
+    // ---- attack variants added in v1.8 (animation variants). Each has its own timing, body movement, weapon path and impact tick(s); the original attacks above are untouched.
+    /** Fast overhead swing: the flail is whirled over the head, then chopped forward. */
+    OVERHEAD_WHIRL(7, 40, new int[]{22}, new int[]{9, 18}, false, true, true),
+    /** Horizontal reaping sweep: backhand across the body to the right, then a forehand return (two hits). */
+    REAPER_SWEEP(8, 50, new int[]{16, 31}, new int[]{13, 28}, false, true, true),
+    /** Heavy downward strike: he rises tall, the flail shakes overhead, then the whole body folds down onto it. */
+    HAMMER_DROP(9, 60, new int[]{36}, new int[]{31}, true, true, true),
+    /** Sideways crooked swing: the spine bends into an S, knees give way alternately, diagonal low-to-high swing. */
+    CROOKED_SWING(10, 42, new int[]{20}, new int[]{16}, false, true, true),
+    /** Sudden lunging attack: a coil and an explosive lunge with the flail thrust straight out. */
+    LUNGE_STAB(11, 30, new int[]{11}, new int[]{8}, false, false, true),
+    /** Two-handed powerful strike: the left hand takes the handle, torso arches back, both arms smash down. */
+    TWO_HAND_SMASH(12, 58, new int[]{31}, new int[]{27}, true, true, true),
+    /** Delayed attack with an unnatural wind-up: a long, trembling, lolling-headed pause, then a sudden strike. */
+    DELAYED_WINDUP(13, 68, new int[]{47}, new int[]{43}, false, true, true),
+    /** Quick surprise attack: almost no wind-up, a short lash. */
+    SNAP_STRIKE(14, 22, new int[]{6}, new int[]{3}, false, true, true);
 
     /** Extra ticks of stumbling when the final impact hit nothing. */
     public static final int MISS_TICKS = 30;
@@ -23,8 +41,13 @@ public enum AttackType {
     public final int[] swingTicks;
     public final boolean heavy;
     public final boolean planted;
+    /** True for the v1.8 attack variants: their extra body channels ({@link AttackExtras}) are applied on top of the {@link FlailPose} keys. */
+    public final boolean extras;
 
-    AttackType(int id, int total, int[] impacts, int[] swingTicks, boolean heavy, boolean planted) {
+    AttackType(int id, int total, int[] impacts, int[] swingTicks, boolean heavy, boolean planted) { this(id, total, impacts, swingTicks, heavy, planted, false); }
+
+    AttackType(int id, int total, int[] impacts, int[] swingTicks, boolean heavy, boolean planted, boolean extras) {
+        this.extras = extras;
         this.id = id;
         this.total = total;
         this.impacts = impacts;

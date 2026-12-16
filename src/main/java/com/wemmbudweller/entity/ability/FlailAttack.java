@@ -131,6 +131,14 @@ public final class FlailAttack {
             case COMBO -> tick < 6 || (tick >= 10 && tick < 15) || (tick >= 27 && tick < 33);
             case AMBUSH -> tick < 22;
             case LEAP -> tick < 18;
+            case OVERHEAD_WHIRL -> tick < 19;
+            case REAPER_SWEEP -> tick < 13 || (tick >= 22 && tick < 27);
+            case HAMMER_DROP -> tick < 30;
+            case CROOKED_SWING -> tick < 16;
+            case LUNGE_STAB -> tick < 7;
+            case TWO_HAND_SMASH -> tick < 26;
+            case DELAYED_WINDUP -> tick < 40;
+            case SNAP_STRIKE -> tick < 4;
         };
     }
 
@@ -156,6 +164,14 @@ public final class FlailAttack {
             case COMBO -> (t >= 3 && t <= 9) ? 0.22 : ((t >= 12 && t <= 19) ? 0.16 : ((t >= 28 && t <= 37) ? 0.20 : 0.0));
             case AMBUSH -> t >= 1 && t <= 24 ? 0.58 : (t > 24 && t <= 34 ? 0.4 * (1.0 - (t - 24) / 10.0) : 0.0);
             case LEAP -> t >= 6 && t <= 25 ? 0.5 : 0.0;
+            case OVERHEAD_WHIRL -> t >= 14 && t <= 22 ? 0.10 : 0.0;
+            case REAPER_SWEEP -> (t >= 8 && t <= 16) || (t >= 24 && t <= 31) ? 0.12 : 0.0;
+            case HAMMER_DROP -> t >= 26 && t <= 34 ? 0.12 : 0.0;
+            case CROOKED_SWING -> t >= 8 && t <= 19 ? 0.14 : 0.0;
+            case LUNGE_STAB -> t >= 4 && t <= 11 ? 0.65 : (t > 11 && t <= 18 ? 0.35 * (1.0 - (t - 11) / 7.0) : 0.0);
+            case TWO_HAND_SMASH -> t >= 22 && t <= 30 ? 0.10 : 0.0;
+            case DELAYED_WINDUP -> t >= 44 && t <= 47 ? 0.20 : 0.0;
+            case SNAP_STRIKE -> t >= 2 && t <= 6 ? 0.20 : 0.0;
         };
     }
 
@@ -196,6 +212,9 @@ public final class FlailAttack {
             case HORIZONTAL -> Shape.ARC;
             case OVERHEAD, AMBUSH, LEAP -> Shape.RING;
             case COMBO -> idx == 0 ? Shape.CONE : (idx == 1 ? Shape.ARC : Shape.RING);
+            case REAPER_SWEEP, CROOKED_SWING -> Shape.ARC;
+            case HAMMER_DROP, TWO_HAND_SMASH -> Shape.RING;
+            case OVERHEAD_WHIRL, LUNGE_STAB, DELAYED_WINDUP, SNAP_STRIKE -> Shape.CONE;
         };
     }
 
@@ -207,6 +226,14 @@ public final class FlailAttack {
             case AMBUSH -> 1.35F;
             case COMBO -> idx == 2 ? 1.3F : 0.7F;
             case LEAP -> 1.2F + (float) Math.min(1.5, Math.max(0.0, peakY - mob.getY()) * 0.15);   // mace rule: more fall, more damage
+            case OVERHEAD_WHIRL -> 1.15F;
+            case REAPER_SWEEP -> 0.85F;
+            case HAMMER_DROP -> 1.7F;
+            case CROOKED_SWING -> 1.0F;
+            case LUNGE_STAB -> 1.1F;
+            case TWO_HAND_SMASH -> 1.6F;
+            case DELAYED_WINDUP -> 1.35F;
+            case SNAP_STRIKE -> 0.8F;
         };
     }
 

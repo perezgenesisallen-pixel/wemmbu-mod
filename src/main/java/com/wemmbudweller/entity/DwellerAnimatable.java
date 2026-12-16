@@ -61,4 +61,13 @@ public interface DwellerAnimatable {
 
     /** {@link com.wemmbudweller.entity.berserk.BerserkFlags} bits: red eyes, head shake, screaming, free head, lift tier. */
     default int getBerserkFlags() { return 0; }
+
+    /** {@link com.wemmbudweller.entity.anim.AnimVariant} id of the idle / walk / chase / hurt variant playing now, 0 for none. */
+    default int getVariantId() { return 0; }
+
+    /** World game time at which that variant started. */
+    default long getVariantSince() { return 0L; }
+
+    /** Head aim of the variant in degrees relative to the body (toward the nearest player / the attacker). */
+    default float getVariantAim() { return 0.0F; }
 }

@@ -402,6 +402,62 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
 
     private static float postureNotice(Object e) { return e instanceof DwellerAnimatable a ? posture(e, a, a.getPostureDepth(0.0F)).notice : 0.0F; }
 
+    // Animation variants: the client plays whatever the server synced (id + start time + head aim); this keeps the variant that was just replaced
+    // so it fades out over a few ticks, and smooths the aim so a moving player does not make the head jump.
+    private static final class VariantMemory {
+        int id, prevId, seed, prevSeed;
+        long since = Long.MIN_VALUE;
+        long switchedAt = Long.MIN_VALUE;
+        float prevFrozenT, aim = Float.NaN;
+    }
+    private static final java.util.Map<Object, VariantMemory> VARIANTS = new java.util.WeakHashMap<>();
+    private static final float VARIANT_FADE = 8.0F;
+
+    private void feedVariant(T e, float partial, float age) {
+        in.variant = 0; in.variantPrev = 0; in.variantT = 0.0F; in.variantPrevT = 0.0F; in.variantPrevW = 0.0F; in.variantAim = 0.0F;
+        int id = e.getVariantId();
+        VariantMemory m = VARIANTS.get(e);
+        if (id == 0 && m == null) return;
+        if (m == null) { m = new VariantMemory(); VARIANTS.put(e, m); }
+        long now = e.level().getGameTime();
+        long since = e.getVariantSince();
+        if (m.id != id || m.since != since) {
+            // a different variant (or the same one again): the old one fades out from where it was
+            if (m.id != 0) {
+                m.prevId = m.id;
+                m.prevSeed = m.seed;
+                m.prevFrozenT = Math.max(0.0F, (float) (now - m.since));
+                m.switchedAt = now;
+            }
+            m.id = id;
+            m.since = since;
+            m.seed = (int) (since * 31L) + e.getId() * 17;
+        }
+        float nowF = now + partial;
+        if (m.id != 0) {
+            in.variant = m.id;
+            in.variantSeed = m.seed;
+            in.variantT = Math.max(0.0F, nowF - m.since);
+            float aimT = (float) Math.toRadians(e.getVariantAim());
+            m.aim = Float.isNaN(m.aim) ? aimT : m.aim + (aimT - m.aim) * 0.35F;
+            in.variantAim = m.aim;
+        } else {
+            m.aim = Float.NaN;
+        }
+        if (m.prevId != 0) {
+            float fade = (nowF - m.switchedAt) / VARIANT_FADE;
+            if (fade >= 1.0F) {
+                m.prevId = 0;
+            } else {
+                in.variantPrev = m.prevId;
+                in.variantPrevSeed = m.prevSeed;
+                in.variantPrevT = m.prevFrozenT;
+                in.variantPrevW = 1.0F - fade;
+            }
+        }
+        if (m.id == 0 && m.prevId == 0) VARIANTS.remove(e);
+    }
+
     @Override
     public void setupAnim(T e, float limbSwing, float limbSwingAmount, float age, float netHeadYaw, float headPitch) {
         float partial = age - e.tickCount;
@@ -431,6 +487,7 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         in.notice = postureNotice(e);
         DwellerMotion.Out o = out;
         BerserkMemory bm = feedBerserk(e, partial, age);
+        feedVariant(e, partial, age);
         DwellerMotion.compute(in, o);
         if (bm != null) { System.arraycopy(o.bp, 0, bm.last, 0, BerserkPose.N); bm.hasLast = true; }
         easeArm(e, in.weapon * 4 + in.away, age, o);

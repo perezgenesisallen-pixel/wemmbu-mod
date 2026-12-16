@@ -346,3 +346,17 @@ the look and feel of the animations, the shader compiling and warping on your GP
 and multiplayer (state and flags are synced entity data, sound and damage are server side, so it should agree between clients - but I have not seen two clients). Use `/wemmbu berserk start` and `/wemmbu berserk move ...` to look at each piece.
 Known limits: the Feral Sprint keeps the standing hit box; an egg decoy is ignored while the mode is on; the jaw drop is limited by the chest clearance; a held victim under a low ceiling is lifted less (the hands go up, he does not);
 clients that were out of range when the scream started do not see the aftermath fade; the table of the grab hold is built from the standing pose, so a Dweller bent over never starts the grab.
+
+## v1.9 Animation variants
+
+A separate variant layer on top of the existing animations (the model, texture, AI, abilities and the original poses are unchanged). The server picks a variant (`entity/anim/AnimDirector` + `VariantSelector`), syncs three values (variant id, start tick, head aim), and every client draws the same pose from them (`VariantPose`, additive deltas on the real bones: pelvis, waist, chest, neck_a/neck_b, head, jaw, arms, forearms, wrists, legs, shins, feet). Config: `animationVariants.enabled` (master switch) and `animationVariants.attackChance` (percent of close-range attacks that use an added attack, default 45).
+
+| Group | Variants | When it can start |
+|---|---|---|
+| Idle (6) | tilt + unnatural breathing, look around with sudden head moves, shoulder twitches, slow neck bend, stand still then twitch, slowly turn the head toward the nearest player | standing still about 1.5 s, not hunting, random gap of 2.5 to 9 s |
+| Walk (5) | unnaturally tall, crooked with uneven arms, slow forward-leaning stalk, random head twitch, heavy steps with shoulder sway | walking steadily about 0.5 s, not hunting |
+| Chase (5) | fast distorted sprint, wild arm swing, aggressive forward lean, sudden burst (animation only), brief sideways head tilt | hunting and moving |
+| Attacks (8) | overhead whirl, reaper sweep, hammer drop, crooked swing, lunging stab, two-hand smash, delayed wind-up, snap strike | drawn by the brain at close range (lunge: mid range); never the same as either of the last two attacks |
+| Damage (6) | small recoil, shoulder twitch, head snap toward the attacker, stagger, unnatural lean, angry head shake | when he is hit while idle, walking or chasing (never during an attack, Berserker, or crouched) |
+
+Rules: no idle while hunting, nothing while attacking / berserk / crouched / vanished, per-variant cooldowns, no repeat of the last two in a category, a reaction is not restarted within 14 ticks, a replaced variant fades out over 8 ticks. The new attacks are new `AttackType` entries (so the timing also drives the damage and the `/wemmbu attack` command lists them). `tools/variant_preview/run.sh` runs the offline checks (finite numbers, angle limits, continuity, head height, two-hand grip distance, selector rules). Not tested in game.

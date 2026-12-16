@@ -57,6 +57,9 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_GLITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_TWITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_HUNTING = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_VARIANT_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> DATA_VARIANT_AIM = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_VANISHED = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
     // world-time stamps (they change only on state changes, so they cost almost no bandwidth) drive the face animation identically on every client
     private static final EntityDataAccessor<Long> DATA_STATE_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
@@ -81,6 +84,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final UUID HUNT_SPEED_ID = UUID.fromString("5c1a7b0e-3d52-4d0b-9a6f-0d1e3f7a9b21");
 
     private final DwellerBrain dwellerBrain;
+    private final com.wemmbudweller.entity.anim.AnimDirector anim = new com.wemmbudweller.entity.anim.AnimDirector(this);
     private final PostureController posture = new PostureController(this);
     private final DwellerAudio audio = new DwellerAudio(this);
 
@@ -120,6 +124,9 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_TWITCH, 0);
         this.entityData.define(DATA_HUNTING, false);
         this.entityData.define(DATA_VANISHED, false);
+        this.entityData.define(DATA_VARIANT, 0);
+        this.entityData.define(DATA_VARIANT_SINCE, 0L);
+        this.entityData.define(DATA_VARIANT_AIM, 0.0F);
         this.entityData.define(DATA_STATE_SINCE, 0L);
         this.entityData.define(DATA_HUNT_SINCE, -1L);
         this.entityData.define(DATA_FADE_SINCE, -1L);
@@ -247,6 +254,18 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     public boolean isFading() { return this.entityData.get(DATA_FADE_SINCE) >= 0L; }
 
+    // ---- animation variants (see entity/anim): id of the playing idle / walk / chase / hurt variant, its start time, and the head aim (degrees)
+    @Override public int getVariantId() { return this.entityData.get(DATA_VARIANT); }
+    @Override public long getVariantSince() { return this.entityData.get(DATA_VARIANT_SINCE); }
+    @Override public float getVariantAim() { return this.entityData.get(DATA_VARIANT_AIM); }
+    public void setVariant(int id, long since, float aimDeg) {
+        this.entityData.set(DATA_VARIANT, id);
+        this.entityData.set(DATA_VARIANT_SINCE, since);
+        this.entityData.set(DATA_VARIANT_AIM, aimDeg);
+    }
+    public void setVariantAim(float aimDeg) { this.entityData.set(DATA_VARIANT_AIM, aimDeg); }
+    public com.wemmbudweller.entity.anim.AnimDirector animDirector() { return anim; }
+
     @Override public int getAttackTick() { return this.entityData.get(DATA_ATTACK_TICK); }
     public void setAttackTick(int t) { this.entityData.set(DATA_ATTACK_TICK, t); }
 
@@ -325,6 +344,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         if (this.entityData.get(DATA_STATE_SINCE) == 0L) this.entityData.set(DATA_STATE_SINCE, level().getGameTime());
         dwellerBrain.tick((ServerLevel) level());
         posture.tick((ServerLevel) level());
+        anim.tick((ServerLevel) level());
         audio.tick(dwellerBrain.state(), isHuntingMode(), getAttackTick() >= 0);
         if (getGlitchTicks() > 0) setGlitchTicks(getGlitchTicks() - 1);
         if (getTwitchTicks() > 0) setTwitchTicks(getTwitchTicks() - 1);
@@ -356,6 +376,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
             com.wemmbudweller.sound.LibrarySounds.hurt(this);   // library layer on top of the original hurt sound
             dwellerBrain.berserk.onDwellerHurt((ServerLevel) level(), source, amount);   // hidden Berserker hit counter (server side)
             dwellerBrain.onHurt((ServerLevel) level(), source.getEntity());
+            anim.onHurt(source, amount);
         }
         return result;
     }
@@ -413,6 +434,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
             dwellerBrain.spear.reset();
             dwellerBrain.berserk.end((ServerLevel) level());
             posture.reset();
+            anim.reset();
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.VOICE, ModSounds.DEATH.get(), 1.4F, 1.0F);
         }
@@ -454,6 +476,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         dwellerBrain.load(tag);
+        anim.reset();
         setVanished(false);
         setCloaked(false);
         setGlowingTag(false);
