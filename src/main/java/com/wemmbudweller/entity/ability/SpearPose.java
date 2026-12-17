@@ -88,9 +88,9 @@ public final class SpearPose {
     /** Spear lengths (model px) measured from the grip point along the shaft: butt end and tip. Must match tools/generate_spears.py. */
     public static final double BUTT_D = -12, TIP_D = 41, BUTT_N = -14, TIP_N = 48;
 
-    public static double tip(int weapon) { return weapon == Weapon.NETHERITE ? TIP_N : TIP_D; }
+    public static double tip(int weapon) { return weapon == Weapon.ROD ? RodPose.TIP : weapon == Weapon.NETHERITE ? TIP_N : TIP_D; }
 
-    public static double butt(int weapon) { return weapon == Weapon.NETHERITE ? BUTT_N : BUTT_D; }
+    public static double butt(int weapon) { return weapon == Weapon.ROD ? RodPose.BUTT : weapon == Weapon.NETHERITE ? BUTT_N : BUTT_D; }
 
     // arm keyframes: {shoulder pitch in body space, shoulder yaw, elbow, shoulder roll}
     public static final double[] A_CARRY = {-0.30, 0.0, -1.35, 0.09};

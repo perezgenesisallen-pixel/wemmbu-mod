@@ -70,4 +70,10 @@ public interface DwellerAnimatable {
 
     /** Head aim of the variant in degrees relative to the body (toward the nearest player / the attacker). */
     default float getVariantAim() { return 0.0F; }
+
+    /** {@link com.wemmbudweller.entity.ability.RodPose} phase of the fishing rod ability (0 = not in use). */
+    default int getRodPhase() { return 0; }
+
+    /** World game time at which that phase began. */
+    default long getRodSince() { return -1000L; }
 }

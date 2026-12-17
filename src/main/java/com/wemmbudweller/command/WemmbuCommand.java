@@ -52,6 +52,7 @@ public final class WemmbuCommand {
                 .then(Commands.literal("calm").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().calm(l); return msg(s, "He calms down."); })))
                 .then(Commands.literal("false").executes(c -> exec(c, (l, p, d, s) ->
                         msg(s, d.getDwellerBrain().forceFalseWemmbu(l, p) ? "A False Wemmbu appears." : "No suitable spot (or one already exists)."))))
+                .then(Commands.literal("rod").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceRod(l, p)))))
                 .then(Commands.literal("vanish").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().vanish(l, 100, true); return msg(s, "He vanishes."); })))
                 .then(Commands.literal("teleport").executes(c -> exec(c, (l, p, d, s) -> {
                     boolean ok = d.getDwellerBrain().teleport.teleportNear(l, d, p, 4, 10, true);

@@ -80,6 +80,9 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue LIBRARY_VOLUME;
     public static final ForgeConfigSpec.BooleanValue ANIM_VARIANTS;
     public static final ForgeConfigSpec.IntValue VARIANT_ATTACK_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue ROD_ENABLED, ROD_PRIORITISE_ESCAPING;
+    public static final ForgeConfigSpec.DoubleValue ROD_DETECTION_RANGE, ROD_CAST_RANGE, ROD_ACCURACY, ROD_PULL_SPEED, ROD_HOOK_DAMAGE;
+    public static final ForgeConfigSpec.IntValue ROD_MAX_PULL_TICKS, ROD_COOLDOWN, ROD_CHANCE, ROD_PLAYER_COOLDOWN;
 
     // Berserker Fury Mode
     public static final ForgeConfigSpec.BooleanValue BERSERK_ENABLED, BERSERK_ONCE_PER_ENCOUNTER, BERSERK_BLOCK_BREAKING;
@@ -264,6 +267,20 @@ public final class WemmbuConfig {
         b.comment("Animation variants: extra idle / walk / chase / damage-reaction animations and 8 more weapon attacks, all chosen on the server and synced to every client. The base animations are untouched.").push("animationVariants");
         ANIM_VARIANTS = b.comment("Master switch. Off = only the original animations and the 4 original close-range attacks.").define("enabled", true);
         VARIANT_ATTACK_CHANCE = b.comment("Percent of close-range attacks that use one of the 8 added attack variants (the rest use the classic weights above).").defineInRange("attackChance", 45, 0, 100);
+        b.pop();
+
+        b.comment("Fishing rod ability: he conjures a rod, casts a hook at a player, and reels them in. Server-authoritative; the hook, line and animations are synced to every client.").push("fishingRod");
+        ROD_ENABLED = b.comment("Master switch for the ability.").define("enabled", true);
+        ROD_DETECTION_RANGE = b.comment("A player must be within this many blocks (and in line of sight) before he considers the rod.").defineInRange("detectionRange", 24.0D, 6.0D, 64.0D);
+        ROD_CAST_RANGE = b.comment("How far the hook can fly (blocks).").defineInRange("castingRange", 20.0D, 6.0D, 48.0D);
+        ROD_ACCURACY = b.comment("Hook accuracy: 1.0 = aims at where the player will be, 0.0 = wild and without leading the target.").defineInRange("hookAccuracy", 0.8D, 0.0D, 1.0D);
+        ROD_PULL_SPEED = b.comment("Peak pull speed on the hooked player, blocks per tick (0.30 is a little faster than sprinting).").defineInRange("pullSpeed", 0.30D, 0.05D, 1.2D);
+        ROD_MAX_PULL_TICKS = b.comment("The hooked player is released after this many ticks at the latest (20 ticks = 1 s).").defineInRange("maxPullTicks", 120, 20, 600);
+        ROD_COOLDOWN = b.comment("Ticks before he can use the rod again after it ends.").defineInRange("cooldownTicks", 400, 0, 12000);
+        ROD_CHANCE = b.comment("Percent chance that an eligible moment (checked about once a second while hunting) turns into a cast instead of the normal attack / chase.").defineInRange("chancePercent", 22, 0, 100);
+        ROD_PLAYER_COOLDOWN = b.comment("Ticks before the SAME player can be hooked again.").defineInRange("samePlayerCooldownTicks", 1200, 0, 24000);
+        ROD_PRIORITISE_ESCAPING = b.comment("Prefer (and be more eager to hook) a player who is running away.").define("prioritiseEscapingPlayers", true);
+        ROD_HOOK_DAMAGE = b.comment("Damage when the hook sinks in (2.0 = one heart; 0 = none).").defineInRange("hookDamage", 2.0D, 0.0D, 40.0D);
         b.pop();
 
         SPEC = b.build();

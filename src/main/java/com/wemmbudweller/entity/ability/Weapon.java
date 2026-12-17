@@ -1,8 +1,8 @@
 package com.wemmbudweller.entity.ability;
 
-/** Which weapon the Dweller currently holds (synced as an int). The crooked flail is always the default. */
+/** Which weapon the Dweller currently holds (synced as an int). The crooked flail is always the default; ROD is the fishing rod of the hook ability (never rolled, the rod controller equips it). */
 public final class Weapon {
-    public static final int FLAIL = 0, DIAMOND = 1, NETHERITE = 2;
+    public static final int FLAIL = 0, DIAMOND = 1, NETHERITE = 2, ROD = 3;
 
     private Weapon() {}
 

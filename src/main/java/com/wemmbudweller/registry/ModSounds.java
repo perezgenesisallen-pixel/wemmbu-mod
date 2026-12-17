@@ -34,6 +34,10 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> DESPAWN = reg("entity.dweller.despawn");
     public static final RegistryObject<SoundEvent> SPEAR_APPEAR_DIAMOND = reg("entity.dweller.spear_appear_diamond");
     public static final RegistryObject<SoundEvent> SPEAR_APPEAR_NETHERITE = reg("entity.dweller.spear_appear_netherite");
+    public static final RegistryObject<SoundEvent> ROD_CAST = reg("entity.dweller.rod_cast");
+    public static final RegistryObject<SoundEvent> ROD_HOOK = reg("entity.dweller.rod_hook");
+    public static final RegistryObject<SoundEvent> ROD_REEL = reg("entity.dweller.rod_reel");
+    public static final RegistryObject<SoundEvent> ROD_SNAP = reg("entity.dweller.rod_snap");
     public static final RegistryObject<SoundEvent> WEAPON_SWITCH = reg("entity.dweller.weapon_switch");
     public static final RegistryObject<SoundEvent> SPEAR_THRUST = reg("entity.dweller.spear_thrust");
     public static final RegistryObject<SoundEvent> SPEAR_THROW = reg("entity.dweller.spear_throw");

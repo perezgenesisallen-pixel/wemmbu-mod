@@ -57,6 +57,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     private static final EntityDataAccessor<Integer> DATA_GLITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_TWITCH = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_HUNTING = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_ROD_PHASE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> DATA_ROD_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> DATA_VARIANT_SINCE = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> DATA_VARIANT_AIM = SynchedEntityData.defineId(WemmbuDwellerEntity.class, EntityDataSerializers.FLOAT);
@@ -124,6 +126,8 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         this.entityData.define(DATA_TWITCH, 0);
         this.entityData.define(DATA_HUNTING, false);
         this.entityData.define(DATA_VANISHED, false);
+        this.entityData.define(DATA_ROD_PHASE, 0);
+        this.entityData.define(DATA_ROD_SINCE, -1000L);
         this.entityData.define(DATA_VARIANT, 0);
         this.entityData.define(DATA_VARIANT_SINCE, 0L);
         this.entityData.define(DATA_VARIANT_AIM, 0.0F);
@@ -253,6 +257,14 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     }
 
     public boolean isFading() { return this.entityData.get(DATA_FADE_SINCE) >= 0L; }
+
+    // ---- fishing rod ability (see entity/ability/RodController): the pose phase (RodPose) and the game time it began
+    @Override public int getRodPhase() { return this.entityData.get(DATA_ROD_PHASE); }
+    @Override public long getRodSince() { return this.entityData.get(DATA_ROD_SINCE); }
+    public void setRod(int phase, long since) {
+        this.entityData.set(DATA_ROD_PHASE, phase);
+        this.entityData.set(DATA_ROD_SINCE, since);
+    }
 
     // ---- animation variants (see entity/anim): id of the playing idle / walk / chase / hurt variant, its start time, and the head aim (degrees)
     @Override public int getVariantId() { return this.entityData.get(DATA_VARIANT); }
@@ -431,6 +443,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
     public void die(DamageSource source) {
         if (!level().isClientSide && !isRemoved()) {
             dwellerBrain.flail.cancel(this);
+            dwellerBrain.rod.reset();
             dwellerBrain.spear.reset();
             dwellerBrain.berserk.end((ServerLevel) level());
             posture.reset();
@@ -443,7 +456,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!level().isClientSide && getRemovalReason() == null) dwellerBrain.berserk.onRemoved();   // let go of a victim, drop the speed modifier
+        if (!level().isClientSide && getRemovalReason() == null) { dwellerBrain.rod.reset(); dwellerBrain.berserk.onRemoved(); }   // let go of a victim, drop the speed modifier
         if (!level().isClientSide && getRemovalReason() == null && reason == RemovalReason.DISCARDED && isAlive()) {
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.EFFECT, ModSounds.DESPAWN.get(), 1.0F, 1.0F);

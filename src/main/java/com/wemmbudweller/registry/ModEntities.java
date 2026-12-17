@@ -2,6 +2,7 @@ package com.wemmbudweller.registry;
 
 import com.wemmbudweller.WemmbuDwellerMod;
 import com.wemmbudweller.entity.DoppelgangerEntity;
+import com.wemmbudweller.entity.DwellerHookEntity;
 import com.wemmbudweller.entity.DwellerSpearEntity;
 import com.wemmbudweller.entity.FalseWemmbuEntity;
 import com.wemmbudweller.entity.WemmbuDwellerEntity;
@@ -47,6 +48,15 @@ public final class ModEntities {
                     .noSave()
                     .fireImmune()
                     .build("dweller_spear"));
+
+    public static final RegistryObject<EntityType<DwellerHookEntity>> DWELLER_HOOK = ENTITIES.register("dweller_hook",
+            () -> EntityType.Builder.<DwellerHookEntity>of(DwellerHookEntity::new, MobCategory.MISC)
+                    .sized(0.3F, 0.3F)
+                    .clientTrackingRange(16)
+                    .updateInterval(1)
+                    .noSave()
+                    .fireImmune()
+                    .build("dweller_hook"));
 
     private ModEntities() {}
 }

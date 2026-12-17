@@ -35,7 +35,7 @@ public class DwellerSpearLayer<T extends Mob & DwellerAnimatable> extends Render
     public void render(PoseStack ps, MultiBufferSource buf, int light, T e, float limbSwing, float limbSwingAmount,
                        float partial, float age, float netYaw, float pitch) {
         int w = e.getWeapon();
-        if (w == Weapon.FLAIL || e.isInvisible() || e.getSpearAway() == 1 || e.getSpearAway() == 2) return;
+        if (w == Weapon.FLAIL || w == Weapon.ROD || e.isInvisible() || e.getSpearAway() == 1 || e.getSpearAway() == 2) return;
         float s = WemmbuDwellerModel.weaponScale(e, partial);
         if (s <= 0.01F) return;
         boolean net = w == Weapon.NETHERITE;

@@ -55,7 +55,10 @@ public final class SpearController {
     public boolean locked() { return move != null || switchTick >= 0; }
 
     /** A spear is (or is being) the weapon: the flail must not attack. */
-    public boolean holding() { return mob.getWeapon() != Weapon.FLAIL || (switchTick >= 0 && switchTo != Weapon.FLAIL); }
+    public boolean holding() { return isSpear(mob.getWeapon()) || (switchTick >= 0 && switchTo != Weapon.FLAIL); }
+
+    /** The fishing rod (see {@link RodController}) is a weapon too, but the spear system never owns, rolls or puts it away. */
+    private static boolean isSpear(int weapon) { return weapon == Weapon.DIAMOND || weapon == Weapon.NETHERITE; }
 
     public boolean frenzy() { return frenzyLeft > 0; }
 
@@ -105,7 +108,7 @@ public final class SpearController {
             return;
         }
         // put the spear away once its uses (and the Netherite Hunt) are over
-        if (idleHunting && mob.getWeapon() != Weapon.FLAIL && mob.getSpearAway() == 0 && usesLeft <= 0 && frenzyLeft <= 0 && globalCd <= 0) {
+        if (idleHunting && isSpear(mob.getWeapon()) && mob.getSpearAway() == 0 && usesLeft <= 0 && frenzyLeft <= 0 && globalCd <= 0) {
             startSwitch(level, Weapon.FLAIL, target);
         }
     }
@@ -185,7 +188,7 @@ public final class SpearController {
     /** @return true if a spear move started. */
     public boolean tryAttack(ServerLevel level, ServerPlayer p, double dist, boolean sees) {
         int w = mob.getWeapon();
-        if (w == Weapon.FLAIL || locked() || mob.getSpearAway() != 0 || globalCd > 0 || !sees) return false;
+        if (!isSpear(w) || locked() || mob.getSpearAway() != 0 || globalCd > 0 || !sees) return false;
         double r = reach();
         SpearMove best = null;
         double total = 0;

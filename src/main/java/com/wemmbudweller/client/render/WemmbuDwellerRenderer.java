@@ -20,6 +20,7 @@ public class WemmbuDwellerRenderer extends MobRenderer<WemmbuDwellerEntity, Wemm
         this.addLayer(new DwellerGlowLayer<>(this));
         this.addLayer(new DwellerFaceLayer<>(this));
         this.addLayer(new DwellerSpearLayer<>(this, ctx.getModelSet()));
+        this.addLayer(new DwellerRodLayer<>(this, ctx.getModelSet()));
         this.addLayer(new GlitchGhostLayer<>(this));
     }
 

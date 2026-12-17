@@ -48,5 +48,10 @@
   "entity.wemmbu_dweller.dweller_spear": "Dweller Spear",
   "subtitles.wemmbu_dweller.berserk_scream": "Wemmbu screams at the sky",
   "subtitles.wemmbu_dweller.berserk_loop": "Wemmbu screams",
-  "subtitles.wemmbu_dweller.berserk_roar": "Wemmbu roars"
+  "subtitles.wemmbu_dweller.berserk_roar": "Wemmbu roars",
+  "subtitles.wemmbu_dweller.rod_cast": "Wemmbu casts his line",
+  "subtitles.wemmbu_dweller.rod_hook": "Hook catches",
+  "subtitles.wemmbu_dweller.rod_reel": "Line is reeled in",
+  "subtitles.wemmbu_dweller.rod_snap": "Line snaps",
+  "entity.wemmbu_dweller.dweller_hook": "Dweller Hook"
 }

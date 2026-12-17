@@ -13,5 +13,10 @@ public final class ModModelLayers {
     public static final ModelLayerLocation SPEAR_NETHERITE =
             new ModelLayerLocation(new ResourceLocation(WemmbuDwellerMod.MODID, "spear_netherite"), "main");
 
+    public static final ModelLayerLocation ROD =
+            new ModelLayerLocation(new ResourceLocation(WemmbuDwellerMod.MODID, "fishing_rod"), "main");
+    public static final ModelLayerLocation HOOK =
+            new ModelLayerLocation(new ResourceLocation(WemmbuDwellerMod.MODID, "fishing_hook"), "main");
+
     private ModModelLayers() {}
 }

@@ -773,5 +773,45 @@
         "attenuation_distance": 40
       }
     ]
+  },
+  "entity.dweller.rod_cast": {
+    "subtitle": "subtitles.wemmbu_dweller.rod_cast",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/rod_cast",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.rod_hook": {
+    "subtitle": "subtitles.wemmbu_dweller.rod_hook",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/rod_hook",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.rod_reel": {
+    "subtitle": "subtitles.wemmbu_dweller.rod_reel",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/rod_reel",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "entity.dweller.rod_snap": {
+    "subtitle": "subtitles.wemmbu_dweller.rod_snap",
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/rod_snap",
+        "volume": 1.0,
+        "attenuation_distance": 40
+      }
+    ]
   }
 }

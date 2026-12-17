@@ -55,6 +55,12 @@ public final class DwellerMotion {
          */
         public int variant, variantSeed, variantPrev, variantPrevSeed;
         public float variantT, variantAim, variantPrevT, variantPrevW;
+        /**
+         * Fishing rod ability ({@link RodPose}): the phase (0 = none), ticks into it (partial tick included), and the phase that was just left,
+         * which is blended out (rodBlend 0 to 1). Only used while {@link #weapon} is {@link Weapon#ROD}.
+         */
+        public int rodPhase, rodPrevPhase;
+        public float rodT, rodPrevT, rodBlend = 1.0F;
     }
 
     /** Output angles (radians) and offsets for every part. */
@@ -111,6 +117,7 @@ public final class DwellerMotion {
         in.age = com.wemmbudweller.entity.anim.VariantPose.bodyAge(in);
         body(in, in.atk, o);
         in.age = realAge;
+        if (in.weapon == Weapon.ROD && in.rodPhase != 0) RodPose.applyBody(in, o);   // the rod ability: lean, braced legs, hand on the reel
         com.wemmbudweller.entity.anim.VariantPose.apply(in, o);     // idle / walk / chase / hurt variants (additive; nothing while berserk, attacking or crouched)
         boolean berserk = in.berserk != 0;
         o.mouth = 0.0F; o.rage = 0.0F; o.shake = 0.0F; o.mouthReach = 1.0F; o.jawReach = 1.0F;
@@ -163,6 +170,21 @@ public final class DwellerMotion {
         in.limbAmount = amount;
         in.weapon = weapon;
         in.spearMove = move;
+        Out o = new Out();
+        compute(in, o);
+        return o;
+    }
+
+    /** Server / renderer helper: model-space geometry of the held fishing rod (grip = spearGrip, rod tip = spearTip) in {@code phase} at {@code t} ticks. */
+    public static Out rodPose(float age, int id, int phase, float t, float crouch) {
+        In in = new In();
+        in.crouch = crouch;
+        in.hunting = true;
+        in.age = age;
+        in.id = id;
+        in.weapon = Weapon.ROD;
+        in.rodPhase = phase;
+        in.rodT = t;
         Out o = new Out();
         compute(in, o);
         return o;
@@ -324,7 +346,8 @@ public final class DwellerMotion {
     /** Replaces the flail arm: the spear arm keyframes, the grip solved through the wrist, fingers wrapped round the shaft. */
     private static void spearArm(In in, Out o) {
         float amt = clamp(in.limbAmount, 0.0F, 1.0F);
-        double[] a = SpearPose.arm(in.spearMove, in.atk, in.age, in.frenzy, o.crouchArmSet ? o.crouchArm : null);
+        boolean rod = in.weapon == Weapon.ROD;
+        double[] a = rod ? RodPose.arm(in) : SpearPose.arm(in.spearMove, in.atk, in.age, in.frenzy, o.crouchArmSet ? o.crouchArm : null);
         boolean held = in.away == 0;
         if (!held) {
             double[] rest = in.away == 2 ? SpearPose.A_REACH : SpearPose.A_LOOSE;
@@ -340,14 +363,14 @@ public final class DwellerMotion {
         o.rElbowX = (float) a[2];
         o.h2Z = 0.0F;
         if (held) {
-            double[] dir = SpearPose.dir(in.spearMove, in.atk, in.age, amt, in.frenzy, in.crouch);
+            double[] dir = rod ? RodPose.dir(in) : SpearPose.dir(in.spearMove, in.atk, in.age, amt, in.frenzy, in.crouch);
             System.arraycopy(dir, 0, o.spearDir, 0, 3);
             o.rHandY = (float) (Math.PI / 2.0);
             double[] w = SpearPose.wrist(foreRotation(o), dir);
             o.rWristX = (float) w[0];
             o.rWristZ = (float) w[1];
             o.wristBend = (float) w[0];
-            float tight = in.atk >= 0.0F ? 0.07F : 0.0F;
+            float tight = in.atk >= 0.0F || (rod && in.rodPhase >= RodPose.HOOKED && in.rodPhase <= RodPose.REEL) ? 0.07F : 0.0F;
             for (int i = 0; i < 4; i++) {
                 o.rFingA[i] = -1.25F - tight;
                 o.rFingB[i] = -1.35F - tight;

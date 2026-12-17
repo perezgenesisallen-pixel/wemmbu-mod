@@ -19,6 +19,8 @@ public final class ClientSetup {
         e.registerLayerDefinition(ModModelLayers.DWELLER, WemmbuDwellerModel::createBodyLayer);
         e.registerLayerDefinition(ModModelLayers.SPEAR_DIAMOND, com.wemmbudweller.client.model.SpearModels::diamond);
         e.registerLayerDefinition(ModModelLayers.SPEAR_NETHERITE, com.wemmbudweller.client.model.SpearModels::netherite);
+        e.registerLayerDefinition(ModModelLayers.ROD, com.wemmbudweller.client.model.RodModels::rod);
+        e.registerLayerDefinition(ModModelLayers.HOOK, com.wemmbudweller.client.model.RodModels::hook);
     }
 
     @SubscribeEvent
@@ -26,6 +28,7 @@ public final class ClientSetup {
         e.registerEntityRenderer(ModEntities.WEMMBU_DWELLER.get(), WemmbuDwellerRenderer::new);
         e.registerEntityRenderer(ModEntities.FALSE_WEMMBU.get(), FalseWemmbuRenderer::new);
         e.registerEntityRenderer(ModEntities.DWELLER_SPEAR.get(), com.wemmbudweller.client.render.DwellerSpearRenderer::new);
+        e.registerEntityRenderer(ModEntities.DWELLER_HOOK.get(), com.wemmbudweller.client.render.DwellerHookRenderer::new);
         e.registerEntityRenderer(ModEntities.DOPPELGANGER.get(), com.wemmbudweller.client.render.DoppelgangerRenderer::new);
     }
 }

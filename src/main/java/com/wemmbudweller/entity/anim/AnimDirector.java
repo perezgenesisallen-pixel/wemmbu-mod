@@ -40,7 +40,7 @@ public final class AnimDirector {
     }
 
     private VariantSelector.Ctx context() {
-        if (mob.isVanished() || mob.getAttackTick() >= 0 || mob.isBerserk()) return VariantSelector.Ctx.BUSY;
+        if (mob.isVanished() || mob.getAttackTick() >= 0 || mob.isBerserk() || mob.getRodPhase() != 0) return VariantSelector.Ctx.BUSY;
         if (mob.getPostureDepth() > 0.02F || mob.posture().busy()) return VariantSelector.Ctx.BUSY;
         if (mob.getDwellerBrain().spear.locked() || mob.getDwellerBrain().flail.isActive()) return VariantSelector.Ctx.BUSY;
         DwellerState st = mob.getDwellerBrain().state();

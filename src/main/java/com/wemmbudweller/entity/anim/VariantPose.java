@@ -65,7 +65,7 @@ public final class VariantPose {
     }
 
     public static float weightFor(In in) {
-        if (in.berserk != 0 || in.atk >= 0.0F) return 0.0F;
+        if (in.berserk != 0 || in.atk >= 0.0F || in.weapon == com.wemmbudweller.entity.ability.Weapon.ROD) return 0.0F;   // (the rod ability has its own poses)
         return 1.0F - clamp(in.crouch * 4.0F, 0.0F, 1.0F);
     }
 

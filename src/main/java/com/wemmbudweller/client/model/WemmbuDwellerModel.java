@@ -488,7 +488,10 @@ public class WemmbuDwellerModel<T extends Mob & DwellerAnimatable> extends Hiera
         DwellerMotion.Out o = out;
         BerserkMemory bm = feedBerserk(e, partial, age);
         feedVariant(e, partial, age);
+        float rodNow = e.level().getGameTime() + partial;
+        RodMemory.feed(e, e.getRodPhase(), e.getRodSince(), rodNow, in);
         DwellerMotion.compute(in, o);
+        if (in.weapon == Weapon.ROD) RodMemory.recordTip(e, rodNow, o.spearTip);
         if (bm != null) { System.arraycopy(o.bp, 0, bm.last, 0, BerserkPose.N); bm.hasLast = true; }
         easeArm(e, in.weapon * 4 + in.away, age, o);
         limitArmSpeed(e, age, in.crouch > 0.001F, in.atk >= 0.0F || in.spearMove != null || in.berserk != 0, o);

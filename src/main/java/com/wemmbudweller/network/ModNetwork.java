@@ -9,7 +9,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(WemmbuDwellerMod.MODID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -23,6 +23,8 @@ public final class ModNetwork {
                 .encoder(GlitchPulsePacket::encode).decoder(GlitchPulsePacket::decode).consumerMainThread(GlitchPulsePacket::handle).add();
         CHANNEL.messageBuilder(DwellerSoundPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(DwellerSoundPacket::encode).decoder(DwellerSoundPacket::decode).consumerMainThread(DwellerSoundPacket::handle).add();
+        CHANNEL.messageBuilder(HookFeedbackPacket.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(HookFeedbackPacket::encode).decoder(HookFeedbackPacket::decode).consumerMainThread(HookFeedbackPacket::handle).add();
     }
 
     public static void sendTo(ServerPlayer player, Object message) {
