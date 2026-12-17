@@ -360,3 +360,29 @@ A separate variant layer on top of the existing animations (the model, texture, 
 | Damage (6) | small recoil, shoulder twitch, head snap toward the attacker, stagger, unnatural lean, angry head shake | when he is hit while idle, walking or chasing (never during an attack, Berserker, or crouched) |
 
 Rules: no idle while hunting, nothing while attacking / berserk / crouched / vanished, per-variant cooldowns, no repeat of the last two in a category, a reaction is not restarted within 14 ticks, a replaced variant fades out over 8 ticks. The new attacks are new `AttackType` entries (so the timing also drives the damage and the `/wemmbu attack` command lists them). `tools/variant_preview/run.sh` runs the offline checks (finite numbers, angle limits, continuity, head height, two-hand grip distance, selector rules). Not tested in game.
+
+## v2.0 Fishing rod hook and player pull
+
+A third weapon (`Weapon.ROD`) on the same hand bone, switch animation and arm solver as the spears, driven by its own controller. Nothing else was replaced: the Dweller, his brain, the flail, spears, Berserker, variants and sounds are unchanged (the spear controller simply never touches the rod, and variants are off while the rod is out).
+
+| Piece | Where |
+|---|---|
+| Phases and pose maths (shared by client and server) | `entity/ability/RodPose`, hooked into `DwellerMotion` |
+| Server state machine (choosing, casting, hook flight, pull, cleanup) | `entity/ability/RodController` (owned by `DwellerBrain.rod`) |
+| Hook projectile (synced position and state) | `entity/DwellerHookEntity`, renderer `client/render/DwellerHookRenderer` |
+| 3D rod and hook models, rod layer | `client/model/RodModels`, `client/render/DwellerRodLayer`, textures from `tools/generate_rod.py` |
+| Animation blending memory and the rod tip the line is attached to | `client/model/RodMemory` |
+| Screen feedback for the hooked player | `network/HookFeedbackPacket`, `client/fx/HookFeedback` |
+| Sounds | `entity.dweller.rod_cast / rod_hook / rod_reel / rod_snap`, made by `tools/rod_audio/make_rod_audio.py` |
+
+**Phases** (synced as a phase id and a start tick; every client draws the same pose): Equip (the rod forms in his hand) -> Casting (raise, shivering hold, sudden whip, the hook leaves at tick 14) -> Waiting (rod out, line paying out) -> Hooked (he throws his weight backwards and braces) -> Reeling (repeated pulls of the rod toward himself, one stroke every 16 ticks) -> Release (rod flicked up, line goes slack). A missed cast goes Casting -> Failed Cast (the line is hauled back in, head shake) -> put away. Every change between phases is blended over 8 ticks.
+
+**When he uses it** (checked about once a second while hunting, never during another ability, an attack, the Berserker, a crouch, or while holding a spear): `fishingRod.enabled`, a player inside `detectionRange` with a clear line of sight, further than 4.5 blocks, not hooked within `samePlayerCooldownTicks`, his own `cooldownTicks` over, then a roll of `chancePercent` (about half that when the player is under 7 blocks away; about 2.6 times that for a player who is running away, who is also chosen first). `/wemmbu rod` forces it.
+
+**The pull** (server side only): the hook flies at 1.7 blocks per tick and stops at the first block (a miss) or at `castingRange`; `hookAccuracy` decides how well it leads a moving player. On a hit the player takes `hookDamage`, is slowed and cannot sprint or glide, and is pulled toward him with an eased velocity up to `pullSpeed` blocks per tick. The pull is refused where the player's box would enter a block (a one-block step up is allowed), the line of sight must stay clear, and if the player stops making progress (stuck behind something) the line snaps. It ends when the player is within 2.4 blocks of him or after `maxPullTicks`. Releasing is automatic: the slowness is re-applied for 5 ticks only, so it runs out by itself, and the hook entity discards itself if its owner stops using the rod.
+
+**Cleanup:** the hook and the pull are removed when the ability ends, when the hooked player disconnects, dies or changes dimension (the victim is looked up by UUID every tick), when Wemmbu dies or is removed, and when the Berserker takes over.
+
+**Configuration** (`wemmbu_dweller-common.toml`, section `fishingRod`): `enabled`, `detectionRange`, `castingRange`, `hookAccuracy`, `pullSpeed`, `maxPullTicks`, `cooldownTicks`, `chancePercent`, `samePlayerCooldownTicks`, `prioritiseEscaping`, `hookDamage`.
+
+**What was verified, and what was not:** the pose maths were checked offline (`tools/rod_preview/run.sh`: finite numbers, angle limits, per-tick steps, blends between every pair of phases, head height, tip placement) and CI builds the JAR. It has not been run in Minecraft: the pull feel, the line and the rod model in the hand, the sounds (synthesised, never listened to) and the multiplayer behaviour are untested.

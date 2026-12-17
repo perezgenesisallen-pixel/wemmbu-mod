@@ -72,9 +72,9 @@ public final class RodPose {
     static double[] sample(int phase, double t, double age) {
         switch (phase) {
             case CAST: {
-                double[] a = mix(CARRY, RAISE, ramp(t, 0, 5));
-                a = mix(a, RAISE_FAR, ramp(t, 5, 13));                     // the raise keeps creeping, shivering
-                a = mix(a, WHIP, ramp(t, 12.0, CAST_RELEASE + 0.5));       // the sudden whip
+                double[] a = mix(CARRY, RAISE, ramp(t, 0, 7));
+                a = mix(a, RAISE_FAR, ramp(t, 7, 13));                     // the raise keeps creeping, shivering
+                a = mix(a, WHIP, ramp(t, 10.5, CAST_RELEASE + 0.5));       // the sudden whip
                 double[] follow = mix(WHIP, WAIT_P, ramp(t, CAST_RELEASE + 3, CAST_TICKS));
                 return mix(a, follow, ramp(t, CAST_RELEASE + 0.5, CAST_RELEASE + 3));
             }
@@ -88,7 +88,7 @@ public final class RodPose {
             case REEL: {
                 double u = t % REEL_CYCLE;
                 double[] cyc = mix(RECOVER, PULL, stroke(u));
-                return mix(BRACE, cyc, ramp(t, 0, 5));
+                return mix(BRACE, cyc, ramp(t, 0, 7));
             }
             case MISS: {
                 double u = t % MISS_CYCLE;
@@ -171,12 +171,20 @@ public final class RodPose {
             o.chestZ += (float) (c[TRM] * 0.6 * Math.sin(in.age * 2.1));
         }
         // the shaking of the whole body while he fights the line
-        if (in.rodPhase == HOOKED || in.rodPhase == REEL) {
-            double w = in.rodPhase == REEL ? 1.0 : ramp(in.rodT, 0, 6);
+        double w = shakeWeight(in.rodPhase, in.rodT);
+        if (in.rodPrevPhase != 0 && in.rodBlend < 1.0F) {
+            double b = sm(in.rodBlend);
+            w = shakeWeight(in.rodPrevPhase, in.rodPrevT) * (1.0 - b) + w * b;      // the shaking fades with the phase blend
+        }
+        if (w > 0.0) {
             o.pelZ += (float) (0.025 * w * Math.sin(in.age * 1.9));
             o.waistY += (float) (0.03 * w * Math.sin(in.age * 1.3 + 1.0));
         }
         if (o.rootY != o.rootY) o.rootY = 0.0F;
+    }
+
+    private static double shakeWeight(int phase, double t) {
+        return phase == REEL ? 1.0 : phase == HOOKED ? ramp(t, 0, 6) : 0.0;
     }
 
     /** Which reel stroke (0, 1, 2...) is running at {@code t} ticks into the REEL phase; the server plays a reel sound as each begins. */

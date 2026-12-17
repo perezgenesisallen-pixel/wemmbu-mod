@@ -15,7 +15,7 @@ public final class RodMemory {
     private RodMemory() {}
 
     /** ticks a replaced phase takes to fade out */
-    public static final float FADE = 6.0F;
+    public static final float FADE = 8.0F;
 
     private static final class Mem {
         int phase;
