@@ -400,3 +400,7 @@ Other living mobs (never players, other Dwellers, armour stands or the types in 
 - **Config** (section `mobRetaliation`): `enabled`, `detectionRadius`, `proximityChancePercent`, `retaliationChancePercent`, `rerollTicks`, `maxTicks`, `cooldownTicks`, `giveUpDistance`, `maxGrudgesPerMob`, `lockoutTicks`, `ignoredEntities`.
 
 Checked offline only for the new poses (`tools/variant_preview/run.sh`); the controller is not tested in game.
+
+## v2.2 Teleport sounds
+
+Five sounds cut from the teleport sound sheet (labelled in the video, found by silence gaps in the audio): WARP 0.08-2.64 s, WARP 3 3.28-7.22 s, SPEED BLITZ 7.74-10.72 s, SPEED BLITZ 2 10.74-13.70 s, SPEED BLITZ FAIL 13.84-16.70 s. They are in `sounds/entity/dweller/library/teleport_*.ogg` (mono, short fades, normalised) and play from `LibrarySounds.teleportHop` / `teleportFail`, layered on the original teleport sound and controlled by the existing `soundLibrary` config. Choice by hop length: 22+ blocks WARP 3; 12-22 mostly WARP (sometimes WARP 3); 7-12 WARP or SPEED BLITZ; under 7 SPEED BLITZ or SPEED BLITZ 2. A teleport that finds no place to land plays SPEED BLITZ FAIL (at most once per 3 s). The old library teleport clip is no longer used. Not listened to in game.

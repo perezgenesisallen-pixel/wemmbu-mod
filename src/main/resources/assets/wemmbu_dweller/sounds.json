@@ -813,5 +813,55 @@
         "attenuation_distance": 40
       }
     ]
+  },
+  "entity.dweller.lib_tp_warp": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/teleport_warp",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_tp_warp3": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/teleport_warp3",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_tp_blitz": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/teleport_blitz",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_tp_blitz2": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/teleport_blitz2",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "entity.dweller.lib_tp_fail": {
+    "sounds": [
+      {
+        "name": "wemmbu_dweller:entity/dweller/library/teleport_blitz_fail",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "attenuation_distance": 48
+      }
+    ]
   }
 }

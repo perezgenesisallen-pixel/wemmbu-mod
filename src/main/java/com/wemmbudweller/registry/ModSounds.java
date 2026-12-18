@@ -65,6 +65,11 @@ public final class ModSounds {
     public static final RegistryObject<SoundEvent> LIB_SCREAM = reg("entity.dweller.lib_scream");
     public static final RegistryObject<SoundEvent> LIB_WARP = reg("entity.dweller.lib_warp");
     public static final RegistryObject<SoundEvent> LIB_TELEPORT = reg("entity.dweller.lib_teleport");
+    public static final RegistryObject<SoundEvent> LIB_TP_WARP = reg("entity.dweller.lib_tp_warp");
+    public static final RegistryObject<SoundEvent> LIB_TP_WARP3 = reg("entity.dweller.lib_tp_warp3");
+    public static final RegistryObject<SoundEvent> LIB_TP_BLITZ = reg("entity.dweller.lib_tp_blitz");
+    public static final RegistryObject<SoundEvent> LIB_TP_BLITZ2 = reg("entity.dweller.lib_tp_blitz2");
+    public static final RegistryObject<SoundEvent> LIB_TP_FAIL = reg("entity.dweller.lib_tp_fail");
     public static final RegistryObject<SoundEvent> LIB_CHARGE = reg("entity.dweller.lib_charge");
     public static final RegistryObject<SoundEvent> LIB_LASER = reg("entity.dweller.lib_laser");
     public static final RegistryObject<SoundEvent> LIB_SHOCKWAVE = reg("entity.dweller.lib_shockwave");

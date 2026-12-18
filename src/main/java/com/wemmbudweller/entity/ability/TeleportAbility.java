@@ -36,7 +36,7 @@ public final class TeleportAbility {
         if (spot.isEmpty()) {
             // fall back to any visible spot: a blink in plain sight is allowed while hunting
             Optional<Vec3> any = DwellerSpots.findWatchSpot(level, mob.getType().getDimensions(), mob.position(), player, minD, maxD, 10);
-            if (any.isEmpty()) return false;
+            if (any.isEmpty()) { if (fx) com.wemmbudweller.sound.LibrarySounds.teleportFail(mob); return false; }
             spot = any;
         }
         blinkTo(level, mob, spot.get(), fx);
@@ -45,6 +45,7 @@ public final class TeleportAbility {
     }
 
     public void blinkTo(ServerLevel level, WemmbuDwellerEntity mob, Vec3 dest, boolean fx) {
+        double hop = mob.position().distanceTo(dest);
         if (fx) puff(level, mob.position(), mob.getBbHeight());
         mob.getNavigation().stop();
         mob.moveTo(dest.x, dest.y, dest.z, mob.getYRot(), mob.getXRot());
@@ -53,7 +54,7 @@ public final class TeleportAbility {
         if (fx) {
             puff(level, dest, mob.getBbHeight());
             mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.TELEPORT.get(), 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
-            com.wemmbudweller.sound.LibrarySounds.teleport(mob);
+            com.wemmbudweller.sound.LibrarySounds.teleportHop(mob, hop);
             mob.setGlitchTicks(8 + level.random.nextInt(8));
         }
     }

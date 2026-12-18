@@ -97,6 +97,30 @@ public final class LibrarySounds {
         play(mob, ModSounds.LIB_TELEPORT.get(), 1.0F, jitter(mob.getRandom(), 1.0F, 0.1F));
     }
 
+    private static long lastTeleportFail = -1000L;
+
+    /**
+     * The teleport voices (cut from the teleport sound sheet: WARP, WARP 3, SPEED BLITZ, SPEED BLITZ 2, SPEED BLITZ FAIL). Picked by what kind of
+     * hop it was: a long jump is the heavy WARP 3, a medium one the WARP, a short fast one one of the two SPEED BLITZ sounds.
+     */
+    public static void teleportHop(WemmbuDwellerEntity mob, double hopDistance) {
+        RandomSource r = mob.getRandom();
+        SoundEvent ev;
+        if (hopDistance >= 22.0D) ev = ModSounds.LIB_TP_WARP3.get();
+        else if (hopDistance >= 12.0D) ev = r.nextInt(3) == 0 ? ModSounds.LIB_TP_WARP3.get() : ModSounds.LIB_TP_WARP.get();
+        else if (hopDistance >= 7.0D) ev = r.nextBoolean() ? ModSounds.LIB_TP_WARP.get() : ModSounds.LIB_TP_BLITZ.get();
+        else ev = r.nextBoolean() ? ModSounds.LIB_TP_BLITZ.get() : ModSounds.LIB_TP_BLITZ2.get();
+        play(mob, ev, 1.0F, jitter(r, 1.0F, 0.04F));
+    }
+
+    /** A teleport that found nowhere to land (rate limited so a retry every tick does not repeat it). */
+    public static void teleportFail(WemmbuDwellerEntity mob) {
+        long now = mob.level().getGameTime();
+        if (now - lastTeleportFail < 60) return;
+        lastTeleportFail = now;
+        play(mob, ModSounds.LIB_TP_FAIL.get(), 0.9F, jitter(mob.getRandom(), 1.0F, 0.04F));
+    }
+
     /** Orbital strike telegraph: the charge-up at the target, then the laser burst when the beam lands. */
     public static void chargeAt(ServerLevel level, double x, double y, double z) {
         playAt(level, x, y, z, ModSounds.LIB_CHARGE.get(), 1.4F, 1.0F);
