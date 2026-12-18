@@ -444,6 +444,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
         if (!level().isClientSide && !isRemoved()) {
             dwellerBrain.flail.cancel(this);
             dwellerBrain.rod.reset();
+            dwellerBrain.grudge.reset();
             dwellerBrain.spear.reset();
             dwellerBrain.berserk.end((ServerLevel) level());
             posture.reset();
@@ -456,7 +457,7 @@ public class WemmbuDwellerEntity extends Monster implements DwellerAnimatable {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (!level().isClientSide && getRemovalReason() == null) { dwellerBrain.rod.reset(); dwellerBrain.berserk.onRemoved(); }   // let go of a victim, drop the speed modifier
+        if (!level().isClientSide && getRemovalReason() == null) { dwellerBrain.rod.reset(); dwellerBrain.grudge.reset(); dwellerBrain.berserk.onRemoved(); }   // let go of a victim, drop the speed modifier
         if (!level().isClientSide && getRemovalReason() == null && reason == RemovalReason.DISCARDED && isAlive()) {
             audio.stopAll();
             audio.oneShot(com.wemmbudweller.sound.SoundChannel.EFFECT, ModSounds.DESPAWN.get(), 1.0F, 1.0F);

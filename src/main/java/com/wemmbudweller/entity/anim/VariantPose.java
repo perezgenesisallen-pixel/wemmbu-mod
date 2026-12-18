@@ -394,6 +394,51 @@ public final class VariantPose {
                 o.lArmZ -= w * 0.14F;
                 o.neckAX += w * 0.08F;
             }
+            case REACT_ALERT -> {
+                // he notices something: the head whips toward it, the shoulders rise, the body tips forward and trembles
+                float baseYaw = clamp(in.headYawDeg * (float) (Math.PI / 180.0), -1.5F, 1.5F);
+                float target = clamp(aim, -1.45F, 1.45F);
+                float f = sm(t / 4.0F) * (1.0F - sm((t - 26.0F) / 10.0F));
+                float L = sm(t / 9.0F) * (1.0F - sm((t - 28.0F) / 10.0F));
+                float tr = shake(t, 0, 34, 1.9F);
+                o.headY += w * (target - baseYaw) * f;
+                o.chestY += w * target * 0.18F * f;
+                o.chestX += w * 0.20F * L;
+                o.waistX += w * 0.10F * L;
+                o.neckAX += w * 0.14F * L;
+                o.headX += w * 0.08F * L;
+                o.headZ += w * 0.16F * sg * L + w * 0.08F * tr;
+                o.rArmZ += w * 0.22F * L;
+                o.lArmZ -= w * 0.22F * L;
+                o.rArmX += w * 0.10F * tr;
+                o.jawX += w * 0.30F * L;
+                legs(o, w * 0.08F * L, w * 0.14F * L, w * 0.06F * L, w * 0.12F * L);
+            }
+            case REACT_RAGE -> {
+                // he rears back, arms flung wide, head shaking, jaw wide, then tips violently forward into the lunge
+                float baseYaw = clamp(in.headYawDeg * (float) (Math.PI / 180.0), -1.5F, 1.5F);
+                float target = clamp(aim, -1.45F, 1.45F);
+                float f = sm(t / 3.0F) * (1.0F - sm((t - 30.0F) / 10.0F));
+                float rear = pulse(t, 0.0F, 9.0F, 22.0F, 9.0F);
+                float lunge = pulse(t, 21.0F, 7.0F, 35.0F, 10.0F);
+                float osc = sin(t * 2.1F);
+                o.headY += w * ((target - baseYaw) * f + 0.45F * osc * rear);
+                o.chestY += w * (target * 0.2F * f + 0.10F * sin(t * 2.1F + 0.7F) * rear);
+                o.pelX -= w * 0.10F * rear;
+                o.waistX -= w * 0.14F * rear;
+                o.chestX -= w * 0.30F * rear;
+                o.headX -= w * 0.34F * rear;
+                o.rArmX += w * 0.50F * rear;
+                o.lArmX += w * 0.50F * rear;
+                o.rArmZ += w * (0.55F * rear + 0.10F * sin(t * 3.2F) * rear);
+                o.lArmZ -= w * (0.55F * rear + 0.10F * sin(t * 3.2F + 1.0F) * rear);
+                o.jawX += w * (0.50F * rear + 0.25F * lunge);
+                o.chestX += w * 0.42F * lunge;
+                o.waistX += w * 0.16F * lunge;
+                o.headX += w * 0.28F * lunge;
+                o.neckAX += w * 0.12F * lunge;
+                legs(o, w * 0.28F * lunge, w * 0.30F * lunge, -w * 0.18F * lunge, w * 0.20F * lunge);
+            }
             default -> { }
         }
     }

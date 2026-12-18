@@ -84,6 +84,11 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue ROD_DETECTION_RANGE, ROD_CAST_RANGE, ROD_ACCURACY, ROD_PULL_SPEED, ROD_HOOK_DAMAGE;
     public static final ForgeConfigSpec.IntValue ROD_MAX_PULL_TICKS, ROD_COOLDOWN, ROD_CHANCE, ROD_PLAYER_COOLDOWN;
 
+    public static final ForgeConfigSpec.BooleanValue GRUDGE_ENABLED;
+    public static final ForgeConfigSpec.DoubleValue GRUDGE_RADIUS, GRUDGE_GIVE_UP_DISTANCE;
+    public static final ForgeConfigSpec.IntValue GRUDGE_PROXIMITY_CHANCE, GRUDGE_RETALIATION_CHANCE, GRUDGE_REROLL_TICKS, GRUDGE_MAX_TICKS, GRUDGE_COOLDOWN, GRUDGE_MAX_PER_MOB, GRUDGE_LOCKOUT_TICKS;
+    public static final ForgeConfigSpec.ConfigValue<java.util.List<? extends String>> GRUDGE_IGNORED;
+
     // Berserker Fury Mode
     public static final ForgeConfigSpec.BooleanValue BERSERK_ENABLED, BERSERK_ONCE_PER_ENCOUNTER, BERSERK_BLOCK_BREAKING;
     public static final ForgeConfigSpec.BooleanValue BERSERK_GRAB, BERSERK_GROUND_POUND, BERSERK_LUNGE, BERSERK_FERAL, BERSERK_STARE, BERSERK_ROAR, BERSERK_HEAD_TRACK;
@@ -281,6 +286,20 @@ public final class WemmbuConfig {
         ROD_PLAYER_COOLDOWN = b.comment("Ticks before the SAME player can be hooked again.").defineInRange("samePlayerCooldownTicks", 1200, 0, 24000);
         ROD_PRIORITISE_ESCAPING = b.comment("Prefer (and be more eager to hook) a player who is running away.").define("prioritiseEscapingPlayers", true);
         ROD_HOOK_DAMAGE = b.comment("Damage when the hook sinks in (2.0 = one heart; 0 = none).").defineInRange("hookDamage", 2.0D, 0.0D, 40.0D);
+        b.pop();
+
+        b.comment("Mob retaliation: other mobs that come too close, or that hurt him, may become a temporary target. All dice are rolled on the server.").push("mobRetaliation");
+        GRUDGE_ENABLED = b.comment("Master switch.").define("enabled", true);
+        GRUDGE_RADIUS = b.comment("Proximity detection radius in blocks (a mob must also be in his line of sight).").defineInRange("detectionRadius", 6.0D, 2.0D, 24.0D);
+        GRUDGE_PROXIMITY_CHANCE = b.comment("Percent chance that a mob coming into the radius provokes him. Rolled once per mob, then not again for rerollTicks.").defineInRange("proximityChancePercent", 25, 0, 100);
+        GRUDGE_RETALIATION_CHANCE = b.comment("Percent chance that a mob which damages him becomes a target (independent of the proximity chance; rolled once per damaging hit).").defineInRange("retaliationChancePercent", 50, 0, 100);
+        GRUDGE_REROLL_TICKS = b.comment("After a proximity roll (pass or fail) or a finished grudge the same mob is not rolled for again for this long.").defineInRange("rerollTicks", 600, 20, 24000);
+        GRUDGE_MAX_TICKS = b.comment("A grudge ends after this long at the latest, then his normal behaviour resumes.").defineInRange("maxTicks", 200, 40, 1200);
+        GRUDGE_COOLDOWN = b.comment("Ticks after a grudge before a new PROXIMITY grudge can start (retaliation is not held back by this).").defineInRange("cooldownTicks", 60, 0, 2400);
+        GRUDGE_GIVE_UP_DISTANCE = b.comment("The mob escaped: he gives up when it is further away than this (or out of sight for 3 s).").defineInRange("giveUpDistance", 20.0D, 6.0D, 64.0D);
+        GRUDGE_MAX_PER_MOB = b.comment("Loop guard: after this many grudges against the same mob within lockoutTicks, that mob is ignored for lockoutTicks.").defineInRange("maxGrudgesPerMob", 3, 1, 20);
+        GRUDGE_LOCKOUT_TICKS = b.comment("See maxGrudgesPerMob.").defineInRange("lockoutTicks", 1200, 100, 72000);
+        GRUDGE_IGNORED = b.comment("Entity types that never provoke him and are never targeted.").defineList("ignoredEntities", java.util.List.of("minecraft:armor_stand", "minecraft:bat"), o -> o instanceof String);
         b.pop();
 
         SPEC = b.build();

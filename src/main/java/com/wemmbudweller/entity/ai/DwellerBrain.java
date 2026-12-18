@@ -29,6 +29,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
@@ -52,6 +53,8 @@ public final class DwellerBrain {
     public final SkyStrikes sky = new SkyStrikes();
     public final SpearController spear;
     public final com.wemmbudweller.entity.ability.RodController rod;
+    /** Mob retaliation / proximity aggression toward other mobs (a pausable, time-limited layer above the player AI, below the Berserker). */
+    public final MobGrudge grudge;
     /** Berserker Fury Mode: while it is active it owns the tick; the normal hunt below is only paused. */
     public final BerserkController berserk;
 
@@ -76,6 +79,7 @@ public final class DwellerBrain {
         this.spear = new SpearController(mob);
         this.rod = new com.wemmbudweller.entity.ability.RodController(mob);
         this.berserk = new BerserkController(mob, this);
+        this.grudge = new MobGrudge(mob, this);
     }
 
     public DwellerState state() { return state; }
@@ -100,6 +104,7 @@ public final class DwellerBrain {
             berserk.end(level);
             flail.cancel(mob);
             rod.reset();
+            grudge.reset();
             spear.reset();
             mob.getNavigation().stop();
             if (state == DwellerState.HUNTING) { mob.setHunting(false); setState(DwellerState.STALKING); }
@@ -130,12 +135,17 @@ public final class DwellerBrain {
         }
 
         // Berserker Fury Mode (hit tracking while it is dormant, the whole second phase once it is active)
+        if (berserk.active()) grudge.reset();      // top priority: the Berserker drops any mob grudge
         if (berserk.tick(level, target, tryingToReach())) return;
 
-        flail.tick(level, mob, target);
+        // mob retaliation (Berserker has already had its turn above and returned; this pauses, never replaces, the player AI)
+        boolean grudgeOwns = grudge.tick(level);
+        LivingEntity grudgeTarget = grudgeOwns ? grudge.attackTarget(level) : null;
+        flail.tick(level, mob, grudgeTarget != null ? grudgeTarget : target);
         if (flail.consumeCompleted() && state == DwellerState.HUNTING) spear.onActionCompleted();   // an attack finished: the weapon roll is due
-        spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0 && !rod.active());
+        spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0 && !rod.active() && !grudgeOwns);
         falseWemmbu.tick(level, mob, target, state == DwellerState.HUNTING);
+        if (grudgeOwns) return;
 
         if (state != DwellerState.HUNTING && state != DwellerState.VANISHED) {
             stalkTicks++;
@@ -491,7 +501,7 @@ public final class DwellerBrain {
      * lunges and jabs, in a deep crouch he adds the shoulder swing, crawling he only has the short low jab; if nothing from
      * the close-range draw fits he falls back to the lunge.
      */
-    private AttackType pickAttack(double dist) {
+    AttackType pickAttack(double dist) {
         float depth = mob.getPostureDepth();
         if (depth > 0.02F && !mob.posture().steady()) return null;   // no attacks while he is folding or unfolding
         if (dist < WemmbuConfig.FLAIL_REACH.get()) {
@@ -587,6 +597,10 @@ public final class DwellerBrain {
 
     /** Called from the entity when it takes damage. */
     public void onHurt(ServerLevel level, Entity attacker) {
+        if (attacker instanceof LivingEntity mobAttacker && !(attacker instanceof net.minecraft.world.entity.player.Player)) {
+            grudge.onAttacked(level, mobAttacker);       // its own 50 % roll; the player AI below is only for players
+            return;
+        }
         if (!(attacker instanceof ServerPlayer p) || !valid(p)) return;
         targetId = p.getUUID();
         if (mob.isCloaked()) stopCloak();
@@ -625,6 +639,9 @@ public final class DwellerBrain {
         mob.audio().oneShot(SoundChannel.EFFECT, ModSounds.VANISH.get(), 0.6F, 1.3F);
         com.wemmbudweller.sound.LibrarySounds.warp(mob);
     }
+
+    /** A mob grudge shows himself: no invisibility while he fights it. */
+    void revealForGrudge() { if (mob.isCloaked()) stopCloak(); }
 
     private void stopCloak() {
         cloakTicks = 0;
@@ -768,10 +785,22 @@ public final class DwellerBrain {
         flail.start(mob, type, true);
     }
 
+    /** Command hook: grudge against the nearest non-player living entity (retaliation = the intense version). */
+    public String forceGrudge(ServerLevel level, ServerPlayer p, boolean retaliation) {
+        LivingEntity best = null;
+        double bd = 24.0 * 24.0;
+        for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(24.0), e -> e != mob && !(e instanceof net.minecraft.world.entity.player.Player) && e.isAlive())) {
+            double d = mob.distanceToSqr(e);
+            if (d < bd) { bd = d; best = e; }
+        }
+        if (best == null) return "No mob within 24 blocks.";
+        return grudge.force(level, best, retaliation);
+    }
+
     public boolean forceFalseWemmbu(ServerLevel level, ServerPlayer p) { return falseWemmbu.spawnFor(level, mob, p); }
 
     public String describe() {
-        return rod.describe() + " | weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
+        return rod.describe() + " | " + grudge.describe() + " | weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
                 + " lookTicks=" + lookTicks + " target=" + targetId + " | " + berserk.describe();
     }
 

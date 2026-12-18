@@ -40,7 +40,7 @@ public final class AnimDirector {
     }
 
     private VariantSelector.Ctx context() {
-        if (mob.isVanished() || mob.getAttackTick() >= 0 || mob.isBerserk() || mob.getRodPhase() != 0) return VariantSelector.Ctx.BUSY;
+        if (mob.isVanished() || mob.getAttackTick() >= 0 || mob.isBerserk() || mob.getRodPhase() != 0 || mob.getDwellerBrain().grudge.active()) return VariantSelector.Ctx.BUSY;
         if (mob.getPostureDepth() > 0.02F || mob.posture().busy()) return VariantSelector.Ctx.BUSY;
         if (mob.getDwellerBrain().spear.locked() || mob.getDwellerBrain().flail.isActive()) return VariantSelector.Ctx.BUSY;
         DwellerState st = mob.getDwellerBrain().state();
@@ -91,6 +91,21 @@ public final class AnimDirector {
         if (from != null) aimDeg = relativeYaw(from.x, from.z);
         AnimVariant picked = selector.hurt(mob.level().getGameTime(), ctx, amount, 0, rng);
         if (picked != AnimVariant.NONE) publish(true);
+    }
+
+    /** A hostile reaction to another mob (mob-retaliation): starts {@code v} at once, with the head aimed at {@code at}. */
+    public void playReaction(AnimVariant v, Vec3 at) {
+        if (!WemmbuConfig.ANIM_VARIANTS.get() || mob.level().isClientSide) return;
+        aimDeg = relativeYaw(at.x, at.z);
+        selector.force(mob.level().getGameTime(), v);
+        publish(true);
+    }
+
+    /** Keeps the head aim of a running hostile reaction on the mob. */
+    public void aimReaction(Vec3 at) {
+        if (selector.current().category != AnimVariant.Category.REACT) return;
+        aimDeg = relativeYaw(at.x, at.z);
+        publish(false);
     }
 
     private float relativeYaw(double x, double z) {

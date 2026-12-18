@@ -386,3 +386,17 @@ A third weapon (`Weapon.ROD`) on the same hand bone, switch animation and arm so
 **Configuration** (`wemmbu_dweller-common.toml`, section `fishingRod`): `enabled`, `detectionRange`, `castingRange`, `hookAccuracy`, `pullSpeed`, `maxPullTicks`, `cooldownTicks`, `chancePercent`, `samePlayerCooldownTicks`, `prioritiseEscaping`, `hookDamage`.
 
 **What was verified, and what was not:** the pose maths were checked offline (`tools/rod_preview/run.sh`: finite numbers, angle limits, per-tick steps, blends between every pair of phases, head height, tip placement) and CI builds the JAR. It has not been run in Minecraft: the pull feel, the line and the rod model in the hand, the sounds (synthesised, never listened to) and the multiplayer behaviour are untested.
+
+## v2.1 Mob retaliation
+
+Other living mobs (never players, other Dwellers, armour stands or the types in `ignoredEntities`) can provoke him. Everything is decided on the server by `entity/ai/MobGrudge`, owned by `DwellerBrain.grudge`; the existing entity, flail attacks and animation variants are reused.
+
+- **Proximity (25 %)**: a mob inside `detectionRadius` and in his line of sight gets exactly one roll of `proximityChancePercent`; that mob is not rolled for again for `rerollTicks` (pass or fail). The brain scans only every 10 ticks.
+- **Retaliation (50 %)**: each damaging hit by a mob rolls `retaliationChancePercent` once (independent of the proximity roll; the shooter counts for arrows). A mob that is already his target is not rolled for.
+- **Behaviour**: he turns toward the mob at a limited rate per tick, plays a new hostile reaction (`REACT_ALERT` for proximity: head whips round, shoulders rise, trembling lean; `REACT_RAGE` for retaliation: rears back, head shaking, jaw wide, then a lunge, plus a roar, glitch and particles), then closes in and uses his normal flail attacks on it. Retaliation turns faster, moves faster and opens with a heavy attack or the running lunge.
+- **Priority**: Berserker (any grudge is dropped, none starts) > retaliation > proximity (a successful retaliation roll replaces a proximity grudge unless he is mid-swing) > the player AI > idle. The player AI is only paused: a grudge ends after `maxTicks`, when the mob dies, becomes invalid, gets further than `giveUpDistance` or stays out of sight for 3 s, and normal behaviour resumes where it was. It does not start while he is vanished, peripheral, holding a spear, casting the rod, mid-attack or crouched; a retaliation waits for up to 5 s for that.
+- **Loop guards**: per-mob roll memory, a short cooldown after every grudge (`cooldownTicks`, proximity only), and a lockout (`maxGrudgesPerMob` within `lockoutTicks`).
+- **Commands**: `/wemmbu grudge` and `/wemmbu grudge retaliate` force one on the nearest non-player mob (ignoring the dice).
+- **Config** (section `mobRetaliation`): `enabled`, `detectionRadius`, `proximityChancePercent`, `retaliationChancePercent`, `rerollTicks`, `maxTicks`, `cooldownTicks`, `giveUpDistance`, `maxGrudgesPerMob`, `lockoutTicks`, `ignoredEntities`.
+
+Checked offline only for the new poses (`tools/variant_preview/run.sh`); the controller is not tested in game.

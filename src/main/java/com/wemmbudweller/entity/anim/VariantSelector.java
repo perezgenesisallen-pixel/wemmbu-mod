@@ -67,6 +67,7 @@ public final class VariantSelector {
             case IDLE -> ctx == Ctx.IDLE;
             case WALK -> ctx == Ctx.WALK;
             case CHASE -> ctx == Ctx.CHASE;
+            case REACT -> true;
             case HURT -> ctx == Ctx.IDLE || ctx == Ctx.WALK || ctx == Ctx.CHASE || ctx == Ctx.HUNT_STILL;
             case NONE -> true;
         };
@@ -105,13 +106,19 @@ public final class VariantSelector {
     public AnimVariant hurt(long now, Ctx ctx, float damage, int flags, Rng rnd) {
         if (!fits(AnimVariant.HURT_RECOIL, ctx)) return AnimVariant.NONE;
         if (now < hurtLockUntil) return AnimVariant.NONE;
-        if (current.category == Category.HURT && now - since < current.duration * 0.6F) return AnimVariant.NONE;
+        if ((current.category == Category.HURT || current.category == Category.REACT) && now - since < current.duration * 0.6F) return AnimVariant.NONE;
         AnimVariant pick = chooseHurt(now, damage, rnd);
         if (pick == AnimVariant.NONE) return AnimVariant.NONE;
         if (current != AnimVariant.NONE) { current = AnimVariant.NONE; }   // the old variant is replaced; the client cross-fades
         start(pick, now);
         hurtLockUntil = now + 14;
         return pick;
+    }
+
+    /** Starts a hostile reaction right now (replacing whatever plays; the client cross-fades). Used by the mob-retaliation controller. */
+    public void force(long now, AnimVariant v) {
+        if (current != AnimVariant.NONE) current = AnimVariant.NONE;
+        start(v, now);
     }
 
     private void start(AnimVariant v, long now) {

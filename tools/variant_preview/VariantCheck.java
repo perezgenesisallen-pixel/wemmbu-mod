@@ -67,7 +67,7 @@ public class VariantCheck {
             if (maxDev < 0.12) fail(v + " barely changes the pose");
             if (maxAngle > 3.3) fail(v + " angle too large " + maxAngle);
             if (maxTop > 3.9) fail(v + " head too high " + maxTop);
-            if (maxStep > (v.category == AnimVariant.Category.HURT || v == AnimVariant.IDLE_STILL_SNAP || v == AnimVariant.IDLE_LOOK_AROUND || v == AnimVariant.IDLE_TRACK_PLAYER || v == AnimVariant.IDLE_SHOULDER_TWITCH ? 1.1 : 0.7)) fail(v + " too jumpy: " + maxStep);
+            if (maxStep > (v.category == AnimVariant.Category.HURT || v.category == AnimVariant.Category.REACT || v == AnimVariant.IDLE_STILL_SNAP || v == AnimVariant.IDLE_LOOK_AROUND || v == AnimVariant.IDLE_TRACK_PLAYER || v == AnimVariant.IDLE_SHOULDER_TWITCH ? 1.1 : 0.7)) fail(v + " too jumpy: " + maxStep);
         }
         // fade / hand-over: switching must not pop
         for (AnimVariant v : AnimVariant.values()) {
@@ -165,6 +165,6 @@ public class VariantCheck {
             sel.consumeChanged();
         }
         System.out.println("selector starts: " + count);
-        for (AnimVariant v : AnimVariant.values()) if (v != AnimVariant.NONE && !count.containsKey(v)) fail(v + " was never picked");
+        for (AnimVariant v : AnimVariant.values()) if (v != AnimVariant.NONE && v.category != AnimVariant.Category.REACT && !count.containsKey(v)) fail(v + " was never picked");
     }
 }

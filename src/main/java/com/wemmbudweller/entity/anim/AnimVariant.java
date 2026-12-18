@@ -39,9 +39,13 @@ public enum AnimVariant {
     HURT_HEAD_SNAP(32, Category.HURT, 32, 0, 10, 1, 8),
     HURT_STAGGER(33, Category.HURT, 36, 0, 8, 1, 8),
     HURT_LEAN(34, Category.HURT, 42, 0, 8, 1, 6),
-    HURT_HEAD_SHAKE(35, Category.HURT, 36, 0, 10, 1, 6);
+    HURT_HEAD_SHAKE(35, Category.HURT, 36, 0, 10, 1, 6),
 
-    public enum Category { NONE, IDLE, WALK, CHASE, HURT }
+    // ---- hostile reactions to another mob (never drawn at random: started by the mob-retaliation controller)
+    REACT_ALERT(40, Category.REACT, 38, 0, 1, 6, 10),
+    REACT_RAGE(41, Category.REACT, 46, 0, 1, 5, 10);
+
+    public enum Category { NONE, IDLE, WALK, CHASE, HURT, REACT }
 
     public final int id;
     public final Category category;
