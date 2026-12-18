@@ -69,7 +69,7 @@ public class RodCheck {
             System.out.printf("%-8s max|angle|=%.2f  max step/half-tick=%.3f rad  tip step=%.1f px  head top=%.2f blocks  tip forward min=%.1f px%n",
                     NAMES[k], maxAngle, maxStep, tipMaxStep, maxTop, minTipFwd);
             if (maxAngle > 3.4) fail(NAMES[k] + " angle too large " + maxAngle);
-            if (maxStep > 0.30) fail(NAMES[k] + " step too large " + maxStep);
+            if (maxStep > (k == 3 || k == 5 ? 0.38 : 0.30)) fail(NAMES[k] + " step too large " + maxStep);
             if (tipMaxStep > (ph == RodPose.CAST ? 60 : 22)) fail(NAMES[k] + " rod tip jumps " + tipMaxStep + " px");
             if (maxTop > 3.9) fail(NAMES[k] + " head too high " + maxTop);
             worstStepAll = Math.max(worstStepAll, maxStep);

@@ -233,7 +233,7 @@ public final class RodController {
             }
             case RodPose.HOOKED -> {
                 if (p == null) { startRelease(level, false); return; }
-                pull(level, p, 0.5 * Mth.clamp(tick / (double) RodPose.HOOKED_TICKS, 0.0, 1.0), false);
+                pull(level, p, 0.45 + 0.35 * Mth.clamp(tick / 3.0, 0.0, 1.0), false);
                 if (tick >= RodPose.HOOKED_TICKS) setPhase(RodPose.REEL);
             }
             case RodPose.REEL -> {
@@ -444,7 +444,11 @@ public final class RodController {
         blockedTicks = clear ? 0 : blockedTicks + 1;
         if (blockedTicks > 12) { snap(level, p); return; }
 
-        if (hd < 2.4 || pulledTicks > WemmbuConfig.ROD_MAX_PULL_TICKS.get()) {      // arrived at his feet, or the time is up
+        if (hd < 3.0) {                                                              // he has the player in front of him: drop the rod, take a weapon, attack
+            yankToWeapon(level, p);
+            return;
+        }
+        if (pulledTicks > WemmbuConfig.ROD_MAX_PULL_TICKS.get()) {                  // the time is up
             Vec3 cur = p.getDeltaMovement();
             p.setDeltaMovement(cur.x * 0.2, cur.y, cur.z * 0.2);
             p.hurtMarked = true;
@@ -481,6 +485,36 @@ public final class RodController {
             progressDist = now;
         }
         if (reeling && mob.tickCount % 3 == 0) level.sendParticles(ParticleTypes.CRIT, a.x, a.y, a.z, 1, 0.05, 0.05, 0.05, 0.0);
+    }
+
+    /**
+     * The pull is over and the player stands in front of him. No fishing-style release: the rod ends at once and he switches straight to a
+     * weapon (a spear, or the flail) with the spear controller's normal switch, then the normal hunt attacks. The player is held (heavily
+     * slowed) for the length of the switch.
+     */
+    private void yankToWeapon(ServerLevel level, ServerPlayer p) {
+        ModNetwork.sendTo(p, new HookFeedbackPacket(HookFeedbackPacket.END, 0.0F));
+        Vec3 cur = p.getDeltaMovement();
+        p.setDeltaMovement(cur.x * 0.1, cur.y, cur.z * 0.1);
+        p.hurtMarked = true;
+        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3, false, false, false));
+        Vec3 at = p.position().add(0, p.getBbHeight() * 0.6, 0);
+        level.playSound(null, at.x, at.y, at.z, ModSounds.ROD_SNAP.get(), SoundSource.HOSTILE, 1.2F, 0.8F);
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.3, 0.4, 0.3, 0.25);
+        mob.audio().oneShot(SoundChannel.VOICE, ModSounds.ATTACK_WARNING.get(), 1.3F, 0.75F);
+        discardHook();
+        int w = Weapon.FLAIL;
+        if (WemmbuConfig.SPEARS_ENABLED.get()) {
+            w = Weapon.roll(level.random.nextDouble(), WemmbuConfig.SPEAR_CHANCE_DIAMOND.get() * 2.0, WemmbuConfig.SPEAR_CHANCE_NETHERITE.get() * 2.0);
+        }
+        lastPull = Vec3.ZERO;
+        setPhase(RodPose.NONE);
+        cooldown = WemmbuConfig.ROD_COOLDOWN.get();
+        victim = null;
+        if (!mob.getDwellerBrain().spear.force(level, w, p)) {                       // (could not start the switch: plain flail)
+            mob.setWeapon(Weapon.FLAIL);
+            mob.setWeaponSince(-1000L);
+        }
     }
 
     private void snap(ServerLevel level, ServerPlayer p) {

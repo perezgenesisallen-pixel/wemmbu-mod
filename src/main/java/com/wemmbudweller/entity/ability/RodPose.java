@@ -19,7 +19,7 @@ public final class RodPose {
     public static final int NONE = 0, EQUIP = 1, CAST = 2, WAIT = 3, HOOKED = 4, REEL = 5, MISS = 6, RELEASE = 7, UNEQUIP = 8;
 
     /** Ticks: the throw leaves the hand at CAST_RELEASE; one reel stroke is REEL_CYCLE ticks; the hooked phase is the first heavy resistance. */
-    public static final int CAST_TICKS = 24, CAST_RELEASE = 14, HOOKED_TICKS = 14, REEL_CYCLE = 16, MISS_TICKS = 24, RELEASE_TICKS = 14, MISS_CYCLE = 12;
+    public static final int CAST_TICKS = 24, CAST_RELEASE = 14, HOOKED_TICKS = 5, REEL_CYCLE = 10, MISS_TICKS = 24, RELEASE_TICKS = 14, MISS_CYCLE = 12;
 
     /** Rod length (model px) from the grip: the tip (where the line starts) and the butt. Must match {@code RodModels}. */
     public static final double TIP = 46, BUTT = -10;
@@ -48,9 +48,9 @@ public final class RodPose {
     private static final double[] RAISE_FAR = p("A0=-2.68,A1=0.18,A2=-0.50,A3=0.10,D0=0.05,D1=-0.86,D2=0.50,CHX=-0.34,WAX=-0.12,PEX=-0.06,HDX=-0.14,HDY=0.30,HDZ=0.58,CHZ=-0.14,JAW=0.35,RHP=0.18,RKN=0.24,LAX=0.35,LAZ=-0.55,TRM=0.05");
     private static final double[] WHIP = p("A0=-0.85,A1=0,A2=-0.12,A3=-0.05,D0=0,D1=-0.22,D2=-0.975,CHX=0.38,WAX=0.15,PEX=0.08,HDX=0.25,HDZ=0.15,CHZ=0.06,JAW=0.15,RHP=0.30,LHP=-0.45,RKN=0.30,LKN=0.35,LAX=0.60,LAZ=-0.20");
     private static final double[] WAIT_P = p("A0=-1.05,A1=0,A2=-0.40,A3=0,D0=0,D1=-0.30,D2=-0.95,CHX=0.12,HDX=0.10,HDZ=0.22,RKN=0.10,LKN=0.10,TRM=0.012");
-    private static final double[] BRACE = p("A0=-0.75,A1=0,A2=-0.55,A3=0,D0=0,D1=-0.12,D2=-0.99,CHX=-0.40,WAX=-0.18,PEX=-0.12,HDX=0.30,NKX=0.10,HDZ=0.12,RHP=0.45,LHP=-0.30,RKN=0.55,LKN=0.55,JAW=0.25,LAX=-0.90,LEL=-1.20,LAZ=-0.15,TRM=0.04,CRK=0.4");
-    private static final double[] PULL = p("A0=-1.95,A1=0,A2=-1.25,A3=0,D0=0,D1=-0.85,D2=-0.52,CHX=-0.58,WAX=-0.22,PEX=-0.16,HDX=0.22,NKX=0.08,HDZ=0.10,RHP=0.50,LHP=-0.30,RKN=0.72,LKN=0.72,JAW=0.35,LAX=-1.00,LEL=-1.30,LAZ=-0.15,TRM=0.03,CRK=1.0");
-    private static final double[] RECOVER = p("A0=-0.85,A1=0,A2=-0.45,A3=0,D0=0,D1=-0.18,D2=-0.98,CHX=-0.12,WAX=-0.04,PEX=-0.04,HDX=0.20,HDZ=0.14,RHP=0.40,LHP=-0.25,RKN=0.45,LKN=0.45,JAW=0.20,LAX=-0.95,LEL=-1.25,LAZ=-0.15,TRM=0.03,CRK=1.0");
+    private static final double[] BRACE = p("A0=-1.75,A1=-0.15,A2=-1.45,A3=0,D0=0.05,D1=-0.70,D2=-0.70,CHX=0.10,WAX=0.06,PEX=0.04,HDX=0.18,NKX=0.06,RHP=0.15,LHP=-0.15,RKN=0.25,LKN=0.25,JAW=0.30,LAX=-0.55,LEL=-0.9,LAZ=0.10,TRM=0.02,CRK=1.0");
+    private static final double[] PULL = p("A0=-1.80,A1=-0.18,A2=-1.55,A3=0,D0=0.06,D1=-0.74,D2=-0.67,CHX=0.14,WAX=0.08,PEX=0.05,HDX=0.20,NKX=0.07,HDZ=0.06,RHP=0.18,LHP=-0.18,RKN=0.30,LKN=0.30,JAW=0.35,LAX=-0.70,LEL=-1.1,LAZ=0.10,TRM=0.02,CRK=1.0");
+    private static final double[] RECOVER = p("A0=-1.15,A1=0,A2=-0.30,A3=0,D0=0,D1=-0.25,D2=-0.97,CHX=0.22,WAX=0.10,PEX=0.04,HDX=0.25,HDZ=0.08,RHP=0.30,LHP=-0.20,RKN=0.35,LKN=0.35,JAW=0.25,LAX=-0.30,LEL=-0.5,TRM=0.02,CRK=0.3");
     private static final double[] MISS_PULL = p("A0=-1.55,A1=0,A2=-1.00,A3=0,D0=0,D1=-0.70,D2=-0.70,CHX=-0.22,WAX=-0.08,HDX=0.05,RKN=0.18,LKN=0.18,LAX=-0.7,LEL=-1.0,LAZ=-0.1,CRK=0.8");
     private static final double[] FLICK = p("A0=-1.75,A1=0.05,A2=-0.70,A3=0.05,D0=0.02,D1=-0.72,D2=-0.69,CHX=-0.20,WAX=-0.06,HDX=-0.18,HDZ=0.30,JAW=0.30,RKN=0.10,LKN=0.10,LAX=0.2,LAZ=-0.3");
     private static final double[] SLACK = p("A0=-0.55,A1=0,A2=-0.95,A3=0.05,D0=0.10,D1=-0.45,D2=-0.88,CHX=0.06,HDX=0.15,HDZ=0.30,JAW=0.10");
@@ -66,7 +66,7 @@ public final class RodPose {
     }
 
     /** Stroke weight of a reel cycle at cycle time u (0 = rod forward, 1 = rod pulled to him): a firm pull, a short hold, a quicker recovery. */
-    public static double stroke(double u) { return u < 8 ? sm(u / 8.0) : (u < 10 ? 1.0 : 1.0 - ramp(u, 10, REEL_CYCLE)); }
+    public static double stroke(double u) { return u < 3.5 ? sm(u / 3.5) : (u < 5.5 ? 1.0 : 1.0 - ramp(u, 5.5, REEL_CYCLE)); }
 
     /** The pose channels of {@code phase} at {@code t} ticks into it. */
     static double[] sample(int phase, double t, double age) {
@@ -81,14 +81,12 @@ public final class RodPose {
             case WAIT:
                 return WAIT_P.clone();
             case HOOKED: {
-                double[] a = mix(WAIT_P, BRACE, ramp(t, 0, 6));            // the line goes taut: he is dragged, throws his weight back and braces
-                a[CHX] += -0.10 * Math.sin(Math.min(t, 6) * 0.5) * (1.0 - ramp(t, 6, 10));
-                return a;
+                return mix(WAIT_P, BRACE, ramp(t, 0, 3.0));                // the hook bites: the arm snaps in at once and draws the line across in front of him
             }
             case REEL: {
                 double u = t % REEL_CYCLE;
                 double[] cyc = mix(RECOVER, PULL, stroke(u));
-                return mix(BRACE, cyc, ramp(t, 0, 7));
+                return mix(BRACE, cyc, ramp(t, 0, 3));
             }
             case MISS: {
                 double u = t % MISS_CYCLE;
