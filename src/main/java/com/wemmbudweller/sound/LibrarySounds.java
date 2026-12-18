@@ -113,6 +113,17 @@ public final class LibrarySounds {
         play(mob, ev, 1.0F, jitter(r, 1.0F, 0.04F));
     }
 
+    /** The Speed Blitz charge / streak voice: SPEED BLITZ or SPEED BLITZ 2. */
+    public static void speedBlitz(WemmbuDwellerEntity mob) {
+        RandomSource r = mob.getRandom();
+        play(mob, r.nextBoolean() ? ModSounds.LIB_TP_BLITZ.get() : ModSounds.LIB_TP_BLITZ2.get(), 1.2F, jitter(r, 1.0F, 0.03F));
+    }
+
+    /** A Speed Blitz stopped by a shield: SPEED BLITZ FAIL (not rate limited, it always means a block). */
+    public static void speedBlitzBlocked(WemmbuDwellerEntity mob) {
+        play(mob, ModSounds.LIB_TP_FAIL.get(), 1.1F, jitter(mob.getRandom(), 1.0F, 0.03F));
+    }
+
     /** A teleport that found nowhere to land (rate limited so a retry every tick does not repeat it). */
     public static void teleportFail(WemmbuDwellerEntity mob) {
         long now = mob.level().getGameTime();

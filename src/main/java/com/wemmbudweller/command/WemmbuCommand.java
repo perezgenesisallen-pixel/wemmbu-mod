@@ -17,7 +17,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.Comparator;
 import java.util.Optional;
 
-/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|doppelganger> | spear <flail|diamond|netherite> | spearmove <diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash> | hunt | calm | false | vanish | teleport | posture <0-3|auto> | berserk <start [redEyes headShake]|move <name>|off|reset|status> | status : admin/testing tools (permission level 2). */
+/** /wemmbu attack <forward|overhead|running|horizontal|combo|ambush|leap> | ability <orbital|bomber|timewarp|cloak|doppelganger> | spear <flail|diamond|netherite> | spearmove <diamond_thrust|diamond_dash|diamond_throw|netherite_impale|netherite_throw|shadow_dash> | hunt | calm | false | vanish | teleport | blitz | rod | posture <0-3|auto> | berserk <start [redEyes headShake]|move <name>|off|reset|status> | status : admin/testing tools (permission level 2). */
 public final class WemmbuCommand {
     private WemmbuCommand() {}
 
@@ -52,6 +52,7 @@ public final class WemmbuCommand {
                 .then(Commands.literal("calm").executes(c -> exec(c, (l, p, d, s) -> { d.getDwellerBrain().calm(l); return msg(s, "He calms down."); })))
                 .then(Commands.literal("false").executes(c -> exec(c, (l, p, d, s) ->
                         msg(s, d.getDwellerBrain().forceFalseWemmbu(l, p) ? "A False Wemmbu appears." : "No suitable spot (or one already exists)."))))
+                .then(Commands.literal("blitz").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceBlitz(l, p)))))
                 .then(Commands.literal("rod").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceRod(l, p)))))
                 .then(Commands.literal("grudge").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceGrudge(l, p, false))))
                         .then(Commands.literal("retaliate").executes(c -> exec(c, (l, p, d, s) -> msg(s, d.getDwellerBrain().forceGrudge(l, p, true))))))

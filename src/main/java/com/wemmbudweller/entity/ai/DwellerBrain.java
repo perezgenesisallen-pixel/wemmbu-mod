@@ -53,6 +53,7 @@ public final class DwellerBrain {
     public final SkyStrikes sky = new SkyStrikes();
     public final SpearController spear;
     public final com.wemmbudweller.entity.ability.RodController rod;
+    public final com.wemmbudweller.entity.ability.SpeedBlitzAbility blitz;
     /** Mob retaliation / proximity aggression toward other mobs (a pausable, time-limited layer above the player AI, below the Berserker). */
     public final MobGrudge grudge;
     /** Berserker Fury Mode: while it is active it owns the tick; the normal hunt below is only paused. */
@@ -78,6 +79,7 @@ public final class DwellerBrain {
         this.rnd = mob.getRandom();
         this.spear = new SpearController(mob);
         this.rod = new com.wemmbudweller.entity.ability.RodController(mob);
+        this.blitz = new com.wemmbudweller.entity.ability.SpeedBlitzAbility(mob);
         this.berserk = new BerserkController(mob, this);
         this.grudge = new MobGrudge(mob, this);
     }
@@ -104,6 +106,7 @@ public final class DwellerBrain {
             berserk.end(level);
             flail.cancel(mob);
             rod.reset();
+            blitz.reset();
             grudge.reset();
             spear.reset();
             mob.getNavigation().stop();
@@ -118,7 +121,9 @@ public final class DwellerBrain {
         }
         noTargetTicks = 0;
         if (rod.active() && berserk.active()) rod.reset();     // the Berserker fights unarmed
+        if (blitz.active() && berserk.active()) blitz.reset();
         rod.tick(level);
+        blitz.tick(level);
         if (mob.isFading()) { mob.setFading(false); mob.setCloaked(false); }   // someone came back: he is not leaving after all
         if (mob.tickCount % 5 == 0) {
             history.add(target.position());
@@ -143,7 +148,7 @@ public final class DwellerBrain {
         LivingEntity grudgeTarget = grudgeOwns ? grudge.attackTarget(level) : null;
         flail.tick(level, mob, grudgeTarget != null ? grudgeTarget : target);
         if (flail.consumeCompleted() && state == DwellerState.HUNTING) spear.onActionCompleted();   // an attack finished: the weapon roll is due
-        spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0 && !rod.active() && !grudgeOwns);
+        spear.tick(level, target, state == DwellerState.HUNTING && !flail.isActive() && distractTicks <= 0 && !rod.active() && !blitz.active() && !grudgeOwns);
         falseWemmbu.tick(level, mob, target, state == DwellerState.HUNTING);
         if (grudgeOwns) return;
 
@@ -171,7 +176,7 @@ public final class DwellerBrain {
         state = s;
         stateTicks = 0;
         mob.setDwellerState(s);
-        if (s != DwellerState.HUNTING) { rod.reset(); spear.reset(); }
+        if (s != DwellerState.HUNTING) { rod.reset(); blitz.reset(); spear.reset(); }
         if (s != DwellerState.HUNTING) {
             cloakTicks = 0;
             mob.setCloaked(false);
@@ -454,8 +459,8 @@ public final class DwellerBrain {
 
         if (huntTicks > WemmbuConfig.HUNT_DURATION_TICKS.get() && dist > 8 && !flail.isActive() && !spear.locked() && mob.getSpearAway() == 0) { endHunt(level, p); return; }
         if (mob.isCloaked() && !spear.locked() && (flail.isActive() || --cloakTicks <= 0)) stopCloak();   // he reveals himself the moment he strikes
-        mob.posture().holdForAttack(flail.isActive() || spear.locked() || rod.active());
-        if (flail.isActive() || spear.locked() || rod.active()) return;
+        mob.posture().holdForAttack(flail.isActive() || spear.locked() || rod.active() || blitz.active());
+        if (flail.isActive() || spear.locked() || rod.active() || blitz.active()) return;
         BlockBreaker.tick(level, mob, p);
 
         if (stutter > 0) { stutter--; mob.getNavigation().stop(); return; }
@@ -466,6 +471,7 @@ public final class DwellerBrain {
             return;
         }
         if (rod.tryStart(level, p)) return;      // the fishing rod: hook a player and reel them in (own chance and cooldown, see the fishingRod config)
+        if (blitz.tryStart(level, p)) return;    // speed blitz: streak through the player (own chance and cooldown, see the speedBlitz config)
         if (tickAbilities(level, p, dist)) return;
         if (dist > 10 && teleport.ready() && rnd.nextDouble() < WemmbuConfig.HUNT_BLINK_CHANCE.get()) {
             if (teleport.teleportNear(level, mob, p, 4, 8, true)) return;
@@ -607,7 +613,7 @@ public final class DwellerBrain {
         if (berserk.active()) return;   // enraged: no teleport flinch, nothing to start
         if (state != DwellerState.HUNTING) {
             if (WemmbuConfig.HUNT_ON_HURT.get()) startHunt(level, p);
-        } else if (rnd.nextFloat() < 0.2F && teleport.ready()) {
+        } else if (rnd.nextFloat() < 0.2F && teleport.ready() && !blitz.active() && !rod.active()) {
             teleport.teleportNear(level, mob, p, 3, 7, true);
         }
     }
@@ -769,6 +775,14 @@ public final class DwellerBrain {
         return spear.forceMove(level, p, m);
     }
 
+    /** Command hook: start a speed blitz at the player now. */
+    public String forceBlitz(ServerLevel level, ServerPlayer p) {
+        berserk.end(level);
+        if (state != DwellerState.HUNTING) startHunt(level, p);
+        if (flail.isActive() || spear.locked() || rod.active()) return "He is busy right now, try again in a second.";
+        return blitz.force(level, p);
+    }
+
     /** Command hook: conjure the fishing rod and cast at the player now. */
     public String forceRod(ServerLevel level, ServerPlayer p) {
         berserk.end(level);
@@ -800,7 +814,7 @@ public final class DwellerBrain {
     public boolean forceFalseWemmbu(ServerLevel level, ServerPlayer p) { return falseWemmbu.spawnFor(level, mob, p); }
 
     public String describe() {
-        return rod.describe() + " | " + grudge.describe() + " | weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
+        return rod.describe() + " | " + blitz.describe() + " | " + grudge.describe() + " | weapon=" + mob.getWeapon() + " away=" + mob.getSpearAway() + " frenzy=" + mob.isFrenzy() + " state=" + state + " stateTicks=" + stateTicks + " stalkTicks=" + stalkTicks + " huntCooldown=" + huntCooldown
                 + " lookTicks=" + lookTicks + " target=" + targetId + " | " + berserk.describe();
     }
 

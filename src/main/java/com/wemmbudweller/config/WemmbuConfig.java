@@ -80,6 +80,9 @@ public final class WemmbuConfig {
     public static final ForgeConfigSpec.DoubleValue LIBRARY_VOLUME;
     public static final ForgeConfigSpec.BooleanValue ANIM_VARIANTS;
     public static final ForgeConfigSpec.IntValue VARIANT_ATTACK_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue BLITZ_ENABLED, BLITZ_BREAK_BLOCKS;
+    public static final ForgeConfigSpec.DoubleValue BLITZ_DAMAGE, BLITZ_MIN_RANGE, BLITZ_MAX_RANGE, BLITZ_MAX_HARDNESS;
+    public static final ForgeConfigSpec.IntValue BLITZ_CHANCE, BLITZ_COOLDOWN;
     public static final ForgeConfigSpec.BooleanValue ROD_ENABLED, ROD_PRIORITISE_ESCAPING;
     public static final ForgeConfigSpec.DoubleValue ROD_DETECTION_RANGE, ROD_CAST_RANGE, ROD_ACCURACY, ROD_PULL_SPEED, ROD_HOOK_DAMAGE;
     public static final ForgeConfigSpec.IntValue ROD_MAX_PULL_TICKS, ROD_COOLDOWN, ROD_CHANCE, ROD_PLAYER_COOLDOWN;
@@ -272,6 +275,17 @@ public final class WemmbuConfig {
         b.comment("Animation variants: extra idle / walk / chase / damage-reaction animations and 8 more weapon attacks, all chosen on the server and synced to every client. The base animations are untouched.").push("animationVariants");
         ANIM_VARIANTS = b.comment("Master switch. Off = only the original animations and the 4 original close-range attacks.").define("enabled", true);
         VARIANT_ATTACK_CHANCE = b.comment("Percent of close-range attacks that use one of the 8 added attack variants (the rest use the classic weights above).").defineInRange("attackChance", 45, 0, 100);
+        b.pop();
+
+        b.comment("Speed Blitz: a charge-up, then a streak in a straight line through the player (damage) and through blocks in the way (destroyed). A raised shield facing him stops it.").push("speedBlitz");
+        BLITZ_ENABLED = b.comment("Master switch for the ability.").define("enabled", true);
+        BLITZ_DAMAGE = b.comment("Damage to every player he streaks through (8.0 = four hearts; a shield facing him blocks all of it).").defineInRange("damage", 8.0D, 0.0D, 100.0D);
+        BLITZ_MIN_RANGE = b.comment("Minimum distance to the player to start a blitz.").defineInRange("minRange", 6.0D, 2.0D, 40.0D);
+        BLITZ_MAX_RANGE = b.comment("Maximum distance to the player to start a blitz.").defineInRange("maxRange", 22.0D, 6.0D, 60.0D);
+        BLITZ_CHANCE = b.comment("Percent chance that an eligible moment (checked about once a second while hunting) becomes a blitz.").defineInRange("chancePercent", 16, 0, 100);
+        BLITZ_COOLDOWN = b.comment("Ticks before he can blitz again (a blitz stopped by a shield waits half as long).").defineInRange("cooldownTicks", 500, 0, 12000);
+        BLITZ_BREAK_BLOCKS = b.comment("Whether he smashes the blocks he streaks through (also needs mobGriefing). Off = a solid block stops the blitz.").define("breakBlocks", true);
+        BLITZ_MAX_HARDNESS = b.comment("Maximum block hardness he can smash (stone 1.5, deepslate 3.0, iron block 5.0, obsidian 50, bedrock is never broken). A harder block stops the blitz in front of it.").defineInRange("maxBlockHardness", 10.0D, 0.0D, 100.0D);
         b.pop();
 
         b.comment("Fishing rod ability: he conjures a rod, casts a hook at a player, and reels them in. Server-authoritative; the hook, line and animations are synced to every client.").push("fishingRod");

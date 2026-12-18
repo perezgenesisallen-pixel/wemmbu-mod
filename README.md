@@ -404,3 +404,14 @@ Checked offline only for the new poses (`tools/variant_preview/run.sh`); the con
 ## v2.2 Teleport sounds
 
 Five sounds cut from the teleport sound sheet (labelled in the video, found by silence gaps in the audio): WARP 0.08-2.64 s, WARP 3 3.28-7.22 s, SPEED BLITZ 7.74-10.72 s, SPEED BLITZ 2 10.74-13.70 s, SPEED BLITZ FAIL 13.84-16.70 s. They are in `sounds/entity/dweller/library/teleport_*.ogg` (mono, short fades, normalised) and play from `LibrarySounds.teleportHop` / `teleportFail`, layered on the original teleport sound and controlled by the existing `soundLibrary` config. Choice by hop length: 22+ blocks WARP 3; 12-22 mostly WARP (sometimes WARP 3); 7-12 WARP or SPEED BLITZ; under 7 SPEED BLITZ or SPEED BLITZ 2. A teleport that finds no place to land plays SPEED BLITZ FAIL (at most once per 3 s). The old library teleport clip is no longer used. Not listened to in game.
+
+## v2.3 Speed Blitz (teleport move)
+
+A new hunting move. He picks a player 6-22 blocks away in line of sight, charges up for 14 ticks (dark motes pull into his chest, glitching, the SPEED BLITZ or SPEED BLITZ 2 sound plays, picked at random), then streaks in a straight line **through** the player and about 5 blocks past, at 2 blocks per tick.
+
+- **Damage**: every player the streak passes through is hurt once (`damage`, default 8.0 = four hearts), knocked along the streak and slowed for 1.5 s.
+- **Blocks**: every block in the path is destroyed (with drops, up to `maxBlockHardness`, needs `mobGriefing`, at most 150 blocks per blitz). Plants and other non-solid blocks are swept away. A block that is too hard (obsidian by default) or any block when `breakBlocks` is off stops the blitz right in front of it.
+- **Shield**: a player holding a raised shield that faces him blocks the blitz completely: no damage, the shield-block sound, the **SPEED BLITZ FAIL** sound, he is thrown back and staggers for about 1 s, and the next try comes after half the cooldown.
+- Not used by the Berserker, while holding a spear, or while another attack / ability runs. `/wemmbu blitz` forces it.
+
+Configuration (`wemmbu_dweller-common.toml`, section `speedBlitz`): `enabled`, `damage`, `minRange`, `maxRange`, `chancePercent`, `cooldownTicks`, `breakBlocks`, `maxBlockHardness`.
